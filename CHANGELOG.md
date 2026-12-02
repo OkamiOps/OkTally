@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.1-beta] — 2026-12-02
+
+### Fixed
+
+- **Antigravity session detection**: OkTally now reads the live Antigravity 2.x login from
+  the macOS Keychain (service `gemini`, account `antigravity-acp`) instead of relying only
+  on the legacy `state.vscdb` blob. That blob belongs to the IDE 1.x era and can be frozen
+  with a revoked refresh token (`invalid_grant`), which produced a false "login rejected —
+  sign in" state even while the desktop app was happily authenticated. The legacy database
+  remains as a fallback for older IDE installs, and a denied Keychain prompt is never
+  repeated within the same run.
+
 ## [0.12.0-beta] — 2026-11-25
 
 ### Added
