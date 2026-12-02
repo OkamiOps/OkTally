@@ -1,6 +1,7 @@
 // Sources/OkTally/Plugins/Antigravity/AntigravityTokenReader.swift
 import Foundation
 import GRDB
+import Security
 
 struct AntigravityTokens: Equatable {
     let accessToken: String
@@ -9,6 +10,41 @@ struct AntigravityTokens: Equatable {
 
 protocol AntigravityTokenReading {
     func readTokens() -> AntigravityTokens?
+}
+
+/// Antigravity 2.x (hub desktop) não grava mais a sessão no `state.vscdb`: o login vivo
+/// fica no Keychain, serviço "gemini", conta "antigravity-acp" (ou "antigravity"), como
+/// JSON `{client_id, client_secret, refresh_token, scopes, token_uri}`. Confirmado ao
+/// vivo em 2026-12-02: o blob do `state.vscdb` estava congelado desde a sessão de maio
+/// com refresh token revogado (invalid_grant), enquanto o item do Keychain renovava OK.
+protocol AntigravityKeychainReading {
+    func readCredentialJSON(account: String) -> Data?
+}
+
+final class AntigravityKeychainReader: AntigravityKeychainReading {
+    /// Uma ACL criada pelo Antigravity pede confirmação na primeira leitura. Se o usuário
+    /// nega, não perguntamos de novo neste processo — o provider faz poll a cada 10min e
+    /// um prompt repetido seria pior que degradar para o caminho legado.
+    private static var deniedThisRun = false
+
+    func readCredentialJSON(account: String) -> Data? {
+        if Self.deniedThisRun { return nil }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "gemini",
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        if status == errSecInteractionNotAllowed || status == errSecAuthFailed || status == errSecUserCanceled {
+            Self.deniedThisRun = true
+            return nil
+        }
+        guard status == errSecSuccess, let data = item as? Data else { return nil }
+        return data
+    }
 }
 
 /// Lê o login do IDE Antigravity no `state.vscdb` dele (mesma exceção sancionada do
@@ -22,12 +58,36 @@ protocol AntigravityTokenReading {
 /// idêntica à que o Quotio manipula no formato "novo", >= 1.16.5).
 final class AntigravityTokenReader: AntigravityTokenReading {
     private let dbPath: String
+    private let keychain: AntigravityKeychainReading
 
-    init(dbPath: String = NSHomeDirectory() + "/Library/Application Support/Antigravity/User/globalStorage/state.vscdb") {
+    init(
+        dbPath: String = NSHomeDirectory() + "/Library/Application Support/Antigravity/User/globalStorage/state.vscdb",
+        keychain: AntigravityKeychainReading = AntigravityKeychainReader()
+    ) {
         self.dbPath = dbPath
+        self.keychain = keychain
     }
 
     func readTokens() -> AntigravityTokens? {
+        if let tokens = readKeychainTokens() { return tokens }
+        return readLegacyDatabaseTokens()
+    }
+
+    /// Fonte atual (Antigravity 2.x): item do Keychain com o refresh token vivo. O JSON
+    /// não traz access token — o campo fica vazio e o provider renova no primeiro fetch.
+    private func readKeychainTokens() -> AntigravityTokens? {
+        for account in ["antigravity-acp", "antigravity"] {
+            guard let data = keychain.readCredentialJSON(account: account),
+                  let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                  let refresh = json["refresh_token"] as? String, !refresh.isEmpty
+            else { continue }
+            return AntigravityTokens(accessToken: "", refreshToken: refresh)
+        }
+        return nil
+    }
+
+    /// Fonte legada (IDE <= 1.x): blob protobuf no `state.vscdb`.
+    private func readLegacyDatabaseTokens() -> AntigravityTokens? {
         guard FileManager.default.fileExists(atPath: dbPath) else { return nil }
 
         var config = Configuration()

@@ -1,8 +1,17 @@
 // Tests/OkTallyTests/AntigravityUsageProviderTests.swift
 import XCTest
+import GRDB
 @testable import OkTally
 
+private final class FakeAntigravityKeychain: AntigravityKeychainReading {
+    /// Por conta do Keychain (ex.: "antigravity-acp"), o JSON bruto ou nil (sem item).
+    var items: [String: Data] = [:]
+    func readCredentialJSON(account: String) -> Data? { items[account] }
+}
+
 final class AntigravityTokenReaderTests: XCTestCase {
+    private let emptyKeychain = FakeAntigravityKeychain()
+
     func test_decodeTokens_fromSyntheticBlobInIDEFormat() {
         let blob = AntigravityTokenReader.encodeTestBlob(accessToken: "fake-access-token", refreshToken: "fake-refresh-token")
         let tokens = AntigravityTokenReader.decodeTokens(fromBase64: blob)
@@ -15,8 +24,30 @@ final class AntigravityTokenReaderTests: XCTestCase {
     }
 
     func test_readTokens_missingDatabase_returnsNil() {
-        let reader = AntigravityTokenReader(dbPath: "/nonexistent/state.vscdb")
+        let reader = AntigravityTokenReader(dbPath: "/nonexistent/state.vscdb", keychain: emptyKeychain)
         XCTAssertNil(reader.readTokens())
+    }
+
+    func test_readTokens_keychainHit_returnsRefreshToken() {
+        let keychain = FakeAntigravityKeychain()
+        keychain.items["antigravity-acp"] = Data(#"{"client_id":"c","refresh_token":"live-refresh","scopes":["openid"]}"#.utf8)
+        let reader = AntigravityTokenReader(dbPath: "/nonexistent/state.vscdb", keychain: keychain)
+        XCTAssertEqual(reader.readTokens(), AntigravityTokens(accessToken: "", refreshToken: "live-refresh"))
+    }
+
+    func test_readTokens_keychainGarbage_fallsThroughToLegacyDatabase() throws {
+        let keychain = FakeAntigravityKeychain()
+        keychain.items["antigravity-acp"] = Data("não-é-json".utf8)
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".vscdb").path
+        let db = try DatabaseQueue(path: path)
+        try db.write { db in
+            try db.execute(sql: "CREATE TABLE ItemTable (key TEXT PRIMARY KEY, value BLOB)")
+            try db.execute(sql: "INSERT INTO ItemTable (key, value) VALUES (?, ?)",
+                           arguments: ["antigravityUnifiedStateSync.oauthToken",
+                                       AntigravityTokenReader.encodeTestBlob(accessToken: "legacy-access", refreshToken: "legacy-refresh")])
+        }
+        let reader = AntigravityTokenReader(dbPath: path, keychain: keychain)
+        XCTAssertEqual(reader.readTokens(), AntigravityTokens(accessToken: "legacy-access", refreshToken: "legacy-refresh"))
     }
 }
 
