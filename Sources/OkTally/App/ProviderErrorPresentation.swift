@@ -70,6 +70,9 @@ enum ProviderErrorPresentation: Equatable {
         if let error = error as? MiniMaxError, error == .missingAPIKey { return .notConfigured }
         if error is GrokBotUsageError { return .dependencyUnavailable }
         if let error = error as? CursorUsageError, error == .notDetected { return .notConfigured }
+        // Sessão do IDE vencida: o remédio é abrir o Cursor, não reconectar no OkTally —
+        // e o último snapshot bom continua na tela enquanto isso.
+        if let error = error as? CursorUsageError, error == .sessionExpired { return .dependencyUnavailable }
         if let error = error as? DevinError {
             switch error {
             case .notDetected: return .notConfigured

@@ -92,6 +92,7 @@ final class AntigravityUsageProvider: UsageProvider {
         let project = try await cloudProject(accessToken: accessToken)
         var summaries: [Data] = []
         var lastStatus = 0
+        var rejected = false
         for base in AntigravityOAuth.cloudCodeBases {
             do {
                 let (data, http) = try await postJSON(
@@ -99,14 +100,15 @@ final class AntigravityUsageProvider: UsageProvider {
                     body: ["project": project],
                     accessToken: accessToken
                 )
-                if http.statusCode == 401 || http.statusCode == 403 { throw AntigravityError.tokenRejected }
                 if (200...299).contains(http.statusCode) {
                     summaries.append(data)
                 } else {
+                    // 401/403 de UM host não condena a credencial: em 2026-12-09 o host
+                    // sandbox passou a dar 403 enquanto o principal seguia com 200, e
+                    // tratar isso como login recusado jogava a cota boa fora.
+                    if http.statusCode == 401 || http.statusCode == 403 { rejected = true }
                     lastStatus = http.statusCode
                 }
-            } catch AntigravityError.tokenRejected {
-                throw AntigravityError.tokenRejected
             } catch {
                 // Host individual fora do ar não derruba a coleta: os demais ainda valem.
             }
@@ -114,6 +116,7 @@ final class AntigravityUsageProvider: UsageProvider {
         let now = Date()
         let windows = Self.windows(fromSummaries: summaries, now: now)
         guard !windows.isEmpty else {
+            if summaries.isEmpty, rejected { throw AntigravityError.tokenRejected }
             if summaries.isEmpty, lastStatus != 0 { throw AntigravityError.badResponse(lastStatus) }
             throw ProviderAPIError.malformedResponse("Antigravity")
         }
@@ -125,6 +128,7 @@ final class AntigravityUsageProvider: UsageProvider {
     private func cloudProject(accessToken: String) async throws -> String {
         if let cachedProject { return cachedProject }
         var lastStatus = 0
+        var rejected = false
         for base in AntigravityOAuth.cloudCodeBases {
             do {
                 let (data, http) = try await postJSON(
@@ -132,8 +136,9 @@ final class AntigravityUsageProvider: UsageProvider {
                     body: ["metadata": ["ideType": "ANTIGRAVITY"]],
                     accessToken: accessToken
                 )
-                if http.statusCode == 401 || http.statusCode == 403 { throw AntigravityError.tokenRejected }
                 guard (200...299).contains(http.statusCode) else {
+                    // Mesmo critério da cota: só é "login recusado" se nenhum host aceitar.
+                    if http.statusCode == 401 || http.statusCode == 403 { rejected = true }
                     lastStatus = http.statusCode
                     continue
                 }
@@ -145,12 +150,11 @@ final class AntigravityUsageProvider: UsageProvider {
                     cachedProject = project
                     return project
                 }
-            } catch AntigravityError.tokenRejected {
-                throw AntigravityError.tokenRejected
             } catch {
                 // Tenta o próximo host.
             }
         }
+        if rejected { throw AntigravityError.tokenRejected }
         if lastStatus != 0 { throw AntigravityError.badResponse(lastStatus) }
         throw ProviderAPIError.malformedResponse("Antigravity")
     }

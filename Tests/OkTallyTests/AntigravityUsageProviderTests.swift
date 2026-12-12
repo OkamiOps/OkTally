@@ -166,6 +166,58 @@ final class AntigravityUsageProviderTests: XCTestCase {
         XCTAssertEqual(oauth.lastConfig?.clientSecret, AntigravityOAuth.config.clientSecret)
     }
 
+    /// Ao vivo em 2026-12-12: o host principal dava 200 com a cota e o host sandbox
+    /// passou a dar 403. Um 403 de UM host não pode descartar a cota boa dos outros.
+    func test_oneHostForbidden_otherHostSucceeds_returnsSnapshot() async throws {
+        let store = InMemoryTokenStore()
+        try store.save(OAuthToken(accessToken: "app-tok", refreshToken: "rt", expiresAt: .distantFuture, extra: [:]),
+                       providerId: "antigravity#host403")
+        let bases = AntigravityOAuth.cloudCodeBases
+        URLProtocolStub.stubResponses[AntigravityOAuth.loadCodeAssistURL(base: bases[0])] =
+            (Data(#"{"cloudaicompanionProject":"project-123"}"#.utf8), 200)
+        URLProtocolStub.stubResponses[AntigravityOAuth.summaryURL(base: bases[0])] = (Data(summaryJSON.utf8), 200)
+        for base in bases.dropFirst() {
+            URLProtocolStub.stubResponses[AntigravityOAuth.summaryURL(base: base)] =
+                (Data(#"{"error":{"code":403,"status":"PERMISSION_DENIED"}}"#.utf8), 403)
+        }
+        defer {
+            for base in bases.dropFirst() { URLProtocolStub.stubResponses[AntigravityOAuth.summaryURL(base: base)] = nil }
+        }
+        let oauth = FakeOAuthManaging(); oauth.accessTokenToReturn = "app-tok"
+        let provider = AntigravityUsageProvider(instanceId: "antigravity#host403", oauthManager: oauth,
+                                                tokenStore: store, session: makeSession())
+
+        let snapshot = try await provider.fetchSnapshot()
+
+        XCTAssertEqual(snapshot.quotas.count, 3)
+    }
+
+    /// Todos os hosts recusando a credencial continua sendo "reconecte".
+    func test_allHostsForbidden_throwsTokenRejected() async throws {
+        let store = InMemoryTokenStore()
+        try store.save(OAuthToken(accessToken: "app-tok", refreshToken: "rt", expiresAt: .distantFuture, extra: [:]),
+                       providerId: "antigravity#all403")
+        let bases = AntigravityOAuth.cloudCodeBases
+        URLProtocolStub.stubResponses[AntigravityOAuth.loadCodeAssistURL(base: bases[0])] =
+            (Data(#"{"cloudaicompanionProject":"project-123"}"#.utf8), 200)
+        for base in bases {
+            URLProtocolStub.stubResponses[AntigravityOAuth.summaryURL(base: base)] = (Data("{}".utf8), 403)
+        }
+        defer {
+            for base in bases { URLProtocolStub.stubResponses[AntigravityOAuth.summaryURL(base: base)] = nil }
+        }
+        let oauth = FakeOAuthManaging(); oauth.accessTokenToReturn = "app-tok"
+        let provider = AntigravityUsageProvider(instanceId: "antigravity#all403", oauthManager: oauth,
+                                                tokenStore: store, session: makeSession())
+
+        do {
+            _ = try await provider.fetchSnapshot()
+            XCTFail("esperava tokenRejected")
+        } catch let error as AntigravityError {
+            XCTAssertEqual(error, .tokenRejected)
+        }
+    }
+
     func test_appOwnedInstance_withoutToken_isNotAuthenticated() async {
         let provider = AntigravityUsageProvider(instanceId: "antigravity#abc123", oauthManager: FakeOAuthManaging(),
                                                 tokenStore: InMemoryTokenStore())

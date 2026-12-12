@@ -87,6 +87,36 @@ final class GrokBotUsageProviderTests: XCTestCase {
         XCTAssertEqual(response.grokPlanLabel, "Grok Bot Plan")
     }
 
+    /// Ao vivo em 2026-12-12: o Cursor 3.34 emite sessões de 25h que só o IDE aberto
+    /// renova. Vencida, a API devolve 401 ERROR_AUTH_TOKEN_EXPIRED — Cursor e GrokBot
+    /// precisam dizer "abra o Cursor", não "erro 401".
+    func test_apiClients_expiredCursorSession_throwsSessionExpired() async throws {
+        let body = Data(#"{"code":"unauthenticated","details":[{"debug":{"error":"ERROR_AUTH_TOKEN_EXPIRED"}}]}"#.utf8)
+        let grokURL = URL(string: "https://api2.cursor.sh/aiserver.v1.DashboardService/GetSandUsageStatus")!
+        let usageURL = URL(string: "https://api2.cursor.sh/aiserver.v1.DashboardService/GetCurrentPeriodUsage")!
+        URLProtocolStub.stubResponses[grokURL] = (body, 401)
+        URLProtocolStub.stubResponses[usageURL] = (body, 401)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [URLProtocolStub.self]
+        let session = URLSession(configuration: config)
+
+        do {
+            _ = try await GrokBotUsageAPIClient(session: session).fetchUsage(accessToken: "expired")
+            XCTFail("esperava sessionExpired")
+        } catch let error as CursorUsageError {
+            XCTAssertEqual(error, .sessionExpired)
+        }
+        do {
+            _ = try await CursorUsageAPIClient(session: session).fetchUsage(accessToken: "expired")
+            XCTFail("esperava sessionExpired")
+        } catch let error as CursorUsageError {
+            XCTAssertEqual(error, .sessionExpired)
+        }
+        let kind = ProviderErrorPresentation.classify(CursorUsageError.sessionExpired)
+        XCTAssertEqual(kind, .dependencyUnavailable)
+        XCTAssertNil(ProviderPresentationPolicy.recoveryAction(for: kind))
+    }
+
     func test_scheduler_survivesTransientCursorTokenReadInsteadOfMarkingGrokBotUnconfigured() async {
         let reader = SequencedCursorTokenReading([nil, "cursor-session-token"])
         let fetcher = FakeGrokBotUsageFetching()

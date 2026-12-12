@@ -68,7 +68,7 @@ final class GrokBotUsageAPIClient: GrokBotUsageFetching {
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw CursorUsageError.badResponse((response as? HTTPURLResponse)?.statusCode)
+            throw CursorUsageError.from(status: (response as? HTTPURLResponse)?.statusCode)
         }
         return try GrokBotUsageResponse(data: data)
     }

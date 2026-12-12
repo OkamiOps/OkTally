@@ -83,7 +83,16 @@ protocol CursorUsageFetching {
 enum CursorUsageError: Error, Equatable {
     case notDetected
     case sessionUnreadable
+    /// 401 da API: a sessão lida do Cursor venceu. Desde o Cursor 3.34 (2026-12) a sessão
+    /// dura ~25h e só o próprio IDE, aberto, consegue renová-la (o refresh exige a chave de
+    /// dispositivo DPoP que fica no processo do Cursor). Não há o que reconectar no OkTally.
+    case sessionExpired
     case badResponse(Int?)
+
+    /// Mapeia o status HTTP de qualquer rota `api2.cursor.sh` (Cursor e GrokBot).
+    static func from(status: Int?) -> CursorUsageError {
+        status == 401 ? .sessionExpired : .badResponse(status)
+    }
 }
 
 extension CursorUsageError: LocalizedError {
@@ -93,6 +102,8 @@ extension CursorUsageError: LocalizedError {
             return L("Cursor não detectado — instale/entre no Cursor para acompanhar o uso.")
         case .sessionUnreadable:
             return L("Sessão do Cursor encontrada, mas não pôde ser decifrada — aprove o acesso do OkTally no Keychain ou entre no Cursor novamente.")
+        case .sessionExpired:
+            return L("A sessão do Cursor expirou — abra o Cursor para renová-la (ele só renova o login enquanto está aberto).")
         case .badResponse(let statusCode):
             return LF("Cursor respondeu com erro (código %@).", statusCode.map(String.init) ?? L("desconhecido"))
         }
@@ -112,7 +123,7 @@ final class CursorUsageAPIClient: CursorUsageFetching {
 
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw CursorUsageError.badResponse((response as? HTTPURLResponse)?.statusCode)
+            throw CursorUsageError.from(status: (response as? HTTPURLResponse)?.statusCode)
         }
         return try CursorUsageResponse(data: data)
     }
