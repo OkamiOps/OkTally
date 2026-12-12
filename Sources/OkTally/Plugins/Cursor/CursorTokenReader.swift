@@ -193,24 +193,33 @@ final class CursorTokenReader: CursorTokenReading {
     private func readItemDetailed(key: String) -> ItemRead {
         guard FileManager.default.fileExists(atPath: dbPath) else { return .missing }
 
+        if let read = try? query(key: key, readonly: true) { return read }
+        // O `state.vscdb` é WAL. Com o Cursor FECHADO não há `-wal`/`-shm`, e a abertura
+        // somente-leitura falha (SQLite error 14) porque não pode criá-los — foi isso que
+        // fez o Cursor virar "não detectado" em 2026-12. Segunda tentativa: conexão
+        // normal travada em `query_only`, que cria os auxiliares como qualquer leitor do
+        // banco faria, mas recusa qualquer escrita no banco do Cursor.
+        if let read = try? query(key: key, readonly: false) { return read }
+        return .unavailable
+    }
+
+    private func query(key: String, readonly: Bool) throws -> ItemRead {
         var config = Configuration()
-        config.readonly = true
-        guard let dbQueue = try? DatabaseQueue(path: dbPath, configuration: config) else { return .unavailable }
+        config.readonly = readonly
+        if !readonly {
+            config.prepareDatabase { db in try db.execute(sql: "PRAGMA query_only = ON") }
+        }
+        let dbQueue = try DatabaseQueue(path: dbPath, configuration: config)
+        return try dbQueue.read { db in
+            guard let row = try Row.fetchOne(
+                db,
+                sql: "SELECT value FROM ItemTable WHERE key = ?",
+                arguments: [key]
+            ) else { return .missing }
 
-        do {
-            return try dbQueue.read { db in
-                guard let row = try Row.fetchOne(
-                    db,
-                    sql: "SELECT value FROM ItemTable WHERE key = ?",
-                    arguments: [key]
-                ) else { return .missing }
-
-                if let string: String = row["value"] { return .value(string) }
-                if let data: Data = row["value"], let string = String(data: data, encoding: .utf8) { return .value(string) }
-                return .missing
-            }
-        } catch {
-            return .unavailable
+            if let string: String = row["value"] { return .value(string) }
+            if let data: Data = row["value"], let string = String(data: data, encoding: .utf8) { return .value(string) }
+            return .missing
         }
     }
 }

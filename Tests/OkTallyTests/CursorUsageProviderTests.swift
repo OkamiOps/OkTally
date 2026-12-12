@@ -21,6 +21,37 @@ final class CursorTokenReaderTests: XCTestCase {
         XCTAssertEqual(CursorTokenReader(dbPath: path).readAccessToken(), "cursor-token-123")
     }
 
+    /// Ao vivo em 2026-12-12: o `state.vscdb` do Cursor é WAL e, com o Cursor FECHADO, não
+    /// existem `-wal`/`-shm`. A abertura somente-leitura do GRDB falha nesse estado
+    /// (SQLite error 14) e o Cursor virava "não detectado" até o IDE ser reaberto.
+    func test_readAccessToken_walDatabaseClosedByCursor_stillReadable() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let path = dir.appendingPathComponent("state.vscdb").path
+        do {
+            let db = try DatabaseQueue(path: path)
+            try db.writeWithoutTransaction { db in
+                try db.execute(sql: "PRAGMA journal_mode = WAL")
+                try db.execute(sql: "CREATE TABLE ItemTable (key TEXT PRIMARY KEY, value BLOB)")
+                try db.execute(sql: "INSERT INTO ItemTable (key, value) VALUES (?, ?)",
+                               arguments: ["cursorAuth/accessToken", "wal-token"])
+            }
+            try db.writeWithoutTransaction { try $0.execute(sql: "PRAGMA wal_checkpoint(TRUNCATE)") }
+            try db.close()
+        }
+        // O Cursor (Electron/SQLite sem persist-WAL) apaga os auxiliares ao sair.
+        try? FileManager.default.removeItem(atPath: path + "-wal")
+        try? FileManager.default.removeItem(atPath: path + "-shm")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: path + "-shm"), "pré-condição: Cursor fechado")
+
+        let reader = CursorTokenReader(dbPath: path)
+        XCTAssertTrue(reader.hasCredential())
+        XCTAssertEqual(reader.readAccessToken(), "wal-token")
+        // Nunca escrevemos no banco do Cursor: o conteúdo continua o mesmo.
+        let check = try DatabaseQueue(path: path)
+        XCTAssertEqual(try check.read { try String.fetchOne($0, sql: "SELECT value FROM ItemTable") }, "wal-token")
+    }
+
     func test_readAccessToken_nilWhenRowMissing() throws {
         let path = try makeFixtureDB(withToken: nil)
         XCTAssertNil(CursorTokenReader(dbPath: path).readAccessToken())
