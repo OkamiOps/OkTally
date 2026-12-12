@@ -150,3 +150,34 @@ final class KiroSessionReaderTests: XCTestCase {
         }
     }
 }
+
+final class KiroIDESessionReaderTests: XCTestCase {
+    /// Formato conferido no disco do dono em 2026-12-12 (valores trocados).
+    func test_readsIDESessionFromSSOCacheAndProfile() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let hash = "7d2f072d0924dea2f9fd73a86cfdfadd56711471"
+        try Data(#"{"accessToken":"ide-access","refreshToken":"ide-refresh","expiresAt":"2026-11-13T09:05:22.936Z","clientIdHash":"\#(hash)","authMethod":"IdC","provider":"Enterprise","region":"us-east-1"}"#.utf8)
+            .write(to: dir.appendingPathComponent("kiro-auth-token.json"))
+        try Data(#"{"clientId":"ide-client","clientSecret":"ide-secret","expiresAt":"2026-12-10T04:15:38.000Z"}"#.utf8)
+            .write(to: dir.appendingPathComponent(hash + ".json"))
+        let profile = dir.appendingPathComponent("profile.json")
+        try Data(#"{"arn":"arn:aws:codewhisperer:us-east-1:123456789012:profile/ABC","name":"KiroProfile-us-east-1"}"#.utf8).write(to: profile)
+
+        let session = try KiroSessionReader(dbPath: "/nonexistent", ideCacheDir: dir.path, ideProfilePath: profile.path).readIDESession()
+
+        XCTAssertEqual(session.accessToken, "ide-access")
+        XCTAssertEqual(session.refreshToken, "ide-refresh")
+        XCTAssertEqual(session.clientId, "ide-client")
+        XCTAssertEqual(session.oidcRegion, "us-east-1")
+        XCTAssertEqual(session.profileArn, "arn:aws:codewhisperer:us-east-1:123456789012:profile/ABC")
+        XCTAssertEqual(session.profileName, "KiroProfile-us-east-1")
+        XCTAssertEqual(session.clientSecretExpiresAt, ISO8601DateFormatter().date(from: "2026-12-10T04:15:38Z"))
+    }
+
+    func test_missingIDETokenFile_isNotFound() {
+        XCTAssertThrowsError(try KiroSessionReader(dbPath: "/nonexistent", ideCacheDir: "/nonexistent", ideProfilePath: "/nonexistent").readIDESession()) {
+            XCTAssertEqual($0 as? KiroSessionReaderError, .ideSessionNotFound)
+        }
+    }
+}

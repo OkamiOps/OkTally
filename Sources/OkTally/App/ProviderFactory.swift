@@ -41,7 +41,7 @@ struct ProviderFactory {
         case .supergrok:
             raw = [SuperGrokUsageProvider(instanceId: id, oauthManager: deps.oauthManager, tokenStore: deps.tokenStore)]
         case .kiro:
-            raw = [KiroUsageProvider(instanceId: id, tokenStore: deps.tokenStore)]
+            raw = [KiroUsageProvider(instanceId: id, tokenStore: deps.tokenStore, localSessions: KiroSessionReader())]
         case .kimi:
             raw = [KimiUsageProvider(instanceId: id, tokenStore: deps.tokenStore)]
         case .kimiAPI:

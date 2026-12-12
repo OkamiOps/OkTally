@@ -516,3 +516,5 @@
 "A fonte de analytics existe, mas não retornou contadores utilizáveis nesta máquina no momento. O histórico local de quota ainda não tem consumo suficiente para um gráfico." = "The analytics source exists, but it did not return usable counters on this machine right now. Local quota history does not have enough consumption for a chart yet.";
 "Este provedor não expõe contadores de token utilizáveis e ainda não há histórico local suficiente para derivar consumo. A cota acima continua medida; o OkTally não inventa tokens a partir dela." = "This provider does not expose usable token counters and there is not enough local history to derive consumption yet. The quota above is still measured; OkTally does not invent tokens from it.";
 "8 semanas" = "8 weeks";
+"A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho." = "Your Kiro session expired — sign in to Kiro (IDE or CLI) and OkTally picks it up automatically.";
+"Sessão do Kiro IDE não encontrada. Entre no Kiro e tente novamente." = "Kiro IDE session not found. Sign in to Kiro and try again.";

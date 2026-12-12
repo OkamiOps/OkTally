@@ -80,6 +80,8 @@ enum ProviderErrorPresentation: Equatable {
             case .badResponse: return .error
             }
         }
+        // Nada a reconectar no OkTally: entrar no Kiro basta, e a conta volta sozinha.
+        if error is KiroUsageError { return .dependencyUnavailable }
         if let error = error as? OpenCodeError, error == .notDetected { return .notConfigured }
         if let error = error as? CopilotError {
             switch error {

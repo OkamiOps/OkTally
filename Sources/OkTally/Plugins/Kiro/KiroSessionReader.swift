@@ -18,10 +18,18 @@ struct KiroCLISession: Equatable {
 
 protocol KiroSessionReading {
     func readCLISession() throws -> KiroCLISession
+    /// Sessão do Kiro IDE (`~/.aws/sso/cache/kiro-auth-token.json` + registro OIDC +
+    /// `profile.json`). Usada só para retomar automaticamente uma conta cuja cópia morreu.
+    func readIDESession() throws -> KiroCLISession
+}
+
+extension KiroSessionReading {
+    func readIDESession() throws -> KiroCLISession { throw KiroSessionReaderError.ideSessionNotFound }
 }
 
 enum KiroSessionReaderError: Error, LocalizedError {
     case cliSessionNotFound
+    case ideSessionNotFound
     case unsupportedAuthentication
     case incompleteSession
 
@@ -29,6 +37,8 @@ enum KiroSessionReaderError: Error, LocalizedError {
         switch self {
         case .cliSessionNotFound:
             return L("Sessão do Kiro CLI não encontrada. Faça login no Kiro CLI e tente importar novamente.")
+        case .ideSessionNotFound:
+            return L("Sessão do Kiro IDE não encontrada. Entre no Kiro e tente novamente.")
         case .unsupportedAuthentication:
             return L("Esta sessão do Kiro não expõe o registro OIDC necessário. Logins Social/Builder ID ainda não podem ser importados por esta versão.")
         case .incompleteSession:
@@ -37,14 +47,63 @@ enum KiroSessionReaderError: Error, LocalizedError {
     }
 }
 
-/// Leitor estritamente read-only do banco do Kiro CLI independente. O IDE não entra
-/// aqui: suas credenciais dependem do Secret Storage/Keychain do VS Code e não formam
-/// um bundle copiável previsível para múltiplas contas.
+/// Leitor estritamente read-only das sessões locais do Kiro: o banco do Kiro CLI (fonte da
+/// importação) e os arquivos do Kiro IDE (só para retomada automática de uma conta já
+/// importada, ver `KiroUsageProvider`). Nada aqui escreve nos arquivos do Kiro.
 final class KiroSessionReader: KiroSessionReading {
     private let dbPath: String
+    private let ideCacheDir: String
+    private let ideProfilePath: String
 
-    init(dbPath: String = NSHomeDirectory() + "/Library/Application Support/kiro-cli/data.sqlite3") {
+    init(
+        dbPath: String = NSHomeDirectory() + "/Library/Application Support/kiro-cli/data.sqlite3",
+        ideCacheDir: String = NSHomeDirectory() + "/.aws/sso/cache",
+        ideProfilePath: String = NSHomeDirectory() + "/Library/Application Support/Kiro/User/globalStorage/kiro.kiroagent/profile.json"
+    ) {
         self.dbPath = dbPath
+        self.ideCacheDir = ideCacheDir
+        self.ideProfilePath = ideProfilePath
+    }
+
+    /// O IDE (login IAM Identity Center) grava o token em `kiro-auth-token.json`, o
+    /// registro OIDC em `<clientIdHash>.json` na mesma pasta e o perfil em `profile.json`.
+    /// Conferido no disco do dono em 2026-12-12. Logins Social/Builder ID não têm
+    /// registro e ficam de fora, como no CLI.
+    func readIDESession() throws -> KiroCLISession {
+        let dir = URL(fileURLWithPath: ideCacheDir)
+        guard let tokenData = try? Data(contentsOf: dir.appendingPathComponent("kiro-auth-token.json")) else {
+            throw KiroSessionReaderError.ideSessionNotFound
+        }
+        let token = Self.object(from: tokenData)
+        guard let hash = Self.string(in: token, keys: ["clientIdHash"]),
+              hash.allSatisfy({ $0.isHexDigit }),
+              let registrationData = try? Data(contentsOf: dir.appendingPathComponent(hash + ".json"))
+        else {
+            throw KiroSessionReaderError.unsupportedAuthentication
+        }
+        let registration = Self.object(from: registrationData)
+        let profile = Self.object(from: (try? Data(contentsOf: URL(fileURLWithPath: ideProfilePath))) ?? Data())
+
+        guard let accessToken = Self.string(in: token, keys: ["accessToken", "access_token"]),
+              let clientId = Self.string(in: registration, keys: ["clientId", "client_id"]),
+              let clientSecret = Self.string(in: registration, keys: ["clientSecret", "client_secret"]),
+              let profileArn = Self.string(in: profile, keys: ["arn", "profileArn"]),
+              let region = Self.string(in: token, keys: ["region"]) ?? Self.string(in: registration, keys: ["region"])
+        else {
+            throw KiroSessionReaderError.incompleteSession
+        }
+        return KiroCLISession(
+            accessToken: accessToken,
+            refreshToken: Self.string(in: token, keys: ["refreshToken", "refresh_token"]),
+            expiresAt: Self.date(in: token, keys: ["expiresAt", "expires_at"]),
+            oidcRegion: region,
+            startURL: Self.string(in: token, keys: ["startUrl", "startURL", "start_url"]),
+            clientId: clientId,
+            clientSecret: clientSecret,
+            clientSecretExpiresAt: Self.date(in: registration, keys: ["expiresAt", "clientSecretExpiresAt", "client_secret_expires_at"]),
+            profileArn: profileArn,
+            profileName: Self.string(in: profile, keys: ["name", "profileName"])
+        )
     }
 
     func readCLISession() throws -> KiroCLISession {

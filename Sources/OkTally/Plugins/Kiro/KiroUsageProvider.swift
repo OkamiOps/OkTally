@@ -1,5 +1,16 @@
 import Foundation
 
+/// A cópia do OkTally morreu e nenhuma sessão local do Kiro (IDE ou CLI) do mesmo perfil
+/// está válida. Não há nada a reconectar dentro do OkTally: basta entrar no Kiro, e o
+/// próximo ciclo adota a sessão nova sozinho.
+enum KiroUsageError: Error, Equatable, LocalizedError {
+    case localSessionExpired
+
+    var errorDescription: String? {
+        L("A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho.")
+    }
+}
+
 enum KiroSessionImportError: Error, LocalizedError {
     case ideImportUnsupported
 
@@ -56,7 +67,7 @@ final class KiroSessionImporter: KiroSessionImporting {
         return token
     }
 
-    private static func token(from session: KiroCLISession) -> OAuthToken {
+    static func token(from session: KiroCLISession) -> OAuthToken {
         var extra: [String: String] = [
             "profileArn": session.profileArn,
             "region": session.oidcRegion,
@@ -90,18 +101,24 @@ final class KiroUsageProvider: UsageProvider {
     private let tokenStore: TokenStoring
     private let session: URLSession
     private let tokenManager: KiroTokenManager
+    private let localSessions: KiroSessionReading?
     private let now: () -> Date
 
+    /// `localSessions`: de onde retomar a conta quando a cópia do Keychain morre (o
+    /// registro OIDC do Kiro vence a cada ~90 dias e o refresh passa a falhar). `nil`
+    /// desliga a retomada — o app passa o leitor real; testes passam um falso.
     init(
         instanceId: String = AccountKind.kiro.rawValue,
         tokenStore: TokenStoring,
         session: URLSession = .shared,
+        localSessions: KiroSessionReading? = nil,
         now: @escaping () -> Date = Date.init
     ) {
         self.id = instanceId
         self.authMethod = .oauthSession
         self.tokenStore = tokenStore
         self.session = session
+        self.localSessions = localSessions
         self.now = now
         self.tokenManager = KiroTokenManager(providerId: instanceId, tokenStore: tokenStore, session: session, now: now)
     }
@@ -111,6 +128,23 @@ final class KiroUsageProvider: UsageProvider {
     }
 
     func fetchSnapshot() async throws -> ProviderSnapshot {
+        guard let localSessions else { return try await fetchWithStoredCopy() }
+        guard let stored = tokenStore.load(providerId: id) else {
+            throw ProviderAPIError.missingCredential("Kiro")
+        }
+        // Registro OIDC vencido: o refresh vai falhar com certeza, não vale a tentativa.
+        if Self.registrationExpired(stored, now: now()) {
+            return try await adoptLocalSession(replacing: stored, from: localSessions)
+        }
+        do {
+            return try await fetchWithStoredCopy()
+        } catch where Self.isDeadCredential(error) {
+            guard let current = tokenStore.load(providerId: id) else { throw error }
+            return try await adoptLocalSession(replacing: current, from: localSessions)
+        }
+    }
+
+    private func fetchWithStoredCopy() async throws -> ProviderSnapshot {
         var token = try await tokenManager.accessToken(forceRefresh: false)
         var result = try await KiroAPI.fetchUsage(accessToken: token.accessToken, profileArn: token.extra["profileArn"], session: session)
 
@@ -128,6 +162,10 @@ final class KiroUsageProvider: UsageProvider {
             throw ProviderAPIError.response("Kiro", result.statusCode)
         }
 
+        return try snapshot(from: response)
+    }
+
+    private func snapshot(from response: KiroUsageResponse) throws -> ProviderSnapshot {
         let quotas = response.validQuotaWindows
         guard !quotas.isEmpty else { throw ProviderAPIError.malformedResponse("Kiro") }
         return ProviderSnapshot(
@@ -137,6 +175,63 @@ final class KiroUsageProvider: UsageProvider {
             usageDetail: nil,
             planLabel: response.subscriptionInfo?.subscriptionTitle?.nonEmpty
         )
+    }
+
+    // MARK: - Retomada automática
+
+    /// Procura, no Kiro IDE e no Kiro CLI, uma sessão do MESMO perfil (profile ARN) e da
+    /// MESMA pessoa (userId, quando conhecido) que funcione, e passa a usá-la. O dono não
+    /// precisa reimportar nada depois de entrar de novo no Kiro. Nada é escrito no Kiro.
+    private func adoptLocalSession(replacing stored: OAuthToken, from reader: KiroSessionReading) async throws -> ProviderSnapshot {
+        let profileArn = stored.extra["profileArn"]
+        let candidates = [try? reader.readIDESession(), try? reader.readCLISession()]
+            .compactMap { $0 }
+            .filter { $0.profileArn == profileArn }
+            .filter { ($0.clientSecretExpiresAt ?? .distantFuture) > now() }
+            .sorted { ($0.clientSecretExpiresAt ?? .distantPast) > ($1.clientSecretExpiresAt ?? .distantPast) }
+
+        for candidate in candidates {
+            do {
+                var token = KiroSessionImporter.token(from: candidate)
+                if token.isExpired {
+                    token = try await KiroAPI.refresh(token: token, session: session, now: now)
+                }
+                let result = try await KiroAPI.fetchUsage(accessToken: token.accessToken, profileArn: candidate.profileArn, session: session)
+                guard !result.credentialRejected, (200...299).contains(result.statusCode),
+                      let response = result.response else { continue }
+                let userId = response.userInfo?.userId?.nonEmpty
+                if let expected = stored.extra["userId"]?.nonEmpty, let userId, userId != expected { continue }
+
+                var extra = token.extra
+                extra["userId"] = userId ?? stored.extra["userId"]
+                extra["email"] = response.userInfo?.email?.nonEmpty ?? stored.extra["email"]
+                if let name = stored.extra["profileName"] { extra["profileName"] = name }
+                let adopted = OAuthToken(accessToken: token.accessToken, refreshToken: token.refreshToken,
+                                         expiresAt: token.expiresAt, extra: extra.compactMapValues { $0 })
+                // Conta removida/reimportada enquanto isso: não sobrescrever.
+                guard tokenStore.load(providerId: id) == stored else { throw CancellationError() }
+                try tokenStore.save(adopted, providerId: id)
+                return try snapshot(from: response)
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                continue
+            }
+        }
+        throw KiroUsageError.localSessionExpired
+    }
+
+    private static func registrationExpired(_ token: OAuthToken, now: Date) -> Bool {
+        guard let raw = token.extra["clientSecretExpiresAt"], let seconds = Double(raw) else { return false }
+        return Date(timeIntervalSince1970: seconds) <= now
+    }
+
+    private static func isDeadCredential(_ error: Error) -> Bool {
+        switch error {
+        case OAuthError.refreshFailed, OAuthError.noRefreshToken: return true
+        case ProviderAPIError.rejectedCredential: return true
+        default: return false
+        }
     }
 }
 
