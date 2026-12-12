@@ -80,7 +80,9 @@ final class GrokBotUsageProvider: UsageProvider {
     let authMethod: AuthMethod = .localFile(
         path: NSHomeDirectory() + "/Library/Application Support/Cursor/User/globalStorage/state.vscdb"
     )
-    let refreshInterval: TimeInterval = 600
+    /// 2 min: o dono acompanha a cota semanal do Grok Bot de perto e 10 min parecia
+    /// "não atualiza" (2026-12-12). É uma chamada única e leve a `GetSandUsageStatus`.
+    let refreshInterval: TimeInterval = 120
 
     private let tokenReader: CursorTokenReading
     private let client: GrokBotUsageFetching
@@ -108,7 +110,7 @@ final class GrokBotUsageProvider: UsageProvider {
     func fetchSnapshot() async throws -> ProviderSnapshot {
         // Cursor can be writing state.vscdb while OkTally opens its read-only queue.
         // One immediate second read avoids turning that brief race into ten minutes of
-        // hidden data (this provider refreshes every 600 seconds).
+        // hidden data (this provider refreshes every 120 seconds).
         guard let token = tokenReader.readAccessToken() ?? tokenReader.readAccessToken() else {
             // Sessão própria vencida pede "Reconectar"; a do IDE indisponível é passageira.
             throw tokenReader.unavailableError() ?? GrokBotUsageError.cursorSessionUnavailable
