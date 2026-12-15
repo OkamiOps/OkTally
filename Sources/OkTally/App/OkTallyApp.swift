@@ -114,7 +114,7 @@ struct OkTallyApp: App {
                 }
             case .cursor:
                 let source: CursorTokenReading = AccountID.isLegacy(id)
-                    ? CursorTokenReader()
+                    ? CursorSessionSource()
                     : KeychainCursorTokenSource(instanceId: id, tokenStore: tokenStore)
                 return {
                     guard let accessToken = source.readAccessToken() else { return nil }

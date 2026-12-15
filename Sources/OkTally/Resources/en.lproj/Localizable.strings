@@ -484,7 +484,7 @@
 "Nada a configurar — detectado automaticamente a partir do login do Devin CLI neste Mac." = "Nothing to configure — automatically detected from the Devin CLI sign-in on this Mac.";
 "Nenhum login do Devin CLI encontrado" = "No Devin CLI sign-in found";
 "Sessão do Cursor encontrada, mas não pôde ser decifrada — aprove o acesso do OkTally no Keychain ou entre no Cursor novamente." = "Cursor session found, but it could not be decrypted — approve OkTally access in Keychain or sign in to Cursor again.";
-"A sessão do Cursor expirou — abra o Cursor para renová-la (ele só renova o login enquanto está aberto)." = "Your Cursor session expired — open Cursor to renew it (it only renews the sign-in while it is open).";
+"A sessão do Cursor expirou — abra o Cursor para renová-la, ou rode `cursor-agent login` no Terminal para uma sessão de 60 dias que não depende do Cursor aberto." = "Your Cursor session expired — open Cursor to renew it, or run `cursor-agent login` in Terminal for a 60-day session that doesn't need Cursor open.";
 "A assinatura Muse está conectada, mas este host ainda não observou uso. Nenhuma chamada de modelo foi feita para preencher as cotas." = "The Muse subscription is connected, but this host has not observed usage yet. No model call has been made to populate the quotas.";
 "Não foi possível iniciar o host local do Muse para ler a última observação de uso." = "Could not start the local Muse host to read the latest usage observation.";
 "O Muse retornou uma observação de uso inválida." = "Muse returned an invalid usage observation.";

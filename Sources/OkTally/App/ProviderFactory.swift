@@ -71,10 +71,11 @@ struct ProviderFactory {
         case .opencode:
             raw = [OpenCodeUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
         case .cursor:
-            // A legada lê a sessão do IDE; as extras, a sessão própria do Keychain. O
+            // A legada lê a sessão do IDE (com a do Cursor CLI de reserva quando a do IDE
+            // vence); as extras, a sessão própria do Keychain. O
             // GrokBot gêmeo usa exatamente a mesma fonte da conta dele.
             let source: CursorTokenReading = AccountID.isLegacy(id)
-                ? CursorTokenReader()
+                ? CursorSessionSource()
                 : KeychainCursorTokenSource(instanceId: id, tokenStore: deps.tokenStore)
             raw = [
                 CursorUsageProvider(instanceId: id, tokenReader: source),

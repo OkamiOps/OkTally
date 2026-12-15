@@ -103,7 +103,7 @@ extension CursorUsageError: LocalizedError {
         case .sessionUnreadable:
             return L("Sessão do Cursor encontrada, mas não pôde ser decifrada — aprove o acesso do OkTally no Keychain ou entre no Cursor novamente.")
         case .sessionExpired:
-            return L("A sessão do Cursor expirou — abra o Cursor para renová-la (ele só renova o login enquanto está aberto).")
+            return L("A sessão do Cursor expirou — abra o Cursor para renová-la, ou rode `cursor-agent login` no Terminal para uma sessão de 60 dias que não depende do Cursor aberto.")
         case .badResponse(let statusCode):
             return LF("Cursor respondeu com erro (código %@).", statusCode.map(String.init) ?? L("desconhecido"))
         }
