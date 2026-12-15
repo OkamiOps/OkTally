@@ -25,6 +25,7 @@ final class CursorUsageProvider: UsageProvider {
     }
 
     func fetchSnapshot() async throws -> ProviderSnapshot {
+        await tokenReader.prepare()
         guard let token = tokenReader.readAccessToken() else {
             throw tokenReader.unavailableError() ?? CursorUsageError.notDetected
         }

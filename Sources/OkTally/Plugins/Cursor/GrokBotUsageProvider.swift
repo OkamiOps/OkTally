@@ -108,6 +108,7 @@ final class GrokBotUsageProvider: UsageProvider {
     }
 
     func fetchSnapshot() async throws -> ProviderSnapshot {
+        await tokenReader.prepare()
         // Cursor can be writing state.vscdb while OkTally opens its read-only queue.
         // One immediate second read avoids turning that brief race into ten minutes of
         // hidden data (this provider refreshes every 120 seconds).

@@ -13,6 +13,8 @@ protocol CursorTokenReading {
     // sozinha, quem guarda um `CursorTokenReading` chamaria sempre o padrão.
     func hasCredential() -> Bool
     func unavailableError() -> Error?
+    /// Manutenção antes de ler o token numa busca (ex.: renovar a sessão de reserva).
+    func prepare() async
 }
 
 extension CursorTokenReading {
@@ -24,6 +26,8 @@ extension CursorTokenReading {
     /// Por que não há token utilizável, quando o motivo não é "nada configurado". `nil`
     /// deixa o provedor usar o erro de sempre.
     func unavailableError() -> Error? { nil }
+
+    func prepare() async {}
 }
 
 /// Sessão do Cursor de uma conta EXTRA: gravada no Keychain pelo login próprio

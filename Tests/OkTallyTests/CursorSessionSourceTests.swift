@@ -44,7 +44,7 @@ final class CursorSessionSourceTests: XCTestCase {
         ideReader.tokenToReturn = ide
         let cliReader = FakeCursorTokenReading()
         cliReader.tokenToReturn = cli
-        return CursorSessionSource(ide: ideReader, cli: cliReader, now: { self.now })
+        return CursorSessionSource(ide: ideReader, cli: cliReader, renewer: nil, now: { self.now })
     }
 
     func test_prefersIDESessionWhileValid() {
@@ -82,6 +82,33 @@ final class CursorSessionSourceTests: XCTestCase {
         // A chamada devolve 401 → "sessão expirou", a mensagem certa nesse caso.
         let ide = jwt(expiresIn: -60)
         XCTAssertEqual(source(ide: ide, cli: jwt(expiresIn: -60)).readAccessToken(), ide)
+    }
+
+    func test_prepareRenewsTheCLISessionWhenDue() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("auth.json").path
+        let old = AccountEmailResolverTests.makeJWT([
+            "sub": "u", "time": now.addingTimeInterval(-50 * 86400).timeIntervalSince1970,
+            "exp": now.addingTimeInterval(10 * 86400).timeIntervalSince1970
+        ])
+        try JSONSerialization.data(withJSONObject: ["accessToken": old, "refreshToken": old])
+            .write(to: URL(fileURLWithPath: path))
+        var posts = 0
+        let renewer = CursorCLISessionRenewer(path: path, now: { self.now }, post: { _ in
+            posts += 1
+            return (try JSONSerialization.data(withJSONObject: ["access_token": "new"]), 200)
+        })
+        let source = CursorSessionSource(
+            ide: FakeCursorTokenReading(), cli: CursorCLISessionReader(path: path),
+            renewer: renewer, now: { self.now }
+        )
+
+        await source.prepare()
+
+        XCTAssertEqual(posts, 1)
+        XCTAssertEqual(CursorCLISessionReader(path: path).readAccessToken(), "new")
     }
 
     func test_opaqueTokensAreUsedAsIs() {

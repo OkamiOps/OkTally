@@ -37,16 +37,25 @@ final class CursorSessionSource: CursorTokenReading {
 
     private let ide: CursorTokenReading
     private let cli: CursorTokenReading
+    private let renewer: CursorCLISessionRenewer?
     private let now: () -> Date
 
     init(
         ide: CursorTokenReading = CursorTokenReader(),
         cli: CursorTokenReading = CursorCLISessionReader(),
+        renewer: CursorCLISessionRenewer? = CursorCLISessionRenewer(),
         now: @escaping () -> Date = Date.init
     ) {
         self.ide = ide
         self.cli = cli
+        self.renewer = renewer
         self.now = now
+    }
+
+    /// Mantém a reserva viva mesmo com o IDE em dia: é justamente quando o IDE fica
+    /// fechado que ela precisa estar válida. Barato — só vai à rede a cada ~30 dias.
+    func prepare() async {
+        await renewer?.renewIfNeeded()
     }
 
     func readAccessToken() -> String? {
