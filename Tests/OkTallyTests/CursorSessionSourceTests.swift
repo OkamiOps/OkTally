@@ -1,7 +1,7 @@
 import XCTest
 @testable import OkTally
 
-final class CursorCLISessionReaderTests: XCTestCase {
+final class CursorCLIFileStoreTests: XCTestCase {
     private var dir: URL!
 
     override func setUpWithError() throws {
@@ -16,16 +16,17 @@ final class CursorCLISessionReaderTests: XCTestCase {
     func test_readsAccessTokenFromAuthJSON() throws {
         let path = dir.appendingPathComponent("auth.json")
         try Data(#"{"accessToken":"cli-token","refreshToken":"cli-token"}"#.utf8).write(to: path)
-        XCTAssertEqual(CursorCLISessionReader(path: path.path).readAccessToken(), "cli-token")
+        XCTAssertEqual(CursorCLIFileStore(path: path.path).read(), CursorCLISession(accessToken: "cli-token", refreshToken: "cli-token", dpopKey: nil))
+        XCTAssertEqual(CursorCLIFileStore(path: path.path).readAccessToken(), "cli-token")
     }
 
     func test_nilWhenFileMissingOrMalformed() throws {
-        XCTAssertNil(CursorCLISessionReader(path: dir.appendingPathComponent("nope.json").path).readAccessToken())
+        XCTAssertNil(CursorCLIFileStore(path: dir.appendingPathComponent("nope.json").path).readAccessToken())
         let path = dir.appendingPathComponent("auth.json")
         try Data("not json".utf8).write(to: path)
-        XCTAssertNil(CursorCLISessionReader(path: path.path).readAccessToken())
-        try Data(#"{"accessToken":""}"#.utf8).write(to: path)
-        XCTAssertNil(CursorCLISessionReader(path: path.path).readAccessToken())
+        XCTAssertNil(CursorCLIFileStore(path: path.path).readAccessToken())
+        try Data(#"{"accessToken":"","refreshToken":""}"#.utf8).write(to: path)
+        XCTAssertNil(CursorCLIFileStore(path: path.path).readAccessToken())
     }
 }
 
@@ -44,7 +45,7 @@ final class CursorSessionSourceTests: XCTestCase {
         ideReader.tokenToReturn = ide
         let cliReader = FakeCursorTokenReading()
         cliReader.tokenToReturn = cli
-        return CursorSessionSource(ide: ideReader, cli: cliReader, renewer: nil, now: { self.now })
+        return CursorSessionSource(ide: ideReader, cli: [cliReader], now: { self.now })
     }
 
     func test_prefersIDESessionWhileValid() {
@@ -90,25 +91,36 @@ final class CursorSessionSourceTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
         let path = dir.appendingPathComponent("auth.json").path
         let old = AccountEmailResolverTests.makeJWT([
-            "sub": "u", "time": now.addingTimeInterval(-50 * 86400).timeIntervalSince1970,
+            "sub": "u", "time": String(Int(now.addingTimeInterval(-50 * 86400).timeIntervalSince1970)),
             "exp": now.addingTimeInterval(10 * 86400).timeIntervalSince1970
         ])
         try JSONSerialization.data(withJSONObject: ["accessToken": old, "refreshToken": old])
             .write(to: URL(fileURLWithPath: path))
         var posts = 0
-        let renewer = CursorCLISessionRenewer(path: path, now: { self.now }, post: { _ in
+        let store = CursorCLIFileStore(path: path)
+        let renewer = CursorCLISessionRenewer(store: store, now: { self.now }, post: { _, _ in
             posts += 1
-            return (try JSONSerialization.data(withJSONObject: ["access_token": "new"]), 200)
+            return .init(data: try JSONSerialization.data(withJSONObject: ["access_token": "new"]), status: 200, date: nil)
         })
         let source = CursorSessionSource(
-            ide: FakeCursorTokenReading(), cli: CursorCLISessionReader(path: path),
-            renewer: renewer, now: { self.now }
+            sessions: CursorCLISessions(stores: [store], renewers: [renewer]), now: { self.now }
         )
 
         await source.prepare()
 
         XCTAssertEqual(posts, 1)
-        XCTAssertEqual(CursorCLISessionReader(path: path).readAccessToken(), "new")
+        XCTAssertEqual(store.readAccessToken(), "new")
+    }
+
+    func test_triesEachCLIStoreUntilOneBelongsToTheSameAccount() {
+        let ideReader = FakeCursorTokenReading()
+        ideReader.tokenToReturn = jwt(sub: "A", expiresIn: -60)
+        let other = FakeCursorTokenReading()
+        other.tokenToReturn = jwt(sub: "B", expiresIn: 30 * 86400)
+        let mine = FakeCursorTokenReading()
+        mine.tokenToReturn = jwt(sub: "A", expiresIn: 30 * 86400)
+        let source = CursorSessionSource(ide: ideReader, cli: [other, mine], now: { self.now })
+        XCTAssertEqual(source.readAccessToken(), mine.tokenToReturn)
     }
 
     func test_opaqueTokensAreUsedAsIs() {

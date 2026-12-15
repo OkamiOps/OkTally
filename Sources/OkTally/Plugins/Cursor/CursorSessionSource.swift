@@ -1,25 +1,22 @@
 // Sources/OkTally/Plugins/Cursor/CursorSessionSource.swift
 import Foundation
 
-/// Sessão do Cursor CLI (`cursor-agent login`), gravada em `~/.cursor/auth.json`.
-///
-/// É um "deep login" próprio do CLI: JWT `type=session` de 60 dias, sem a chave de
-/// dispositivo DPoP que prende a sessão do IDE ao processo dele. Conferido ao vivo em
-/// 2026-12-15: mesma conta (`sub`) do IDE, `GetCurrentPeriodUsage` e `GetSandUsageStatus`
-/// respondem 200 com ela enquanto a sessão do IDE (≈25h) estava vencida.
-/// Só leitura: o OkTally nunca renova nem regrava esse arquivo.
-final class CursorCLISessionReader: CursorTokenReading {
-    private let path: String
+/// Reservas do Cursor CLI, uma por armazenamento, com um renovador cada. Compartilhadas
+/// pelo app inteiro (Cursor, GrokBot e Análise) para nunca renovar a mesma sessão em
+/// paralelo — numa sessão DPoP o `refresh_token` gira a cada renovação.
+final class CursorCLISessions {
+    static let shared = CursorCLISessions(stores: [CursorCLIKeychainStore(), CursorCLIFileStore()])
 
-    init(path: String = NSHomeDirectory() + "/.cursor/auth.json") {
-        self.path = path
+    let stores: [CursorCLISessionStore]
+    let renewers: [CursorCLISessionRenewer]
+
+    init(stores: [CursorCLISessionStore], renewers: [CursorCLISessionRenewer]? = nil) {
+        self.stores = stores
+        self.renewers = renewers ?? stores.map { CursorCLISessionRenewer(store: $0) }
     }
 
-    func readAccessToken() -> String? {
-        guard let data = FileManager.default.contents(atPath: path),
-              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-              let token = json["accessToken"] as? String, !token.isEmpty else { return nil }
-        return token
+    func renewIfNeeded() async {
+        for renewer in renewers { await renewer.renewIfNeeded() }
     }
 }
 
@@ -36,41 +33,48 @@ final class CursorSessionSource: CursorTokenReading {
     private static let expiryMargin: TimeInterval = 120
 
     private let ide: CursorTokenReading
-    private let cli: CursorTokenReading
-    private let renewer: CursorCLISessionRenewer?
+    private let cli: [CursorTokenReading]
+    private let renew: () async -> Void
     private let now: () -> Date
 
+    convenience init(sessions: CursorCLISessions = .shared, now: @escaping () -> Date = Date.init) {
+        self.init(ide: CursorTokenReader(), cli: sessions.stores, renew: { await sessions.renewIfNeeded() }, now: now)
+    }
+
     init(
-        ide: CursorTokenReading = CursorTokenReader(),
-        cli: CursorTokenReading = CursorCLISessionReader(),
-        renewer: CursorCLISessionRenewer? = CursorCLISessionRenewer(),
+        ide: CursorTokenReading,
+        cli: [CursorTokenReading],
+        renew: @escaping () async -> Void = {},
         now: @escaping () -> Date = Date.init
     ) {
         self.ide = ide
         self.cli = cli
-        self.renewer = renewer
+        self.renew = renew
         self.now = now
     }
 
-    /// Mantém a reserva viva mesmo com o IDE em dia: é justamente quando o IDE fica
-    /// fechado que ela precisa estar válida. Barato — só vai à rede a cada ~30 dias.
+    /// Mantém as reservas vivas mesmo com o IDE em dia: é justamente quando o IDE fica
+    /// fechado que elas precisam estar válidas. Barato — a legada só vai à rede a cada ~30 dias.
     func prepare() async {
-        await renewer?.renewIfNeeded()
+        await renew()
     }
 
     func readAccessToken() -> String? {
         let ideToken = ide.readAccessToken()
         if let ideToken, isUsable(ideToken) { return ideToken }
 
-        if let cliToken = cli.readAccessToken(), isUsable(cliToken),
-           ideToken.map({ sameAccount($0, cliToken) }) ?? true {
-            return cliToken
+        // Reservas lidas só quando precisa (o Keychain custa uma chamada ao `security`).
+        for reader in cli {
+            if let cliToken = reader.readAccessToken(), isUsable(cliToken),
+               ideToken.map({ sameAccount($0, cliToken) }) ?? true {
+                return cliToken
+            }
         }
         return ideToken
     }
 
     func hasCredential() -> Bool {
-        ide.hasCredential() || cli.readAccessToken() != nil
+        ide.hasCredential() || cli.contains { $0.readAccessToken() != nil }
     }
 
     /// Só importa quando não há token nenhum; aí o motivo é o do IDE (ex.: Keychain negado).
