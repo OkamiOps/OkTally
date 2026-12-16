@@ -321,6 +321,7 @@ final class AnalyticsHoverStaticRenderTests: XCTestCase {
             defer: false
         )
         window.appearance = NSAppearance(named: .darkAqua)
+        window.pinStaticRenderColorSpace()
         window.contentView = host
         host.frame = window.contentView?.bounds ?? NSRect(origin: .zero, size: size)
         window.layoutIfNeeded()

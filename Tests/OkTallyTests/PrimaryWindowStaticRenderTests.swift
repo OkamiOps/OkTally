@@ -178,6 +178,7 @@ final class PrimaryWindowStaticRenderTests: XCTestCase {
         host.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .darkAqua)
+        window.pinStaticRenderColorSpace()
         window.contentView = host
         window.makeKeyAndOrderFront(nil)
         window.layoutIfNeeded()

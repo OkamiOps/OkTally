@@ -212,6 +212,7 @@ final class ReadmeAssetRenderer: XCTestCase {
         let window = NSWindow(contentRect: host.frame,
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: .darkAqua)
+        window.pinStaticRenderColorSpace()
         window.contentView = host
         // Sem trazer a janela para a tela, a sidebar do `NavigationSplitView` (que é um
         // `NSVisualEffectView`) nunca desenha e sai como um retângulo branco no PNG.
