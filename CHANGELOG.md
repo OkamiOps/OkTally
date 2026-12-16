@@ -6,7 +6,54 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.13.0-beta] — 2026-12-16
+
+### Added
+
+- **Cursor and GrokBot keep updating with the IDE closed**: since Cursor 3.34 the IDE
+  session lasts about 25 hours and only the running IDE can renew it, so a day with
+  Cursor closed froze both providers. OkTally now falls back to the Cursor CLI's own
+  60-day session (`cursor-agent login`), only when it belongs to the same account as the
+  IDE, and goes back to the IDE session as soon as it is valid again.
+- **The Cursor CLI session renews itself**: `cursor-agent` only renews its session in the
+  last minutes and only while it runs, so in practice it expired. OkTally renews it in
+  place once it is past half its life, with the CLI's own token call, in both places the
+  CLI keeps it: the macOS Keychain (its default store, written through
+  `/usr/bin/security`, so no permission prompt) and `~/.cursor/auth.json`. Writes are
+  compare-and-swap, so a renewal by the CLI itself is never overwritten. DPoP-bound
+  sessions are renewed the way the CLI does it: an ES256 proof signed with the CLI's own
+  key, the rotated refresh token stored, and one retry on the server's clock. Errors never
+  delete anything and retry after an hour.
+- **Kiro picks up a fresh session on its own**: the Kiro OIDC registration expires
+  roughly every 90 days, after which the imported copy could no longer refresh and the
+  account had to be imported again. OkTally now adopts a working session of the same user
+  and profile from the Kiro IDE or Kiro CLI, validated against the usage API first, and
+  writes nothing to Kiro's files.
+
+### Changed
+
+- **GrokBot refreshes every 2 minutes** instead of every 10.
+- **Expired Cursor session message**: a 401 now says the session expired and how to fix
+  it (open Cursor, or run `cursor-agent login` for a session that doesn't need the IDE),
+  and keeps the last snapshot on screen instead of a bare "error 401".
+
+### Fixed
+
+- **Cursor and GrokBot "not detected" while Cursor is closed**: when the IDE quits it
+  removes the WAL side files of its `state.vscdb`, and a read-only SQLite open then failed.
+  OkTally now falls back to a connection locked with `PRAGMA query_only`, which can recreate
+  those files but refuses any write to Cursor's database.
+- **Antigravity quota thrown away when one host refuses**: the sandbox Cloud Code host
+  started answering 403 while the main host kept returning the quota. A credential is now
+  only treated as rejected when no host accepts it.
+- **Render tests depending on the monitor**: windows used by the image-based tests (and
+  by the README screenshot renderer) inherited the screen's color profile, so 12 tests
+  failed on the built-in Retina display (Display P3) and passed on external monitors. They
+  now use a fixed color profile and give the same result on any screen.
+
 ## [0.12.1-beta] — 2026-12-02
+
+_Never published as its own release; its fix ships in 0.13.0-beta._
 
 ### Fixed
 
@@ -408,6 +455,12 @@ First public release. Everything below is new.
 - Secrets in the macOS Keychain only (with silent migration from legacy plaintext locations); usage data stays local; no telemetry.
 - Tri-state provider status (connected / needs reauth / not configured) so an expired login is never painted as "broken" or hidden as "fine".
 
+[0.13.0-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.13.0-beta
+[0.12.1-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.13.0-beta
+[0.12.0-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.12.0-beta
+[0.11.0-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.11.0-beta
+[0.10.2-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.10.2-beta
+[0.10.1-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.10.1-beta
 [0.10.0-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.10.0-beta
 [0.9.6-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.9.6-beta
 [0.9.5-beta]: https://github.com/OkamiOps/OkTally/releases/tag/v0.9.5-beta

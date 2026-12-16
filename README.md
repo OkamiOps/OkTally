@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-498%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-938%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -98,8 +98,8 @@ Provider detail pages do not stay empty when tokens are unavailable. If OkTally 
 | **Claude Code** | OAuth, or one-click import of your existing CLI login | 5h session + weekly (+ Opus weekly) | ✅ local | ✅ API-equivalent |
 | **Codex** | OAuth | Weekly + per-feature windows (e.g. Spark) | ✅ account | — |
 | **GitHub Copilot** | **Zero-config** — reads your Copilot/gh CLI login | Chat, completions, premium | — | — |
-| **Cursor** | **Zero-config** — reads your local Cursor session | Balance + billing-cycle % | ✅ account | ✅ reported usage cost |
-| **GrokBot** | **Zero-config** — reuses your local Cursor session | Separate weekly GrokBot quota | included in Cursor | — |
+| **Cursor** | **Zero-config** — reads your local Cursor session; falls back to the Cursor CLI session while the IDE is closed | Balance + billing-cycle % | ✅ account | ✅ reported usage cost |
+| **GrokBot** | **Zero-config** — reuses the Cursor session (IDE or CLI) | Separate weekly GrokBot quota | included in Cursor | — |
 | **Antigravity** | **Zero-config** — reads your Antigravity IDE login | Gemini + Claude/GPT groups, 5h + weekly | — | — |
 | **Devin** | **Zero-config** — reads your local Devin credentials | Daily (when exposed by the plan) + weekly ACU windows | ✅ local | — |
 | **SuperGrok** | OAuth device code | Weekly window | — | — |
@@ -107,7 +107,7 @@ Provider detail pages do not stay empty when tokens are unavailable. If OkTally 
 | **MiniMax** | API key (global or China region) | 5h + weekly, worst-model-wins | — | — |
 | **OpenCode** | API key + local database | 5h / weekly / monthly (estimated) | ✅ local | ✅ |
 | **MiMo** | In-app web session (self-recovering) or manual estimate | Monthly plan | — | — |
-| **Kiro** | Explicit Kiro CLI OIDC session import, isolated per account | Precise monthly credits + plan + renewal | — | — |
+| **Kiro** | Explicit Kiro CLI OIDC session import, isolated per account; adopts a fresh Kiro IDE/CLI session when the stored one expires | Precise monthly credits + plan + renewal | — | — |
 | **Kimi Code** | Browser device-code OAuth, isolated per account | 5h, weekly/monthly windows + booster wallet when supplied | — | — |
 | **Kimi / Moonshot API** | Global API key | Available USD balance, separate from Kimi Code | — | — |
 | **GLM / Z.ai Coding Plan** | Global Coding Plan key | Coding/tool quota usage; renewal only when supplied | — | — |
@@ -118,9 +118,11 @@ Provider detail pages do not stay empty when tokens are unavailable. If OkTally 
 | **Mistral API** | Standard API key | Access validation; spending requires the Admin connection | — | — |
 | **Meta Muse / Spark API** | Meta Model API key | Access validation; total usage/balance in provider portal | — | — |
 
-Add these accounts through **Settings → Add account…**. New API connections validate a candidate key before saving it. Keys and OAuth sessions are isolated by account ID in Keychain; duplicate keys/accounts are not enrolled again. Catalog validation never produces a synthetic quota.
+Add these accounts through **Preferences → Add account…**. New API connections validate a candidate key before saving it. Keys and OAuth sessions are isolated by account ID in Keychain; duplicate keys/accounts are not enrolled again. Catalog validation never produces a synthetic quota.
 
-For Kiro, sign in with `kiro-cli login`, then choose **Kiro → Import from Kiro CLI**. Switch the CLI account and repeat **Add account** for another account. The importer reads the CLI database once and does not modify it. Account identity includes the authenticated user and quota profile, so users sharing an organization profile remain separate. IDE Secret Storage and Social/Builder ID sessions without the required OIDC registration are not supported by this importer.
+For Kiro, sign in with `kiro-cli login`, then choose **Kiro → Import from Kiro CLI**. Switch the CLI account and repeat **Add account** for another account. The importer reads the CLI database once and does not modify it. Account identity includes the authenticated user and quota profile, so users sharing an organization profile remain separate. IDE Secret Storage and Social/Builder ID sessions without the required OIDC registration are not supported by this importer. The OIDC registration expires roughly every 90 days; when the stored copy can no longer refresh, OkTally adopts a working session of the same user and profile from the Kiro IDE or the Kiro CLI on its own, still without writing to Kiro's files.
+
+**Cursor and GrokBot with the IDE closed.** Since Cursor 3.34 the IDE signs you in for about 25 hours at a time, and only the running IDE can renew that session. To keep Cursor and GrokBot updating while the IDE is closed, run `cursor-agent login` once in Terminal. OkTally then falls back to the Cursor CLI's own 60-day session — only when it belongs to the same account as the IDE — and renews it in place before it expires, the way the CLI itself does (DPoP-bound sessions included). The IDE's session is never touched.
 
 Muse Code subscription monitoring is not enrolled in this release. MSP `usage/read` returns only the last observation made by its own host, and a fresh isolated host can return no usage. The experimental reader is covered by contract tests, but this does not establish live monitoring of another CLI process. Meta Model API credentials remain separate from subscription credentials.
 
@@ -153,7 +155,7 @@ Every provider is a plugin conforming to a single `UsageProvider` protocol and n
 
 Requires macOS 26 (Tahoe) or later. Older macOS versions are no longer supported and will not receive updates.
 
-1. Download `OkTally-0.12.0.dmg` from the [Releases page](https://github.com/OkamiOps/OkTally/releases).
+1. Download `OkTally-0.13.0.dmg` from the [Releases page](https://github.com/OkamiOps/OkTally/releases).
 2. Open it and drag **OkTally** to Applications.
 3. The app is not notarized: on first launch, right-click (Ctrl-click) `OkTally.app` → **Open** → **Open**.
 
@@ -188,7 +190,7 @@ bash Scripts/make_dmg.sh               # package a drag-to-install DMG
 ## Development
 
 ```bash
-swift test    # 498 unit tests
+swift test    # 938 unit tests
 ```
 
 | Directory | What lives there |
@@ -207,6 +209,7 @@ Everything runs locally on your Mac.
 - OAuth tokens and API keys are stored in the **macOS Keychain**, never in plaintext.
 - Usage history lives in a local **SQLite** database, pruned after 30 days.
 - Claude Code / OpenCode analytics read files **already on your machine** — nothing is uploaded.
+- The only credential OkTally writes outside its own Keychain items is the **Cursor CLI session**, renewed in place (the CLI's Keychain items or `~/.cursor/auth.json`) so it does not expire. It is never deleted, and it is sent only to Cursor.
 - No telemetry, no analytics, no external servers — OkTally talks only to the providers' own APIs.
 
 ## Roadmap
