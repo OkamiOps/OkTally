@@ -22,9 +22,12 @@ struct OkTallyApp: App {
 
         let registry = PluginRegistry()
         let preferencesStore = PreferencesStore()
-        let storage = Self.openStorage(at: appSupportDir + "/usage.sqlite")
+        let storage = DatabaseRecovery.open(appSupportDir + "/usage.sqlite") { try SQLiteStorage(path: $0) }
+            ?? (try! SQLiteStorage(path: ":memory:"))
+        let tokenHistory = DatabaseRecovery.open(appSupportDir + "/token-history.sqlite") { try TokenHistoryStore(path: $0) }
         // Retention: the snapshots table grows on every poll (~2.3k rows/dia com 8
-        // providers); 30 dias cobrem qualquer janela de cota exibida com folga.
+        // providers); 30 dias completos cobrem qualquer janela de cota exibida com folga.
+        // Dali para trás fica uma leitura por dia.
         try? storage.prune(olderThan: Date().addingTimeInterval(-30 * 24 * 3600))
         let alertEngine = AlertEngine(
             percentThresholds: { preferencesStore.alertPercentThresholds },
@@ -77,7 +80,7 @@ struct OkTallyApp: App {
         self.claudeProvider = claudeProvider
 
         let pricingEngine = PricingEngine(source: OpenRouterPricingSource())
-        let model = AppModel(registry: registry, scheduler: scheduler, storage: storage, pricingEngine: pricingEngine,
+        let model = AppModel(registry: registry, scheduler: scheduler, storage: storage, tokenHistory: tokenHistory, pricingEngine: pricingEngine,
                              preferences: preferencesStore)
         model.providerFactory = { account in factory.providers(for: account, all: preferencesStore.accounts) }
         model.credentialEraser = { account in try Self.eraseCredential(of: account, tokenStore: tokenStore, preferences: preferencesStore) }
@@ -244,16 +247,5 @@ struct OkTallyApp: App {
         default:
             try tokenStore.delete(providerId: account.id)
         }
-    }
-
-    private static func openStorage(at path: String) -> SQLiteStorage {
-        if let storage = try? SQLiteStorage(path: path) {
-            return storage
-        }
-        try? FileManager.default.removeItem(atPath: path)
-        if let storage = try? SQLiteStorage(path: path) {
-            return storage
-        }
-        return try! SQLiteStorage(path: ":memory:")
     }
 }

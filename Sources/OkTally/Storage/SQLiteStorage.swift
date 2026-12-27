@@ -22,7 +22,7 @@ final class SQLiteStorage: StorageManaging {
     private let dbQueue: DatabaseQueue
 
     init(path: String) throws {
-        dbQueue = try DatabaseQueue(path: path)
+        dbQueue = try DatabaseQueue(path: path, configuration: .patient)
         try dbQueue.write { db in
             try db.create(table: "snapshots", ifNotExists: true) { t in
                 t.autoIncrementedPrimaryKey("id")
@@ -88,8 +88,12 @@ final class SQLiteStorage: StorageManaging {
         // Same encoding-strategy caveat as `snapshots(providerId:since:)`: compare the
         // numeric column against the numerically encoded date, not Date's default string.
         let cutoffValue = cutoff.timeIntervalSinceReferenceDate
-        _ = try dbQueue.write { db in
-            try SnapshotRecord.filter(Column("fetchedAt") < cutoffValue).deleteAll(db)
+        let localDay = "date(fetchedAt + \(Date.timeIntervalBetween1970AndReferenceDate), 'unixepoch', 'localtime')"
+        try dbQueue.write { db in
+            try db.execute(sql: """
+                DELETE FROM snapshots WHERE fetchedAt < :cutoff AND id NOT IN (
+                    SELECT MAX(id) FROM snapshots WHERE fetchedAt < :cutoff GROUP BY providerId, \(localDay))
+                """, arguments: ["cutoff": cutoffValue])
         }
     }
 

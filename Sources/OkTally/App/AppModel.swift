@@ -89,12 +89,15 @@ final class AppModel: ObservableObject {
             task = newTask
         }
 
-        let analytics = await task.value
+        let reading = await task.value
         if analyticsTasks[providerId] == task {
             analyticsTasks[providerId] = nil
         }
         analyticsLoadingProviderIds.remove(providerId)
-        if let analytics {
+        // A conta pode ter saído durante a leitura: gravar agora ressuscitaria o histórico
+        // que o `removeAccount` acabou de apagar.
+        guard analyticsLoaders[providerId] != nil else { return }
+        if let analytics = withHistory(reading, providerId: providerId) {
             analyticsByProvider[providerId] = analytics
             analyticsUnavailableProviderIds.remove(providerId)
         } else if analyticsByProvider[providerId] == nil {
@@ -104,6 +107,19 @@ final class AppModel: ObservableObject {
         // recomeçar a cada abertura de tela só porque o corpus está ausente/vazio. Uma
         // falha transitória ainda é repetida depois de `maxAge`.
         analyticsLoadedAt[providerId] = Date()
+    }
+
+    /// A leitura de agora mais os dias que a fonte já esqueceu. Se o histórico falhar, a
+    /// leitura vale sozinha.
+    private func withHistory(_ reading: TokenAnalytics?, providerId: String) -> TokenAnalytics? {
+        guard let tokenHistory else { return reading }
+        do {
+            let days = try tokenHistory.merge(reading?.dailyBuckets ?? [], providerId: providerId)
+            return days.isEmpty ? reading : (reading ?? TokenAnalytics(dailyBuckets: [])).withDays(days)
+        } catch {
+            Self.log.error("Falha ao guardar os tokens de \(providerId, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            return reading
+        }
     }
 
     func loadAllAnalyticsIfStale(maxAge: TimeInterval = 300) async {
@@ -259,6 +275,7 @@ final class AppModel: ObservableObject {
     private let registry: PluginRegistry
     private let scheduler: Scheduler
     private let storage: StorageManaging?
+    private let tokenHistory: TokenHistoryStoring?
     private let pricingEngine: PricingEngine?
     private let preferences: PreferencesStore
 
@@ -266,6 +283,7 @@ final class AppModel: ObservableObject {
         registry: PluginRegistry,
         scheduler: Scheduler,
         storage: StorageManaging? = nil,
+        tokenHistory: TokenHistoryStoring? = nil,
         pricingEngine: PricingEngine? = nil,
         defaults: UserDefaults = .standard,
         preferences: PreferencesStore? = nil
@@ -273,6 +291,7 @@ final class AppModel: ObservableObject {
         self.registry = registry
         self.scheduler = scheduler
         self.storage = storage
+        self.tokenHistory = tokenHistory
         self.pricingEngine = pricingEngine
         self.defaults = defaults
         // Sobre os MESMOS `defaults` do modelo: um store construído à parte apontaria
@@ -340,9 +359,23 @@ final class AppModel: ObservableObject {
         menuBarPins.contains(MenuBarPin(providerId: providerId, windowLabel: windowLabel))
     }
 
-    func start() {
+    /// - Parameter collectTokensAfter: a primeira leitura dos tokens espera a abertura do
+    ///   Mac passar; ela varre as conversas do Claude Code, que somam alguns gigabytes.
+    func start(collectTokensAfter delay: Duration = .seconds(90)) {
         scheduler.startPeriodicLoop()
+        tokenCollection = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            while !Task.isCancelled {
+                await self?.loadAllAnalyticsIfStale(maxAge: 3600)
+                try? await Task.sleep(for: Self.tokenCollectionInterval)
+            }
+        }
     }
+
+    /// Antes os tokens só eram lidos quando alguém abria o menu, e um mês sem abrir bastava
+    /// para a fonte apagar o que ninguém tinha visto.
+    private var tokenCollection: Task<Void, Never>?
+    private static let tokenCollectionInterval: Duration = .seconds(6 * 3600)
 
     func isLooping(providerId: String) -> Bool {
         scheduler.isLooping(id: providerId)
@@ -395,9 +428,10 @@ final class AppModel: ObservableObject {
         for providerId in ids {
             do {
                 try storage?.deleteSnapshots(providerId: providerId)
+                try tokenHistory?.delete(providerId: providerId)
             } catch {
                 // A conta sai mesmo assim (credencial já foi apagada); o histórico órfão
-                // não aparece em lugar nenhum e cai na retenção de 30 dias. Fica registrado.
+                // não aparece em lugar nenhum. Fica registrado.
                 Self.log.error("Falha ao apagar o histórico de \(providerId, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }

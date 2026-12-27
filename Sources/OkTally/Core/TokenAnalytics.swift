@@ -5,6 +5,14 @@ import Foundation
 struct DailyTokens: Equatable {
     let day: String
     let tokens: Int
+    /// O mesmo total separado por modelo, quando a fonte o separa.
+    let models: [UsageDetail]?
+
+    init(day: String, tokens: Int, models: [UsageDetail]? = nil) {
+        self.day = day
+        self.tokens = tokens
+        self.models = models
+    }
 }
 
 enum AnalyticsCostKind: Equatable {
@@ -136,6 +144,14 @@ struct TokenAnalytics: Equatable {
     // MARK: - Consultas
 
     func withCost(_ cost: AnalyticsCostSummary) -> TokenAnalytics {
+        copy(cost: cost, days: dailyBuckets)
+    }
+
+    func withDays(_ days: [DailyTokens]) -> TokenAnalytics {
+        copy(cost: cost, days: days)
+    }
+
+    private func copy(cost: AnalyticsCostSummary?, days: [DailyTokens]) -> TokenAnalytics {
         TokenAnalytics(
             lifetimeTokens: lifetimeTokens,
             peakDailyTokens: peakDailyTokens,
@@ -144,7 +160,7 @@ struct TokenAnalytics: Equatable {
             longestRunningTurnSeconds: longestRunningTurnSeconds,
             cost: cost,
             usageDetails: usageDetails,
-            dailyBuckets: dailyBuckets
+            dailyBuckets: days
         )
     }
 
@@ -152,8 +168,9 @@ struct TokenAnalytics: Equatable {
         dailyBuckets.first { $0.day == day }?.tokens
     }
 
-    var tokensLast30Days: Int {
-        dailyBuckets.sorted { $0.day > $1.day }.prefix(30).reduce(0) { $0 + $1.tokens }
+    func tokensLast30Days(now: Date = Date()) -> Int {
+        let first = Calendar(identifier: .gregorian).date(byAdding: .day, value: -29, to: now).map(Self.dayKey) ?? ""
+        return dailyBuckets.filter { $0.day >= first }.reduce(0) { $0 + $1.tokens }
     }
 
     /// Intensidade 0–4 por dia para o heatmap: 0 = sem uso; 1–4 = quartis dos dias com

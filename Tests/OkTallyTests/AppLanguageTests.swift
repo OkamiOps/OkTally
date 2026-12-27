@@ -82,7 +82,7 @@ final class AppLanguageTests: XCTestCase {
     // MARK: - A escolha
 
     func test_choice_survivesRelaunch() {
-        let defaults = UserDefaults(suiteName: "oktally.tests.\(UUID().uuidString)")!
+        let defaults = UserDefaults.forTest()
         let store = PreferencesStore(store: defaults)
         XCTAssertNil(store.language)
 
@@ -95,7 +95,7 @@ final class AppLanguageTests: XCTestCase {
 
     @MainActor
     func test_choosingALanguage_changesTheTextsRightAway() {
-        let model = AppModel.forLanguageTest()
+        let model = AppModel.forTest()
         model.language = .portuguese
         XCTAssertEqual(L("Preferências"), "Preferências")
 
@@ -108,28 +108,28 @@ final class AppLanguageTests: XCTestCase {
 
     @MainActor
     func test_savedChoice_isInPlaceWhenTheModelIsBorn() {
-        let defaults = UserDefaults(suiteName: "oktally.tests.\(UUID().uuidString)")!
+        let defaults = UserDefaults.forTest()
         PreferencesStore(store: defaults).language = .portuguese
 
-        let model = AppModel.forLanguageTest(defaults: defaults)
+        let model = AppModel.forTest(defaults: defaults)
 
         XCTAssertEqual(model.language, .portuguese)
         XCTAssertEqual(AppLanguage.current, .portuguese)
     }
-}
 
-private extension AppModel {
+    /// O erro que já estava na tela foi escrito no idioma antigo.
     @MainActor
-    static func forLanguageTest(defaults: UserDefaults? = nil) -> AppModel {
-        let registry = PluginRegistry()
-        let storage = try! SQLiteStorage(path: ":memory:")
-        let scheduler = Scheduler(registry: registry, storage: storage, alertEngine: AlertEngine(),
-                                  alertDispatcher: AlertDispatcher(sender: SilentSender()))
-        return AppModel(registry: registry, scheduler: scheduler,
-                        defaults: defaults ?? UserDefaults(suiteName: "oktally.tests.\(UUID().uuidString)")!)
-    }
-}
+    func test_errorsAlreadyOnScreen_changeLanguageToo() async {
+        let provider = FakeUsageProvider(id: "codex", displayName: "Codex")
+        provider.isAuthenticatedResult = false
+        let model = AppModel.forTest(providers: [provider])
+        model.language = .portuguese
+        await model.refreshNow()
+        for _ in 0..<200 where model.errorsByProvider.isEmpty { await Task.yield() }
+        XCTAssertEqual(model.errorsByProvider["codex"], "Não configurado — adicione suas credenciais nas Preferências.")
 
-private struct SilentSender: NotificationSending {
-    func send(title: String, body: String) async {}
+        model.language = .english
+
+        XCTAssertEqual(model.errorsByProvider["codex"], "Not configured — add your credentials in Preferences.")
+    }
 }

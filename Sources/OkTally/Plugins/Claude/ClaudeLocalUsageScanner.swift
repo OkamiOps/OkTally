@@ -22,6 +22,26 @@ final class ClaudeLocalUsageScanner {
 
         static let zero = ModelTokenBreakdown(inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, cacheWrite1hTokens: 0)
         var totalTokens: Int { inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens + cacheWrite1hTokens }
+
+        static func += (sum: inout ModelTokenBreakdown, other: ModelTokenBreakdown) {
+            sum.inputTokens += other.inputTokens
+            sum.outputTokens += other.outputTokens
+            sum.cacheReadTokens += other.cacheReadTokens
+            sum.cacheWriteTokens += other.cacheWriteTokens
+            sum.cacheWrite1hTokens += other.cacheWrite1hTokens
+        }
+
+        func detail(modelId: String) -> UsageDetail {
+            UsageDetail(modelId: modelId, promptTokens: inputTokens, completionTokens: outputTokens,
+                        cacheReadTokens: cacheReadTokens, cacheWriteTokens: cacheWriteTokens,
+                        cacheWrite1hTokens: cacheWrite1hTokens)
+        }
+    }
+
+    /// Tudo o que se gastou num dia, somados os arquivos.
+    private struct DayTotal {
+        var tokens = 0
+        var models: [String: ModelTokenBreakdown] = [:]
     }
 
     struct ParsedFile: Equatable {
@@ -58,6 +78,11 @@ final class ClaudeLocalUsageScanner {
     /// Varre o corpus e devolve os baldes diários dos últimos `windowDays`. `nil` quando
     /// o diretório não existe (Claude Code não instalado). Nunca lança. O breakdown por
     /// modelo cobre os últimos 30 dias porque é a janela usada para equivalência de custo.
+    ///
+    /// O Claude Code apaga conversas antigas. A leitura que percebe a falta de um arquivo
+    /// ainda conta os dias dele, tirados do cache, e a seguinte já não: quem os guarda para
+    /// sempre é o `TokenHistoryStore`, que recebe cada leitura. Vale o maior dos dois totais,
+    /// e não a soma, porque ele também muda arquivos de pasta (ao apagar uma worktree).
     func analytics(windowDays: Int = 365, now: Date = Date()) -> TokenAnalytics? {
         guard FileManager.default.fileExists(atPath: projectsDir) else { return nil }
         loadCacheIfNeeded()
@@ -65,8 +90,7 @@ final class ClaudeLocalUsageScanner {
         let files = jsonlFiles()
         guard !files.isEmpty else { return nil }
 
-        var mergedDays: [String: Int] = [:]
-        var mergedModelDays: [String: [String: ModelTokenBreakdown]] = [:]
+        let lastReading = Self.totals(of: cache.values)
         var newCache: [String: FileDigest] = [:]
         var cacheChanged = false
 
@@ -128,22 +152,9 @@ final class ClaudeLocalUsageScanner {
         for (index, snapshot) in snapshots.enumerated() {
             guard let digest = digests[index] else { continue }
             newCache[snapshot.path] = digest
-            for (day, tokens) in digest.days {
-                mergedDays[day, default: 0] += tokens
-            }
-            for (day, byModel) in digest.modelDays {
-                var mergedModels = mergedModelDays[day] ?? [:]
-                for (model, tokens) in byModel {
-                    var existing = mergedModels[model] ?? .zero
-                    existing.inputTokens += tokens.inputTokens
-                    existing.outputTokens += tokens.outputTokens
-                    existing.cacheReadTokens += tokens.cacheReadTokens
-                    existing.cacheWriteTokens += tokens.cacheWriteTokens
-                    existing.cacheWrite1hTokens += tokens.cacheWrite1hTokens
-                    mergedModels[model] = existing
-                }
-                mergedModelDays[day] = mergedModels
-            }
+        }
+        let totals = Self.totals(of: newCache.values).merging(lastReading) { now, before in
+            now.tokens >= before.tokens ? now : before
         }
 
         if cacheChanged || newCache.keys != cache.keys {
@@ -152,39 +163,36 @@ final class ClaudeLocalUsageScanner {
         }
 
         let cutoff = TokenAnalytics.dayKey(now.addingTimeInterval(-Double(windowDays) * 24 * 3600))
-        let buckets = mergedDays
+        let buckets = totals
             .filter { $0.key >= cutoff }
-            .map { DailyTokens(day: $0.key, tokens: $0.value) }
+            .map { day, total in
+                DailyTokens(day: day, tokens: total.tokens,
+                            models: total.models.map { $1.detail(modelId: $0) }.sorted { $0.modelId < $1.modelId })
+            }
         guard !buckets.isEmpty else { return nil }
 
         let costCutoff = TokenAnalytics.dayKey(now.addingTimeInterval(-30 * 24 * 3600))
         var totalsByModel: [String: ModelTokenBreakdown] = [:]
-        for (day, byModel) in mergedModelDays where day >= costCutoff {
-            for (model, tokens) in byModel {
-                var existing = totalsByModel[model] ?? .zero
-                existing.inputTokens += tokens.inputTokens
-                existing.outputTokens += tokens.outputTokens
-                existing.cacheReadTokens += tokens.cacheReadTokens
-                existing.cacheWriteTokens += tokens.cacheWriteTokens
-                existing.cacheWrite1hTokens += tokens.cacheWrite1hTokens
-                totalsByModel[model] = existing
-            }
+        for (day, total) in totals where day >= costCutoff {
+            for (model, tokens) in total.models { totalsByModel[model, default: .zero] += tokens }
         }
         let details = totalsByModel
             .filter { $0.value.totalTokens > 0 }
-            .map {
-                UsageDetail(
-                    modelId: $0.key,
-                    promptTokens: $0.value.inputTokens,
-                    completionTokens: $0.value.outputTokens,
-                    cacheReadTokens: $0.value.cacheReadTokens,
-                    cacheWriteTokens: $0.value.cacheWriteTokens,
-                    cacheWrite1hTokens: $0.value.cacheWrite1hTokens
-                )
-            }
+            .map { $1.detail(modelId: $0) }
             .sorted { $0.modelId < $1.modelId }
 
         return TokenAnalytics(usageDetails: details.isEmpty ? nil : details, dailyBuckets: buckets)
+    }
+
+    private static func totals(of digests: some Sequence<FileDigest>) -> [String: DayTotal] {
+        var totals: [String: DayTotal] = [:]
+        for digest in digests {
+            for (day, tokens) in digest.days { totals[day, default: DayTotal()].tokens += tokens }
+            for (day, models) in digest.modelDays {
+                for (model, tokens) in models { totals[day, default: DayTotal()].models[model, default: .zero] += tokens }
+            }
+        }
+        return totals
     }
 
     // MARK: - Parsing de um arquivo
@@ -278,15 +286,7 @@ final class ClaudeLocalUsageScanner {
             days[day, default: 0] += breakdown.totalTokens
 
             let model = message["model"] as? String ?? "unknown"
-            var byModel = modelDays[day] ?? [:]
-            var existing = byModel[model] ?? .zero
-            existing.inputTokens += breakdown.inputTokens
-            existing.outputTokens += breakdown.outputTokens
-            existing.cacheReadTokens += breakdown.cacheReadTokens
-            existing.cacheWriteTokens += breakdown.cacheWriteTokens
-            existing.cacheWrite1hTokens += breakdown.cacheWrite1hTokens
-            byModel[model] = existing
-            modelDays[day] = byModel
+            modelDays[day, default: [:]][model, default: .zero] += breakdown
         }
         return ParsedFile(days: days, modelDays: modelDays)
     }

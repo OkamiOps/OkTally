@@ -51,8 +51,9 @@ struct AnalyticsSection: View {
         }
         chips.append((dayValue(today), L("Hoje")))
         chips.append((dayValue(yesterday), L("Ontem")))
-        if analytics.tokensLast30Days > 0 {
-            chips.append((TokenAnalytics.compactTokens(analytics.tokensLast30Days), L("Últimos 30 dias")))
+        let last30Days = analytics.tokensLast30Days()
+        if last30Days > 0 {
+            chips.append((TokenAnalytics.compactTokens(last30Days), L("Últimos 30 dias")))
         }
         if let cost = analytics.cost {
             chips.append((TokenAnalytics.costLabel(cost), costCaption(cost)))

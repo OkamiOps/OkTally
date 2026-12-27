@@ -70,6 +70,59 @@ final class ClaudeLocalUsageScannerTests: XCTestCase {
         XCTAssertEqual(analytics2.tokens(onDay: "2026-08-10"), 150)
     }
 
+    /// O Claude Code apaga conversas antigas. A leitura que percebe a falta ainda entrega os
+    /// dias delas, e é aí que o histórico permanente os guarda.
+    func test_analytics_stillCountsTranscriptsDeletedSinceTheLastReading() throws {
+        let dir = try makeTempDir()
+        let cachePath = dir + "/cache.json"
+        let now = TokenAnalytics.date(fromDay: "2026-08-12")!
+        try usageLine(day: "2026-08-10", msgId: "a", reqId: "ra", input: 100, output: 0)
+            .write(toFile: dir + "/projeto-a/fica.jsonl", atomically: true, encoding: .utf8)
+        let deleted = dir + "/projeto-a/apagada.jsonl"
+        try [usageLine(day: "2026-08-10", msgId: "b", reqId: "rb", input: 50, output: 0),
+             usageLine(day: "2026-07-30", msgId: "c", reqId: "rc", input: 7, output: 0)]
+            .joined(separator: "\n").write(toFile: deleted, atomically: true, encoding: .utf8)
+        _ = ClaudeLocalUsageScanner(projectsDir: dir, cachePath: cachePath).analytics(now: now)
+
+        try FileManager.default.removeItem(atPath: deleted)
+        let analytics = try XCTUnwrap(ClaudeLocalUsageScanner(projectsDir: dir, cachePath: cachePath).analytics(now: now))
+
+        XCTAssertEqual(analytics.tokens(onDay: "2026-08-10"), 150)
+        XCTAssertEqual(analytics.tokens(onDay: "2026-07-30"), 7)
+    }
+
+    /// Apagar uma worktree muda as conversas dela de pasta. Somadas duas vezes, elas ficariam
+    /// assim para sempre no histórico.
+    func test_analytics_aTranscriptThatMovedCountsOnce() throws {
+        let dir = try makeTempDir()
+        let cachePath = dir + "/cache.json"
+        let now = TokenAnalytics.date(fromDay: "2026-08-12")!
+        try usageLine(day: "2026-08-10", msgId: "a", reqId: "ra", input: 100, output: 0)
+            .write(toFile: dir + "/projeto-a/s1.jsonl", atomically: true, encoding: .utf8)
+        _ = ClaudeLocalUsageScanner(projectsDir: dir, cachePath: cachePath).analytics(now: now)
+
+        try FileManager.default.moveItem(atPath: dir + "/projeto-a", toPath: dir + "/projeto-b")
+        let analytics = ClaudeLocalUsageScanner(projectsDir: dir, cachePath: cachePath).analytics(now: now)
+
+        XCTAssertEqual(analytics?.tokens(onDay: "2026-08-10"), 100)
+    }
+
+    func test_analytics_eachDayCarriesItsModels() throws {
+        let dir = try makeTempDir()
+        let line = """
+        {"type":"assistant","timestamp":"2026-08-10T15:00:00.000Z","requestId":"r1","message":{"id":"m1","model":"claude-opus-5","usage":{"input_tokens":10,"output_tokens":20,"cache_creation_input_tokens":100,"cache_read_input_tokens":200}}}
+        """
+        try line.write(toFile: dir + "/projeto-a/s1.jsonl", atomically: true, encoding: .utf8)
+        let now = TokenAnalytics.date(fromDay: "2026-08-12")!
+
+        let analytics = try XCTUnwrap(ClaudeLocalUsageScanner(projectsDir: dir, cachePath: nil).analytics(now: now))
+
+        XCTAssertEqual(analytics.dailyBuckets, [DailyTokens(day: "2026-08-10", tokens: 330, models: [
+            UsageDetail(modelId: "claude-opus-5", promptTokens: 10, completionTokens: 20,
+                        cacheReadTokens: 200, cacheWriteTokens: 100, cacheWrite1hTokens: 0)
+        ])])
+    }
+
     func test_analytics_missingDirectory_returnsNil() {
         let scanner = ClaudeLocalUsageScanner(projectsDir: "/nonexistent/claude/projects", cachePath: nil)
         XCTAssertNil(scanner.analytics())

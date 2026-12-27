@@ -1,0 +1,34 @@
+// Sources/OkTally/Storage/DatabaseRecovery.swift
+import Foundation
+import GRDB
+
+extension Configuration {
+    /// Espera a vez em vez de falhar na hora: outro OkTally aberto por um instante (durante
+    /// uma atualização, por exemplo) segura o banco por milissegundos.
+    static var patient: Configuration {
+        var configuration = Configuration()
+        configuration.busyMode = .timeout(5)
+        return configuration
+    }
+}
+
+/// Abre um banco do app sem nunca apagar histórico.
+enum DatabaseRecovery {
+    /// Um arquivo estragado vai para o lado (`.damaged`, guardando só o último) e outro
+    /// começa no lugar. Qualquer outra falha (travado, sem espaço, sem permissão) devolve
+    /// `nil` sem encostar nele: o arquivo está bom, quem não pôde abrir foi este momento.
+    static func open<Store>(_ path: String, _ make: (String) throws -> Store) -> Store? {
+        do {
+            return try make(path)
+        } catch let error as DatabaseError where [.SQLITE_NOTADB, .SQLITE_CORRUPT].contains(error.resultCode) {
+            let files = FileManager.default
+            for suffix in ["", "-wal", "-shm", "-journal"] where files.fileExists(atPath: path + suffix) {
+                try? files.removeItem(atPath: path + ".damaged" + suffix)
+                try? files.moveItem(atPath: path + suffix, toPath: path + ".damaged" + suffix)
+            }
+            return try? make(path)
+        } catch {
+            return nil
+        }
+    }
+}

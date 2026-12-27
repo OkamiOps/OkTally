@@ -66,13 +66,16 @@ final class CodexAnalyticsTests: XCTestCase {
         XCTAssertEqual(TokenAnalytics.durationLabel(42), "42s")
     }
 
-    func test_tokensLast30Days_sumsMostRecentBuckets() {
-        let buckets = (1...40).map { DailyTokens(day: String(format: "2026-07-%02d", $0), tokens: 10) }
-        let analytics = TokenAnalytics(
-            lifetimeTokens: nil, peakDailyTokens: nil, currentStreakDays: nil,
-            longestStreakDays: nil, longestRunningTurnSeconds: nil, dailyBuckets: buckets
-        )
-        XCTAssertEqual(analytics.tokensLast30Days, 300)
+    /// Trinta dias do calendário, e não os trinta últimos dias com uso: quem usa duas vezes
+    /// por semana veria quatro meses somados como se fossem um.
+    func test_tokensLast30Days_followsTheCalendar() {
+        let now = TokenAnalytics.date(fromDay: "2026-08-30")!.addingTimeInterval(12 * 3600)
+        let analytics = TokenAnalytics(dailyBuckets: [
+            DailyTokens(day: "2026-07-31", tokens: 1000),
+            DailyTokens(day: "2026-08-01", tokens: 100),
+            DailyTokens(day: "2026-08-30", tokens: 200),
+        ])
+        XCTAssertEqual(analytics.tokensLast30Days(now: now), 300)
     }
 
     func test_heatLevels_quartileBands_zeroOmitted() {

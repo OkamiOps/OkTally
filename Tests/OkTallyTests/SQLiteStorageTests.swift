@@ -87,19 +87,22 @@ final class SQLiteStorageTests: XCTestCase {
         XCTAssertNil(legacy.planLabel)
     }
 
-    func test_prune_deletesOnlySnapshotsOlderThanCutoff() throws {
+    /// Trinta dias completos, e dali para trás a última leitura de cada dia, para sempre.
+    func test_prune_keepsTheLastReadingOfEachOldDay() throws {
         let storage = try SQLiteStorage(path: ":memory:")
-        let old = ProviderSnapshot(providerId: "claude", fetchedAt: Date(timeIntervalSince1970: 100), quotas: [], usageDetail: nil)
-        let recent = ProviderSnapshot(providerId: "claude", fetchedAt: Date(timeIntervalSince1970: 5000), quotas: [], usageDetail: nil)
-        let otherProviderOld = ProviderSnapshot(providerId: "codex", fetchedAt: Date(timeIntervalSince1970: 200), quotas: [], usageDetail: nil)
-        try storage.save(old)
-        try storage.save(recent)
-        try storage.save(otherProviderOld)
+        let noon = Calendar.current.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: 12))!
+        func snapshot(_ provider: String, _ hours: Double) -> ProviderSnapshot {
+            ProviderSnapshot(providerId: provider, fetchedAt: noon.addingTimeInterval(hours * 3600), quotas: [], usageDetail: nil)
+        }
+        let morning = snapshot("claude", -3), evening = snapshot("claude", 9), nextDay = snapshot("claude", 24)
+        let codex = snapshot("codex", 0)
+        let recent = [snapshot("claude", 24 * 40), snapshot("claude", 24 * 40 + 1)]
+        for item in [morning, evening, nextDay, codex] + recent { try storage.save(item) }
 
-        try storage.prune(olderThan: Date(timeIntervalSince1970: 1000))
+        try storage.prune(olderThan: noon.addingTimeInterval(24 * 30 * 3600))
 
-        XCTAssertEqual(try storage.snapshots(providerId: "claude", since: .distantPast), [recent])
-        XCTAssertEqual(try storage.snapshots(providerId: "codex", since: .distantPast), [])
+        XCTAssertEqual(try storage.snapshots(providerId: "claude", since: .distantPast), [evening, nextDay] + recent)
+        XCTAssertEqual(try storage.snapshots(providerId: "codex", since: .distantPast), [codex])
     }
 
     func test_deleteSnapshots_removesOnlyThatProvider() throws {
@@ -118,11 +121,13 @@ final class SQLiteStorageTests: XCTestCase {
     func test_prune_atExactCutoff_keepsSnapshotAtCutoff() throws {
         let storage = try SQLiteStorage(path: ":memory:")
         let cutoff = Date(timeIntervalSince1970: 1000)
-        let atCutoff = ProviderSnapshot(providerId: "claude", fetchedAt: cutoff, quotas: [], usageDetail: nil)
-        try storage.save(atCutoff)
+        let atCutoff = [cutoff, cutoff.addingTimeInterval(1)].map {
+            ProviderSnapshot(providerId: "claude", fetchedAt: $0, quotas: [], usageDetail: nil)
+        }
+        for snapshot in atCutoff { try storage.save(snapshot) }
 
         try storage.prune(olderThan: cutoff)
 
-        XCTAssertEqual(try storage.snapshots(providerId: "claude", since: .distantPast), [atCutoff])
+        XCTAssertEqual(try storage.snapshots(providerId: "claude", since: .distantPast), atCutoff)
     }
 }
