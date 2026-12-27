@@ -8,33 +8,21 @@ import GRDB
 /// public balance/usage API (confirmed by reading `sst/opencode` source and probing eight
 /// live `console.opencode.ai` routes — see `docs/superpowers/research/plan2-opencode.md`).
 /// Degrades gracefully to `nil` whenever the database can't be read as expected — file
-/// missing, `session` table missing, or the database is locked, corrupted, or otherwise
+/// missing, no table we know, or the database is locked, corrupted, or otherwise
 /// unreadable (e.g. `SQLITE_BUSY` because OpenCode's own CLI is writing to it at the same
 /// moment). All of those collapse to `nil`; this function never throws or crashes.
 ///
-/// Schema pinned by inspecting the real local DB on 2026-08-07 (`sqlite3 ... ".schema"`,
-/// structure only — no message content read). The research report's v1/v2 passes assumed
-/// a per-message `data` JSON blob carrying cost; the actual local schema instead accrues
-/// cost directly on the `session` row:
+/// Every number comes from the answers themselves, one row each with its own time, cost,
+/// tokens and model, read from both generations of the schema (checked against a real
+/// database on 2026-12-28, structure and numbers only — no message content read):
 ///
-/// ```
-/// CREATE TABLE `session` (
-///   `id` text PRIMARY KEY,
-///   ...
-///   `time_created` integer NOT NULL,   -- epoch milliseconds
-///   `time_updated` integer NOT NULL,   -- epoch milliseconds, bumped as the session accrues cost
-///   ...
-///   `cost` real DEFAULT 0 NOT NULL,    -- cumulative USD cost for the session
-///   `tokens_input` integer DEFAULT 0 NOT NULL,
-///   `tokens_output` integer DEFAULT 0 NOT NULL,
-///   ...
-/// );
-/// ```
+/// - `session_message` (OpenCode 2.x): `type = 'assistant'`, model in `data.model`;
+/// - `message` (1.x): `data.role = 'assistant'`, model in `data.providerID`/`data.modelID`.
 ///
-/// There is no per-message cost column, so "spend in the last N hours" is approximated as
-/// the sum of `cost` across sessions whose `time_updated` (most recent activity) falls
-/// inside the window — sessions still being worked on roll into whichever window is
-/// currently open, which matches how a human would eyeball "what have I spent recently."
+/// The upgrade to 2.x copies the old rows into the new table under the same ids and leaves
+/// the originals behind, hence the `NOT IN`. The running totals on the `session` rows are
+/// not used: they only know when a conversation was *last* touched, so resuming one moved
+/// all of its past usage to that day.
 protocol OpenCodeLocalEstimating {
     func spentInCurrentWindow(windowHours: Int, now: Date) -> Decimal?
     /// Per-model token totals inside the window, for cost estimation. `nil` on any DB
@@ -59,107 +47,67 @@ final class OpenCodeLocalEstimator: OpenCodeLocalEstimating {
     }
 
     func spentInCurrentWindow(windowHours: Int, now: Date) -> Decimal? {
-        guard FileManager.default.fileExists(atPath: dbPath) else { return nil }
-
-        var config = Configuration()
-        config.readonly = true
-        guard let dbQueue = try? DatabaseQueue(path: dbPath, configuration: config) else { return nil }
-
-        let windowStartMs = Int64((now.addingTimeInterval(-Double(windowHours) * 3600)).timeIntervalSince1970 * 1000)
-
-        let result: Decimal?? = try? dbQueue.read { db -> Decimal? in
-            guard try db.tableExists("session") else { return nil }
-            let total = try Double.fetchOne(
-                db,
-                sql: "SELECT SUM(cost) FROM session WHERE time_updated >= ?",
-                arguments: [windowStartMs]
-            ) ?? 0
-            return Decimal(total)
+        answers(since: now.addingTimeInterval(-Double(windowHours) * 3600)) { db, answers in
+            Decimal(try Double.fetchOne(db, sql: "\(answers) SELECT SUM(cost) FROM answers") ?? 0)
         }
-        // `result` is nil if the read itself failed (locked/corrupt/unreadable database);
-        // `result` is `.some(nil)` if the read succeeded but found no `session` table.
-        // Both collapse to `nil` here — only a successful read with a value is returned.
-        return result.flatMap { $0 }
     }
 
-    /// The `model` column (added to the schema after the 2026-08-07 pin; re-verified
-    /// 2026-08-12) is a JSON blob `{"id": "...", "providerID": "...", ...}`. Rows whose
-    /// blob can't be parsed are skipped rather than failing the whole aggregation.
     func modelTokens(windowHours: Int, now: Date) -> [UsageDetail]? {
-        guard FileManager.default.fileExists(atPath: dbPath) else { return nil }
-
-        var config = Configuration()
-        config.readonly = true
-        guard let dbQueue = try? DatabaseQueue(path: dbPath, configuration: config) else { return nil }
-
-        let windowStartMs = Int64((now.addingTimeInterval(-Double(windowHours) * 3600)).timeIntervalSince1970 * 1000)
-
-        let result: [UsageDetail]?? = try? dbQueue.read { db -> [UsageDetail]? in
-            guard try db.tableExists("session"), try db.columns(in: "session").contains(where: { $0.name == "model" }) else {
-                return nil
-            }
-            let rows = try Row.fetchAll(
-                db,
-                sql: """
-                    SELECT model, SUM(tokens_input) AS input, SUM(tokens_output) AS output
-                    FROM session
-                    WHERE time_updated >= ? AND model IS NOT NULL
-                    GROUP BY model
-                    """,
-                arguments: [windowStartMs]
-            )
-            var totals: [String: (input: Int, output: Int)] = [:]
-            for row in rows {
-                guard let modelJSON: String = row["model"],
-                      let data = modelJSON.data(using: .utf8),
-                      let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let id = parsed["id"] as? String,
-                      let providerID = parsed["providerID"] as? String
-                else { continue }
-                let key = "\(providerID)/\(id)"
-                let input: Int = row["input"] ?? 0
-                let output: Int = row["output"] ?? 0
-                let existing = totals[key] ?? (0, 0)
-                totals[key] = (existing.input + input, existing.output + output)
-            }
-            return totals.map { UsageDetail(modelId: $0.key, promptTokens: $0.value.input, completionTokens: $0.value.output) }
+        answers(since: now.addingTimeInterval(-Double(windowHours) * 3600)) { db, answers in
+            try Row.fetchAll(db, sql: """
+                \(answers) SELECT model, SUM(input) AS input, SUM(output) AS output
+                FROM answers WHERE model IS NOT NULL GROUP BY model
+                """).map { UsageDetail(modelId: $0["model"], promptTokens: $0["input"] ?? 0, completionTokens: $0["output"] ?? 0) }
         }
-        return result.flatMap { $0 }
     }
 
-    /// Tokens processados por dia local (input + output + reasoning + cache), agrupados
-    /// direto no SQLite pela data de `time_updated`.
+    /// Tokens processados por dia local: input + output + reasoning + cache.
     func dailyTokens(windowDays: Int, now: Date) -> [DailyTokens]? {
-        guard FileManager.default.fileExists(atPath: dbPath) else { return nil }
+        answers(since: now.addingTimeInterval(-Double(windowDays) * 24 * 3600)) { db, answers in
+            try Row.fetchAll(db, sql: """
+                \(answers) SELECT date(at / 1000, 'unixepoch', 'localtime') AS day, SUM(input + output + other) AS total
+                FROM answers GROUP BY day HAVING total > 0 ORDER BY day
+                """).map { DailyTokens(day: $0["day"], tokens: $0["total"]) }
+        }
+    }
 
+    /// Abre o banco só para leitura e entrega a tabela `answers(at, cost, model, input,
+    /// output, other)`, uma linha por resposta desde `since`, já como `WITH` de SQL.
+    private func answers<Value>(since: Date, _ read: (Database, String) throws -> Value) -> Value? {
+        guard FileManager.default.fileExists(atPath: dbPath) else { return nil }
         var config = Configuration()
         config.readonly = true
         guard let dbQueue = try? DatabaseQueue(path: dbPath, configuration: config) else { return nil }
 
-        let windowStartMs = Int64((now.addingTimeInterval(-Double(windowDays) * 24 * 3600)).timeIntervalSince1970 * 1000)
-
-        let result: [DailyTokens]?? = try? dbQueue.read { db -> [DailyTokens]? in
-            guard try db.tableExists("session"), try db.columns(in: "session").contains(where: { $0.name == "tokens_input" }) else {
-                return nil
+        let start = Int64(since.timeIntervalSince1970 * 1000)
+        let numbers = """
+            time_created AS at,
+            COALESCE(json_extract(data, '$.cost'), 0) AS cost,
+            COALESCE(json_extract(data, '$.tokens.input'), 0) AS input,
+            COALESCE(json_extract(data, '$.tokens.output'), 0) AS output,
+            COALESCE(json_extract(data, '$.tokens.reasoning'), 0)
+                + COALESCE(json_extract(data, '$.tokens.cache.read'), 0)
+                + COALESCE(json_extract(data, '$.tokens.cache.write'), 0) AS other
+            """
+        return (try? dbQueue.read { db -> Value? in
+            let hasNew = try db.tableExists("session_message")
+            let hasOld = try db.tableExists("message")
+            var parts: [String] = []
+            if hasNew {
+                parts.append("""
+                    SELECT \(numbers), json_extract(data, '$.model.providerID') || '/' || json_extract(data, '$.model.id') AS model
+                    FROM session_message WHERE type = 'assistant' AND time_created >= \(start)
+                    """)
             }
-            let rows = try Row.fetchAll(
-                db,
-                sql: """
-                    SELECT date(time_updated / 1000, 'unixepoch', 'localtime') AS day,
-                           SUM(tokens_input + tokens_output + tokens_reasoning + tokens_cache_read + tokens_cache_write) AS total
-                    FROM session
-                    WHERE time_updated >= ?
-                    GROUP BY day
-                    ORDER BY day ASC
-                    """,
-                arguments: [windowStartMs]
-            )
-            return rows.compactMap { row in
-                guard let day: String = row["day"] else { return nil }
-                let total: Int = row["total"] ?? 0
-                return total > 0 ? DailyTokens(day: day, tokens: total) : nil
+            if hasOld {
+                parts.append("""
+                    SELECT \(numbers), json_extract(data, '$.providerID') || '/' || json_extract(data, '$.modelID') AS model
+                    FROM message WHERE json_extract(data, '$.role') = 'assistant' AND time_created >= \(start)
+                    \(hasNew ? "AND id NOT IN (SELECT id FROM session_message)" : "")
+                    """)
             }
-        }
-        return result.flatMap { $0 }
+            guard !parts.isEmpty else { return nil }
+            return try read(db, "WITH answers AS (\(parts.joined(separator: " UNION ALL ")))")
+        }) ?? nil
     }
 }

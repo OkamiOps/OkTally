@@ -3,173 +3,133 @@ import XCTest
 import GRDB
 @testable import OkTally
 
-final class OpenCodeLocalEstimatorTests: XCTestCase {
-    /// Mirrors the real `session` table schema pinned from `~/.local/share/opencode/opencode.db`
-    /// on 2026-08-07 (`sqlite3 ... ".schema"`), trimmed to the columns the estimator reads.
-    private func makeFixtureDB() throws -> (path: String, insert: (_ id: String, _ cost: Double, _ timeUpdated: Int64) throws -> Void) {
-        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db").path
-        let db = try DatabaseQueue(path: path)
+/// Um `opencode.db` com as duas gerações de tabela, cortadas às colunas que o estimador lê.
+/// O 2.x grava em `session_message` e, na atualização, copia para lá as mensagens do 1.x com
+/// os mesmos ids; as antigas continuam em `message`. Conferido no banco real em 2026-12-28.
+private struct OpenCodeFixture {
+    let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db").path
+    private let db: DatabaseQueue
+
+    init(tables: Set<String> = ["message", "session_message"]) throws {
+        db = try DatabaseQueue(path: path)
         try db.write { db in
-            try db.execute(sql: """
-                CREATE TABLE session (
-                    id text PRIMARY KEY,
-                    time_created integer NOT NULL,
-                    time_updated integer NOT NULL,
-                    cost real DEFAULT 0 NOT NULL
-                )
-                """)
-        }
-        let insert: (String, Double, Int64) throws -> Void = { id, cost, timeUpdated in
-            try db.write { txn in
-                try txn.execute(
-                    sql: "INSERT INTO session (id, time_created, time_updated, cost) VALUES (?, ?, ?, ?)",
-                    arguments: [id, timeUpdated, timeUpdated, cost]
-                )
+            if tables.contains("message") {
+                try db.execute(sql: "CREATE TABLE message (id text PRIMARY KEY, session_id text NOT NULL, time_created integer NOT NULL, data text NOT NULL)")
+            }
+            if tables.contains("session_message") {
+                try db.execute(sql: "CREATE TABLE session_message (id text PRIMARY KEY, session_id text NOT NULL, type text NOT NULL, time_created integer NOT NULL, data text NOT NULL)")
             }
         }
-        return (path, insert)
     }
 
-    func test_spentInCurrentWindow_sumsOnlyRowsInsideWindow() throws {
-        let (path, insert) = try makeFixtureDB()
-        let now = Date()
-        let nowMs = Int64(now.timeIntervalSince1970 * 1000)
-        let hour: Int64 = 3600 * 1000
-
-        try insert("in-window-1", 1.50, nowMs - 1 * hour)
-        try insert("in-window-2", 2.25, nowMs - 4 * hour)
-        try insert("out-of-window", 100.0, nowMs - 10 * hour)
-
-        let estimator = OpenCodeLocalEstimator(dbPath: path)
-        let spent = estimator.spentInCurrentWindow(windowHours: 5, now: now)
-
-        XCTAssertEqual(spent, Decimal(3.75))
+    func addV1(_ id: String, at date: Date, cost: Double = 0, input: Int = 0, output: Int = 0, reasoning: Int = 0,
+               cacheRead: Int = 0, cacheWrite: Int = 0, model: String = "xai/grok-4.5", role: String = "assistant") throws {
+        let parts = model.split(separator: "/", maxSplits: 1)
+        let data = """
+        {"role":"\(role)","providerID":"\(parts[0])","modelID":"\(parts[1])","cost":\(cost),\(Self.tokens(input, output, reasoning, cacheRead, cacheWrite))}
+        """
+        try db.write {
+            try $0.execute(sql: "INSERT INTO message VALUES (?, 's', ?, ?)", arguments: [id, Self.ms(date), data])
+        }
     }
 
-    func test_spentInCurrentWindow_nilWhenFileMissing() {
-        let estimator = OpenCodeLocalEstimator(dbPath: "/nonexistent/opencode.db")
-        XCTAssertNil(estimator.spentInCurrentWindow(windowHours: 5, now: Date()))
+    func addV2(_ id: String, at date: Date, cost: Double = 0, input: Int = 0, output: Int = 0, reasoning: Int = 0,
+               cacheRead: Int = 0, cacheWrite: Int = 0, model: String = "xai/grok-4.5", type: String = "assistant") throws {
+        let parts = model.split(separator: "/", maxSplits: 1)
+        let data = type == "assistant" ? """
+        {"model":{"providerID":"\(parts[0])","id":"\(parts[1])","variant":"default"},"cost":\(cost),\(Self.tokens(input, output, reasoning, cacheRead, cacheWrite))}
+        """ : #"{"text":"oi"}"#
+        try db.write {
+            try $0.execute(sql: "INSERT INTO session_message VALUES (?, 's', ?, ?, ?)", arguments: [id, type, Self.ms(date), data])
+        }
     }
 
-    func test_spentInCurrentWindow_nilWhenTableMissing() throws {
-        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db").path
-        _ = try DatabaseQueue(path: path) // valid SQLite file, no `session` table
-        let estimator = OpenCodeLocalEstimator(dbPath: path)
-        XCTAssertNil(estimator.spentInCurrentWindow(windowHours: 5, now: Date()))
-    }
-
-    func test_spentInCurrentWindow_zeroWhenNoRowsInWindow() throws {
-        let (path, insert) = try makeFixtureDB()
-        let now = Date()
-        try insert("long-ago", 5.0, Int64(now.timeIntervalSince1970 * 1000) - 30 * 24 * 3600 * 1000)
-
-        let estimator = OpenCodeLocalEstimator(dbPath: path)
-        let spent = estimator.spentInCurrentWindow(windowHours: 5, now: now)
-
-        XCTAssertEqual(spent, Decimal(0))
-    }
-
-    /// Covers the gap flagged in review: a file that exists at `dbPath` but is not a valid
-    /// SQLite database (e.g. truncated, corrupted, or — the real-world trigger — momentarily
-    /// locked by OpenCode's own CLI process). This must degrade to `nil`, never throw.
-    func test_spentInCurrentWindow_nilWhenFileIsNotAValidDatabase() throws {
-        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db").path
-        try "isto não é um banco".write(toFile: path, atomically: true, encoding: .utf8)
-
-        let estimator = OpenCodeLocalEstimator(dbPath: path)
-
-        XCTAssertNil(estimator.spentInCurrentWindow(windowHours: 5, now: Date()))
+    private static func ms(_ date: Date) -> Int64 { Int64(date.timeIntervalSince1970 * 1000) }
+    private static func tokens(_ input: Int, _ output: Int, _ reasoning: Int, _ read: Int, _ write: Int) -> String {
+        #""tokens":{"input":\#(input),"output":\#(output),"reasoning":\#(reasoning),"cache":{"read":\#(read),"write":\#(write)}}"#
     }
 }
 
-final class OpenCodeModelTokensTests: XCTestCase {
-    /// Fixture with the token/model columns the aggregator reads (same real schema pin,
-    /// different column subset from the cost fixture above).
-    private func makeTokenFixtureDB() throws -> (path: String, insert: (_ id: String, _ modelJSON: String?, _ input: Int, _ output: Int, _ timeUpdated: Int64) throws -> Void) {
-        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db").path
-        let db = try DatabaseQueue(path: path)
-        try db.write { db in
-            try db.execute(sql: """
-                CREATE TABLE session (
-                    id text PRIMARY KEY,
-                    time_created integer NOT NULL,
-                    time_updated integer NOT NULL,
-                    cost real DEFAULT 0 NOT NULL,
-                    model text,
-                    tokens_input integer DEFAULT 0 NOT NULL,
-                    tokens_output integer DEFAULT 0 NOT NULL
-                )
-                """)
-        }
-        let insert: (String, String?, Int, Int, Int64) throws -> Void = { id, modelJSON, input, output, timeUpdated in
-            try db.write { txn in
-                try txn.execute(
-                    sql: "INSERT INTO session (id, time_created, time_updated, model, tokens_input, tokens_output) VALUES (?, ?, ?, ?, ?, ?)",
-                    arguments: [id, timeUpdated, timeUpdated, modelJSON, input, output]
-                )
-            }
-        }
-        return (path, insert)
+final class OpenCodeLocalEstimatorTests: XCTestCase {
+    private let now = Date()
+    private func hoursAgo(_ hours: Double) -> Date { now.addingTimeInterval(-hours * 3600) }
+
+    // MARK: - Gasto
+
+    func test_spent_sumsOnlyTheAnswersInsideTheWindow() throws {
+        let db = try OpenCodeFixture()
+        try db.addV1("a", at: hoursAgo(1), cost: 1.5)
+        try db.addV1("b", at: hoursAgo(4), cost: 2.25)
+        try db.addV1("fora", at: hoursAgo(10), cost: 100)
+
+        XCTAssertEqual(OpenCodeLocalEstimator(dbPath: db.path).spentInCurrentWindow(windowHours: 5, now: now), Decimal(3.75))
     }
 
-    func test_modelTokens_aggregatesByParsedModelId_insideWindow() throws {
-        let (path, insert) = try makeTokenFixtureDB()
-        let now = Date()
-        let nowMs = Int64(now.timeIntervalSince1970 * 1000)
-        let insideWindow = nowMs - 3600 * 1000
-        let outsideWindow = nowMs - 10 * 3600 * 1000
+    func test_spent_countsWhatOpenCode2Writes_andEachAnswerOnce() throws {
+        let db = try OpenCodeFixture()
+        try db.addV1("migrada", at: hoursAgo(3), cost: 2)
+        try db.addV2("migrada", at: hoursAgo(3), cost: 2)
+        try db.addV2("nova", at: hoursAgo(1), cost: 5)
+        try db.addV2("pergunta", at: hoursAgo(1), type: "user")
 
-        try insert("s1", #"{"id":"grok-4.5","providerID":"xai","variant":"default"}"#, 100, 40, insideWindow)
-        try insert("s2", #"{"id":"grok-4.5","providerID":"xai"}"#, 50, 10, insideWindow)
-        try insert("s3", #"{"id":"mimo-v2.5","providerID":"mimoxiaomi"}"#, 7, 3, insideWindow)
-        try insert("s4", #"{"id":"grok-4.5","providerID":"xai"}"#, 999, 999, outsideWindow)
-        try insert("s5", nil, 1, 1, insideWindow)
-
-        let estimator = OpenCodeLocalEstimator(dbPath: path)
-        let details = try XCTUnwrap(estimator.modelTokens(windowHours: 5, now: now))
-
-        let byModel = Dictionary(uniqueKeysWithValues: details.map { ($0.modelId, $0) })
-        XCTAssertEqual(byModel.count, 2)
-        XCTAssertEqual(byModel["xai/grok-4.5"]?.promptTokens, 150)
-        XCTAssertEqual(byModel["xai/grok-4.5"]?.completionTokens, 50)
-        XCTAssertEqual(byModel["mimoxiaomi/mimo-v2.5"]?.promptTokens, 7)
-        XCTAssertEqual(byModel["mimoxiaomi/mimo-v2.5"]?.completionTokens, 3)
+        XCTAssertEqual(OpenCodeLocalEstimator(dbPath: db.path).spentInCurrentWindow(windowHours: 5, now: now), Decimal(7))
     }
 
-    func test_modelTokens_nilWhenFileMissing() {
-        let estimator = OpenCodeLocalEstimator(dbPath: "/nonexistent/path.db")
-        XCTAssertNil(estimator.modelTokens(windowHours: 5, now: Date()))
+    func test_spent_isZeroWhenNothingFallsInTheWindow() throws {
+        let db = try OpenCodeFixture()
+        try db.addV1("antiga", at: hoursAgo(30 * 24), cost: 5)
+
+        XCTAssertEqual(OpenCodeLocalEstimator(dbPath: db.path).spentInCurrentWindow(windowHours: 5, now: now), Decimal(0))
     }
 
-    func test_dailyTokens_groupsByLocalDay() throws {
-        let (path, _) = try makeTokenFixtureDB()
-        let db = try GRDB.DatabaseQueue(path: path)
-        // Colunas extras exigidas pela soma diária (reasoning/cache).
-        try db.write { txn in
-            try txn.execute(sql: "ALTER TABLE session ADD COLUMN tokens_reasoning integer DEFAULT 0 NOT NULL")
-            try txn.execute(sql: "ALTER TABLE session ADD COLUMN tokens_cache_read integer DEFAULT 0 NOT NULL")
-            try txn.execute(sql: "ALTER TABLE session ADD COLUMN tokens_cache_write integer DEFAULT 0 NOT NULL")
+    func test_everyReading_isNilWithoutAReadableDatabase() throws {
+        // "Não é um banco" cobre também o caso real: o arquivo travado pelo próprio OpenCode.
+        let garbage = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".db").path
+        try "isto não é um banco".write(toFile: garbage, atomically: true, encoding: .utf8)
+
+        for path in ["/nonexistent/opencode.db", garbage, try OpenCodeFixture(tables: []).path] {
+            let estimator = OpenCodeLocalEstimator(dbPath: path)
+            XCTAssertNil(estimator.spentInCurrentWindow(windowHours: 5, now: now), path)
+            XCTAssertNil(estimator.modelTokens(windowHours: 5, now: now), path)
+            XCTAssertNil(estimator.dailyTokens(windowDays: 7, now: now), path)
         }
-        let calendar = Calendar(identifier: .gregorian)
-        let now = Date()
-        let todayNoonMs = Int64(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: now)!.timeIntervalSince1970 * 1000)
-        let yesterdayNoonMs = todayNoonMs - 24 * 3600 * 1000
-        try db.write { txn in
-            try txn.execute(sql: "INSERT INTO session (id, time_created, time_updated, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write) VALUES ('a', ?, ?, 10, 5, 1, 2, 2)", arguments: [todayNoonMs, todayNoonMs])
-            try txn.execute(sql: "INSERT INTO session (id, time_created, time_updated, tokens_input, tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write) VALUES ('b', ?, ?, 100, 0, 0, 0, 0)", arguments: [yesterdayNoonMs, yesterdayNoonMs])
-        }
-
-        let estimator = OpenCodeLocalEstimator(dbPath: path)
-        let buckets = try XCTUnwrap(estimator.dailyTokens(windowDays: 7, now: now))
-
-        let byDay = Dictionary(uniqueKeysWithValues: buckets.map { ($0.day, $0.tokens) })
-        XCTAssertEqual(byDay[TokenAnalytics.dayKey(now)], 20)
-        XCTAssertEqual(byDay[TokenAnalytics.dayKey(now.addingTimeInterval(-24 * 3600))], 100)
     }
 
-    func test_dailyTokens_nilWhenFileMissing() {
-        let estimator = OpenCodeLocalEstimator(dbPath: "/nonexistent/path.db")
-        XCTAssertNil(estimator.dailyTokens(windowDays: 7, now: Date()))
+    func test_olderOpenCode_withoutTheNewTable_stillWorks() throws {
+        let db = try OpenCodeFixture(tables: ["message"])
+        try db.addV1("a", at: hoursAgo(1), cost: 1.5)
+
+        XCTAssertEqual(OpenCodeLocalEstimator(dbPath: db.path).spentInCurrentWindow(windowHours: 5, now: now), Decimal(1.5))
+    }
+
+    // MARK: - Tokens
+
+    func test_modelTokens_groupsByProviderAndModel() throws {
+        let db = try OpenCodeFixture()
+        try db.addV1("a", at: hoursAgo(1), input: 100, output: 40)
+        try db.addV2("b", at: hoursAgo(1), input: 50, output: 10)
+        try db.addV2("c", at: hoursAgo(1), input: 7, output: 3, model: "openrouter/openrouter/free")
+        try db.addV2("fora", at: hoursAgo(10), input: 999, output: 999)
+
+        let details = try XCTUnwrap(OpenCodeLocalEstimator(dbPath: db.path).modelTokens(windowHours: 5, now: now))
+
+        let byModel = Dictionary(uniqueKeysWithValues: details.map { ($0.modelId, [$0.promptTokens, $0.completionTokens]) })
+        XCTAssertEqual(byModel, ["xai/grok-4.5": [150, 50], "openrouter/openrouter/free": [7, 3]])
+    }
+
+    /// O bug real: 56 milhões de tokens de 9 de julho apareciam em 29 de setembro, o dia em
+    /// que a conversa foi retomada.
+    func test_dailyTokens_goToTheDayOfEachAnswer() throws {
+        let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: now)!
+        let earlier = Calendar.current.date(byAdding: .day, value: -3, to: noon)!
+        let db = try OpenCodeFixture()
+        try db.addV2("comeco", at: earlier, input: 100, output: 20, reasoning: 1, cacheRead: 2, cacheWrite: 2)
+        try db.addV2("retomada", at: noon, input: 5, output: 5)
+
+        let buckets = try XCTUnwrap(OpenCodeLocalEstimator(dbPath: db.path).dailyTokens(windowDays: 7, now: now))
+
+        XCTAssertEqual(buckets, [DailyTokens(day: TokenAnalytics.dayKey(earlier), tokens: 125),
+                                 DailyTokens(day: TokenAnalytics.dayKey(noon), tokens: 10)])
     }
 }
 
