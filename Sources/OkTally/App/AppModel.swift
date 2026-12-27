@@ -31,6 +31,11 @@ final class AppModel: ObservableObject {
     /// As atualizações do próprio app (injetado pelo app). `nil` num build que não se
     /// atualiza: testes, `swift run` e o `.app` que sai do `build_app.sh`.
     var updates: UpdateController?
+    /// Avisa que uma cota vai acabar antes de renovar (injetado pelo app).
+    var forecastAlerter: ForecastAlerter?
+    /// Onde agentes e scripts leem as cotas. `nil` = não grava.
+    var quotaReportFile: URL?
+    var quotaReportTask: Task<Void, Never>?
     /// Abrir junto com o Mac. `nil` pelo mesmo motivo.
     var loginItem: LoginItemController?
     var currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
@@ -726,6 +731,11 @@ final class AppModel: ObservableObject {
         var merged = forecastsByWindow.filter { $0.key.providerId != providerId }
         merged.merge(recomputed) { _, newest in newest }
         forecastsByWindow = merged
+        publishQuotaReport()
+        if let forecastAlerter, let provider = registry.providers.first(where: { $0.id == providerId }) {
+            await forecastAlerter.consider(Array(recomputed.values), accountName: provider.displayName,
+                                           report: { quotaReport(now: now) }, now: now)
+        }
     }
 
     private func refreshHistory(providerId: String, now: Date = Date()) {
@@ -770,6 +780,7 @@ final class AppModel: ObservableObject {
             lastErrors[result.providerId] = error
             errorsByProvider[result.providerId] = error.localizedDescription
             errorKindByProvider[result.providerId] = ProviderErrorPresentation.classify(error)
+            publishQuotaReport()
         }
     }
 }

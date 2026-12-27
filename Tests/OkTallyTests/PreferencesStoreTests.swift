@@ -243,6 +243,16 @@ final class PreferencesStoreTests: XCTestCase {
 
     // MARK: - Alert preferences
 
+    func test_warnBeforeRunningOut_isOnUntilTurnedOff() {
+        let defaults = UserDefaults.forTest()
+        let store = PreferencesStore(store: defaults)
+        XCTAssertTrue(store.warnsBeforeRunningOut)
+
+        store.warnsBeforeRunningOut = false
+
+        XCTAssertFalse(PreferencesStore(store: defaults).warnsBeforeRunningOut)
+    }
+
     func test_alertsEnabled_defaultsTrue_andRoundTrips() {
         let store = makeStore()
         XCTAssertTrue(store.alertsEnabled)

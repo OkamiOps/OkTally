@@ -228,7 +228,7 @@
 "Notificações e limiares" = "Notifications and thresholds";
 
 /* Notifications */
-"%d%% da janela %@" = "%d%% of the %@ window";
+"%d%% usado" = "%d%% used";
 " — reseta %@" = " — resets %@";
 "Saldo restante: %@" = "Remaining balance: %@";
 "Estimado: " = "Estimated: ";
@@ -561,3 +561,14 @@
 "O macOS está bloqueando. Ligue o OkTally na lista de Itens de Início." = "macOS is blocking it. Turn OkTally on in the Login Items list.";
 "Abrir Ajustes do Sistema" = "Open System Settings";
 "O macOS recusou: %@" = "macOS refused: %@";
+
+/* Warning before a quota runs out */
+"%@ acaba antes de renovar" = "%@ runs out before it renews";
+"No ritmo das últimas 24 h, acaba %@ e só renova %@." = "At the pace of the last 24 h it runs out %@ and only renews %@.";
+"Com mais sobra agora: %@." = "Most left right now: %@.";
+"hoje às %@" = "today at %@";
+"amanhã às %@" = "tomorrow at %@";
+"%@ às %@" = "%@ at %@";
+"Antes de acabar" = "Before it runs out";
+"Avisar quando for acabar antes de renovar" = "Warn when a quota will run out before it renews";
+"Pelo ritmo das últimas 24 horas, até um dia antes, uma vez por renovação. O aviso diz quem ainda tem sobra." = "Based on the pace of the last 24 hours, up to a day ahead, once per renewal. The warning says who still has quota left.";

@@ -31,7 +31,7 @@ final class AccountLabelsAcrossUITests: XCTestCase {
 
         _ = await scheduler.fetchAll()
 
-        XCTAssertEqual(sender.sentMessages.first?.title, "Claude Code · Trabalho — 5h")
+        XCTAssertEqual(sender.sentMessages.first?.title, "Claude Code · Trabalho — " + L("Sessão 5h"))
     }
 
     func test_slotPickerText_isAccountLabelThenWindow() {

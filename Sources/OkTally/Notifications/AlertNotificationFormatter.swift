@@ -3,10 +3,10 @@ import Foundation
 
 enum AlertNotificationFormatter {
     static func format(_ event: AlertEvent) -> (title: String, body: String) {
-        let title = "\(event.providerDisplayName) — \(event.windowLabel)"
+        let title = "\(event.providerDisplayName) — \(WindowLabelCatalog.displayLabel(event.windowLabel))"
         var body: String
         if let percent = event.currentPercent {
-            body = LF("%d%% da janela %@", Int(percent.rounded()), event.windowLabel)
+            body = LF("%d%% usado", Int(percent.rounded()))
             if let resetAt = event.resetAt {
                 body += LF(" — reseta %@", relativeDateString(resetAt))
             }

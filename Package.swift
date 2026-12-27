@@ -29,14 +29,22 @@ let package = Package(
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "DynamicNotchKit", package: "DynamicNotchKit"),
-                .product(name: "Sparkle", package: "Sparkle")
+                .product(name: "Sparkle", package: "Sparkle"),
+                "OkTallyQuotas"
             ],
             resources: [.process("Resources")]
         ),
+        // As cotas para agentes e scripts. O executável não se chama `oktally` aqui porque o
+        // disco do Mac não diferencia maiúsculas, e os dois disputariam o mesmo arquivo em
+        // .build; quem dá o nome final é o build_app.sh.
+        .target(name: "OkTallyQuotas"),
+        .executableTarget(name: "oktally-quotas", dependencies: ["OkTallyQuotas"]),
         .testTarget(
             name: "OkTallyTests",
             dependencies: [
                 "OkTally",
+                "OkTallyQuotas",
+                "oktally-quotas",
                 .product(name: "GRDB", package: "GRDB.swift")
             ],
             resources: [.copy("Fixtures")]

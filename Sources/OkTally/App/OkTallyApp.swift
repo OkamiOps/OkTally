@@ -1,5 +1,6 @@
 // Sources/OkTally/App/OkTallyApp.swift
 import SwiftUI
+import OkTallyQuotas
 
 @main
 struct OkTallyApp: App {
@@ -171,6 +172,10 @@ struct OkTallyApp: App {
             )
         }
 
+        model.quotaReportFile = QuotaReport.fileURL
+        model.forecastAlerter = ForecastAlerter(sender: notificationSender, defaults: .standard, isEnabled: {
+            preferencesStore.alertsEnabled && preferencesStore.warnsBeforeRunningOut
+        })
         if SystemLoginItem.canStay(bundleAt: Bundle.main.bundleURL) {
             model.loginItem = LoginItemController(item: SystemLoginItem(), defaults: .standard)
         }

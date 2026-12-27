@@ -30,6 +30,7 @@ final class PreferencesStore {
         static let mimoUsedCredits = "mimoUsedCredits"
         static let minimaxRegionRaw = "minimaxRegionRaw"
         static let alertsEnabled = "alertsEnabled"
+        static let warnsBeforeRunningOut = "warnsBeforeRunningOut"
         static let notchHUDEnabled = "notchHUDEnabled"
         static let menuBarSlot = "menuBarSlot"
         static let notchLeadingSlot = "notchLeadingSlot"
@@ -324,6 +325,12 @@ final class PreferencesStore {
     var alertsEnabled: Bool {
         get { store.string(forKey: Keys.alertsEnabled) != "false" }
         set { store.set(newValue ? "true" : "false", forKey: Keys.alertsEnabled) }
+    }
+
+    /// Avisar quando o ritmo de uso diz que a cota acaba antes de renovar. Ligado por padrão.
+    var warnsBeforeRunningOut: Bool {
+        get { store.string(forKey: Keys.warnsBeforeRunningOut) != "false" }
+        set { store.set(newValue ? "true" : "false", forKey: Keys.warnsBeforeRunningOut) }
     }
 
     /// Percentage crossings that trigger a notification, as fractions (0.7 = 70% usado).

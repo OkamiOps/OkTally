@@ -19,8 +19,8 @@ final class AlertDispatcherTests: XCTestCase {
         ]
         await dispatcher.dispatch(events)
         XCTAssertEqual(sender.sentMessages.count, 2)
-        XCTAssertEqual(sender.sentMessages[0].title, "Claude Code — 5h")
-        XCTAssertEqual(sender.sentMessages[1].title, "Claude Code — weekly")
+        XCTAssertEqual(sender.sentMessages[0].title, "Claude Code — " + L("Sessão 5h"))
+        XCTAssertEqual(sender.sentMessages[1].title, "Claude Code — " + L("Semanal"))
     }
 
     func test_dispatch_withNoEvents_sendsNothing() async {

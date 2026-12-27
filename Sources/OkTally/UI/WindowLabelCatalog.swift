@@ -31,17 +31,17 @@ enum WindowLabelCatalog {
         "Monthly booster spend": "Gasto mensal extra",
     ]
 
-    static func displayLabel(_ raw: String) -> String {
-        if let mapped = table[raw] { return L(mapped) }
+    static func displayLabel(_ raw: String, in language: AppLanguage = .current) -> String {
+        if let mapped = table[raw] { return language.text(mapped) }
         if raw.hasPrefix("coding quota ") {
-            return LF("Cota de programação %@", String(raw.dropFirst("coding quota ".count)))
+            return String(format: language.text("Cota de programação %@"), String(raw.dropFirst("coding quota ".count)))
         }
         // Codex emits dynamic labels like "GPT-5.3-Codex-Spark (weekly)" — keep the model
         // name, translate only the parenthesized window kind.
         if raw.hasSuffix(")"), let open = raw.lastIndex(of: "("), open > raw.startIndex {
             let inner = String(raw[raw.index(after: open)..<raw.index(before: raw.endIndex)])
             if let mapped = table[inner] {
-                return "\(raw[..<open])(\(L(mapped)))"
+                return "\(raw[..<open])(\(language.text(mapped)))"
             }
         }
         return raw

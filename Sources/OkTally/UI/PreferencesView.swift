@@ -1483,6 +1483,7 @@ private struct GeneralPane: View {
     var onNotchPreferenceChanged: (() -> Void)?
 
     @State private var alertsEnabled = true
+    @State private var warnsBeforeRunningOut = true
     @State private var notchHUDEnabled = true
     @State private var percentSteps: Set<Double> = []
     @State private var lowBalanceText = ""
@@ -1617,6 +1618,22 @@ private struct GeneralPane: View {
                         }
                 }
 
+                Section(L("Antes de acabar")) {
+                    Toggle(isOn: $warnsBeforeRunningOut) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("Avisar quando for acabar antes de renovar"))
+                            Text(L("Pelo ritmo das últimas 24 horas, até um dia antes, uma vez por renovação. O aviso diz quem ainda tem sobra."))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch)
+                    .onChange(of: warnsBeforeRunningOut) { _, newValue in
+                        preferencesStore.warnsBeforeRunningOut = newValue
+                    }
+                    .disabled(!alertsEnabled)
+                    .opacity(alertsEnabled ? 1 : 0.5)
+                }
+
                 // Com título próprio: sem ele esta era a única seção sem cabeçalho da
                 // tela e parecia um cartão órfão colado embaixo de "Alertas".
                 Section(L("Limiares")) {
@@ -1679,6 +1696,7 @@ private struct GeneralPane: View {
         }
         .onAppear {
             alertsEnabled = preferencesStore.alertsEnabled
+            warnsBeforeRunningOut = preferencesStore.warnsBeforeRunningOut
             notchHUDEnabled = preferencesStore.notchHUDEnabled
             percentSteps = Set(preferencesStore.alertPercentThresholds)
             lowBalanceText = String(format: "%.2f", preferencesStore.alertLowBalanceThreshold)

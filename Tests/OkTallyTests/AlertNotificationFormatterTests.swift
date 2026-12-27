@@ -15,7 +15,7 @@ final class AlertNotificationFormatterTests: XCTestCase {
             isEstimated: false
         )
         let (title, body) = AlertNotificationFormatter.format(event)
-        XCTAssertEqual(title, "Claude Code — 5h")
+        XCTAssertEqual(title, "Claude Code — " + L("Sessão 5h"))
         XCTAssertTrue(body.contains("92%"))
     }
 
@@ -31,7 +31,7 @@ final class AlertNotificationFormatterTests: XCTestCase {
             isEstimated: false
         )
         let (title, body) = AlertNotificationFormatter.format(event)
-        XCTAssertEqual(title, "OpenRouter — balance")
+        XCTAssertEqual(title, "OpenRouter — " + L("Saldo"))
         XCTAssertTrue(body.contains("3.25"))
     }
 }
