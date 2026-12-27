@@ -1662,6 +1662,9 @@ private struct GeneralPane: View {
                         Label(L("Idioma do OkTally"), systemImage: "globe")
                     }
                 }
+                if let loginItem = appModel.loginItem {
+                    LoginItemSection(loginItem: loginItem)
+                }
                 if let updates = appModel.updates {
                     UpdatesSection(updates: updates)
                 } else {

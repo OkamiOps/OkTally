@@ -171,6 +171,10 @@ struct OkTallyApp: App {
             )
         }
 
+        if SystemLoginItem.canStay(bundleAt: Bundle.main.bundleURL) {
+            model.loginItem = LoginItemController(item: SystemLoginItem(), defaults: .standard)
+        }
+
         Task { await notificationSender.requestAuthorizationIfNeeded() }
         model.start()
         // Depois do launch, não durante o `init`: criar uma janela flutuante antes de o

@@ -550,3 +550,14 @@
 "Idioma do OkTally" = "OkTally's language";
 "Automático (%@)" = "Automatic (%@)";
 "Idioma, início e atualizações" = "Language, startup and updates";
+
+/* Open at login */
+"Início" = "Startup";
+"Abrir o OkTally junto com o Mac?" = "Open OkTally with your Mac?";
+"Fechado, ele não guarda seu histórico nem avisa quando uma cota está acabando." = "While it's closed, it can't record your history or warn you when a quota is running out.";
+"Abrir junto" = "Open at login";
+"Agora não" = "Not now";
+"Abrir junto com o Mac" = "Open with your Mac";
+"O macOS está bloqueando. Ligue o OkTally na lista de Itens de Início." = "macOS is blocking it. Turn OkTally on in the Login Items list.";
+"Abrir Ajustes do Sistema" = "Open System Settings";
+"O macOS recusou: %@" = "macOS refused: %@";

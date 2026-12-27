@@ -12,6 +12,9 @@ struct PopoverView: View {
             if let updates = appModel.updates {
                 UpdatedNotice(updates: updates)
             }
+            if let loginItem = appModel.loginItem {
+                LoginItemQuestion(loginItem: loginItem)
+            }
             ScrollView {
                 PopoverContentView(appModel: appModel)
             }

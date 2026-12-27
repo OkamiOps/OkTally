@@ -31,6 +31,8 @@ final class AppModel: ObservableObject {
     /// As atualizações do próprio app (injetado pelo app). `nil` num build que não se
     /// atualiza: testes, `swift run` e o `.app` que sai do `build_app.sh`.
     var updates: UpdateController?
+    /// Abrir junto com o Mac. `nil` pelo mesmo motivo.
+    var loginItem: LoginItemController?
     var currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 
     /// Estatísticas de uso em tokens por provider (heatmap/streaks), carregadas sob
