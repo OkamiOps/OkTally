@@ -166,7 +166,7 @@ enum ChartHover {
     /// O número inteiro com separador de milhar da localidade. `TokenAnalytics
     /// .compactTokens` arredonda ("1.2M"), e o tooltip é exatamente o lugar onde o dono
     /// quer conferir o valor cheio.
-    static func groupedTokens(_ value: Int, locale: Locale = .current) -> String {
+    static func groupedTokens(_ value: Int, locale: Locale = .app) -> String {
         let formatter = NumberFormatter()
         formatter.locale = locale
         formatter.numberStyle = .decimal
@@ -176,7 +176,7 @@ enum ChartHover {
 
     /// "1.234.567 · 1.2M" — o exato para conferir e o compacto para ler. Abaixo de mil o
     /// compacto É o exato, e repetir seria ruído.
-    static func exactTokens(_ value: Int, locale: Locale = .current) -> String {
+    static func exactTokens(_ value: Int, locale: Locale = .app) -> String {
         let grouped = groupedTokens(value, locale: locale)
         let compact = TokenAnalytics.compactTokens(value)
         guard abs(value) >= 1_000 else { return grouped }
@@ -186,7 +186,7 @@ enum ChartHover {
     /// "Sáb, 15 ago" — dia da semana abreviado, dia e mês, no formato da localidade. A
     /// primeira letra vai para maiúscula porque o pt_BR abrevia o dia da semana em
     /// minúscula e num tooltip isso lê como descuido.
-    static func dayLabel(_ date: Date, locale: Locale = .current) -> String {
+    static func dayLabel(_ date: Date, locale: Locale = .app) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.setLocalizedDateFormatFromTemplate("EEE d MMM")
@@ -197,7 +197,7 @@ enum ChartHover {
 
     /// "12:00" — hora e minuto da localidade. Usado pela previsão, cujo eixo é de horas e
     /// não de dias.
-    static func timeLabel(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+    static func timeLabel(_ date: Date, locale: Locale = .app, timeZone: TimeZone = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.timeZone = timeZone

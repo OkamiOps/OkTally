@@ -18,6 +18,7 @@
 "Estimativa local, não confirmada pelo provedor" = "Local estimate, not confirmed by the provider";
 "Uso nas últimas 24h" = "Usage over the last 24h";
 "Custo est.: $%@ (30d)" = "Est. cost: $%@ (30d)";
+"Custo est." = "Est. cost";
 "Estimativa: tokens locais × tabela de preços do OpenRouter" = "Estimate: local tokens × OpenRouter price table";
 "Última atualização bem-sucedida — a busca mais recente falhou ou ainda não rodou" = "Last successful update — the latest fetch failed or hasn't run yet";
 "Atualizado há %@" = "Updated %@ ago";
@@ -225,7 +226,6 @@
 "Cores da escala de uso" = "Usage scale colors";
 "Pinos, slots e contas visíveis" = "Pins, slots and visible accounts";
 "Notificações e limiares" = "Notifications and thresholds";
-"Versão e atualizações" = "Version and updates";
 
 /* Notifications */
 "%d%% da janela %@" = "%d%% of the %@ window";
@@ -276,6 +276,7 @@
 "Antigravity não detectado — instale/entre no IDE Antigravity para acompanhar o uso." = "Antigravity not detected — install/sign in to the Antigravity IDE to track usage.";
 "Login do Antigravity recusado — entre novamente no IDE." = "Antigravity login rejected — sign in to the IDE again.";
 "Antigravity respondeu HTTP %d." = "Antigravity returned HTTP %d.";
+"Devin respondeu HTTP %d." = "Devin returned HTTP %d.";
 "Login do IDE Antigravity detectado" = "Antigravity IDE login detected";
 "Nenhum login do Antigravity encontrado" = "No Antigravity login found";
 "Nada a configurar — detectado automaticamente a partir do login do IDE Antigravity neste Mac." = "Nothing to configure — detected automatically from the Antigravity IDE login on this Mac.";
@@ -542,3 +543,10 @@
 "Este é um build de desenvolvimento e não se atualiza sozinho." = "This is a development build and does not update itself.";
 "O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando." = "OkTally now updates itself: it downloads in the background and restarts when you're not using it.";
 "Para desligar, ou verificar na hora: Preferências, aba Sistema." = "To turn it off, or check right away: Preferences, System tab.";
+"Fechar" = "Close";
+
+/* Language */
+"Idioma" = "Language";
+"Idioma do OkTally" = "OkTally's language";
+"Automático (%@)" = "Automatic (%@)";
+"Idioma, início e atualizações" = "Language, startup and updates";

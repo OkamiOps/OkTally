@@ -75,6 +75,7 @@ struct MainWindowView: View {
         }
         .navigationTitle("OkTally")
         .frame(minWidth: 700, minHeight: 460)
+        .inAppLanguage(appModel)
     }
 
     private func sidebarRow(_ provider: UsageProvider, snapshot: ProviderSnapshot) -> some View {
@@ -621,6 +622,7 @@ struct ProviderDetailScreen: View {
 
     private static func relative(_ date: Date) -> String {
         let fmt = RelativeDateTimeFormatter()
+        fmt.locale = .app
         fmt.unitsStyle = .short
         return fmt.localizedString(for: date, relativeTo: Date())
     }

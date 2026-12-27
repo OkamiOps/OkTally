@@ -22,6 +22,7 @@ struct PopoverView: View {
             footer
         }
         .frame(width: 410)
+        .inAppLanguage(appModel)
     }
 
     private var header: some View {
@@ -767,6 +768,7 @@ private struct ProviderQuotaRow: View {
         let age = now.timeIntervalSince(fetchedAt)
         guard age > 15 * 60 else { return nil }
         let fmt = DateComponentsFormatter()
+        fmt.calendar = .app
         fmt.unitsStyle = .abbreviated
         fmt.allowedUnits = [.day, .hour, .minute]
         fmt.maximumUnitCount = 2

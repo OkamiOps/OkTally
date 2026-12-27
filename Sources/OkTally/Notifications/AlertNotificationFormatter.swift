@@ -23,6 +23,7 @@ enum AlertNotificationFormatter {
 
     private static func relativeDateString(_ date: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = .app
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: date, relativeTo: Date())
     }

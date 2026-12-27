@@ -147,6 +147,7 @@ struct UsageForecastPresentation: Equatable {
 
     static func decimal(_ value: Double) -> String {
         let formatter = NumberFormatter()
+        formatter.locale = .app
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 1
         formatter.minimumFractionDigits = 0

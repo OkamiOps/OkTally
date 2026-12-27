@@ -124,7 +124,7 @@ struct QuotaUsageSection: View {
         guard let date = TokenAnalytics.date(fromDay: day) else { return "" }
         let fmt = DateFormatter()
         fmt.dateFormat = "EEE"
-        fmt.locale = .autoupdatingCurrent
+        fmt.locale = .app
         return fmt.string(from: date).prefix(3).uppercased()
     }
 }

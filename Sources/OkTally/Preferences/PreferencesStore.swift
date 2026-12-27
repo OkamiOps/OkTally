@@ -43,6 +43,7 @@ final class PreferencesStore {
         static let providerOrder = "providerOrder"
         static let popoverHiddenProviders = "popoverHiddenProviders"
         static let accounts = "accounts.v1"
+        static let language = "language"
         static func refreshInterval(_ providerId: String) -> String { "refreshInterval.\(providerId)" }
         /// Região do MiniMax de uma conta EXTRA. A legada continua em `minimaxRegionRaw`.
         static func minimaxRegionRaw(_ instanceId: String) -> String { "minimaxRegionRaw.\(instanceId)" }
@@ -382,6 +383,14 @@ final class PreferencesStore {
             store.set(newValue.isEmpty ? nil : newValue.joined(separator: "\u{2}"), forKey: Keys.popoverHiddenProviders)
         }
     }
+    // MARK: - Idioma
+
+    /// O idioma escolhido. `nil` = o do sistema (`AppLanguage.automatic`).
+    var language: AppLanguage? {
+        get { store.string(forKey: Keys.language).flatMap(AppLanguage.init) }
+        set { store.set(newValue?.rawValue, forKey: Keys.language) }
+    }
+
     // MARK: - Contas
 
     /// As contas acompanhadas, em JSON. Nada gravado (ou gravado corrompido/vazio) vale

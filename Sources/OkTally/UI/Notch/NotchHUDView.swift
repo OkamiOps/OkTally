@@ -280,6 +280,7 @@ struct NotchExpandedView: View {
         // debaixo do notch seria um exercício de pontaria, não uma interação.
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
+        .inAppLanguage(appModel)
     }
 
     private var header: some View {

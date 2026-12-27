@@ -149,7 +149,7 @@ struct UpdatesSection: View {
                 Button(L("Verificar agora"), action: updates.checkNow)
                     .disabled(!canCheck)
                 if let lastCheck = updates.lastCheck {
-                    Text(LF("Última verificação: %@", lastCheck.formatted(Self.relative)))
+                    Text(LF("Última verificação: %@", lastCheck.formatted(.relative(presentation: .named).locale(.app))))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -158,12 +158,6 @@ struct UpdatesSection: View {
             ForEach(WhatsNew.lines, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
         }
     }
-
-    /// No idioma da tela, que nem sempre é o do sistema: o app só fala português e inglês.
-    private static let relative = Date.RelativeFormatStyle(
-        presentation: .named,
-        locale: Locale(identifier: AppResources.bundle.preferredLocalizations.first ?? "pt")
-    )
 
     private var canCheck: Bool {
         switch updates.phase {

@@ -263,7 +263,7 @@ struct TokenHeatmapView: View {
     /// visível pode não ter rótulo (o mês já teria sido anunciado numa coluna oculta).
     private func monthLabelEntries(days: [Day], totalColumns: Int) -> [MonthLabelEntry] {
         let fmt = DateFormatter()
-        fmt.locale = Locale.current
+        fmt.locale = .app
         fmt.setLocalizedDateFormatFromTemplate("MMM")
         let calendar = Calendar(identifier: .gregorian)
         var firstDateByColumn: [Int: Date] = [:]
@@ -328,7 +328,7 @@ struct TokenHeatmapView: View {
 
     private func tooltip(_ day: Day) -> String {
         let fmt = DateFormatter()
-        fmt.locale = Locale.current
+        fmt.locale = .app
         fmt.setLocalizedDateFormatFromTemplate("d MMM")
         let dateLabel = fmt.string(from: day.date)
         guard let tokens = day.tokens, tokens > 0 else { return LF("%@: sem uso", dateLabel) }

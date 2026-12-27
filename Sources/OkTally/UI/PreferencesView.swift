@@ -30,6 +30,9 @@ struct PreferencesView: View {
     var kiroSessionImporter: KiroSessionImporting = KiroSessionImporter()
 
     @State private var pane: PreferencesPane = .general
+    /// Mora aqui, e não no painel Geral, para trocar de idioma sem sair da aba Sistema
+    /// (ver `inAppLanguage`).
+    @State private var generalTab: GeneralSettingsTab = .appearance
 
     // Estado por CONTA (chave = id da instância). Antes eram booleanos soltos por
     // provedor, o que não sobrevive a duas contas do mesmo tipo.
@@ -121,7 +124,7 @@ struct PreferencesView: View {
             } detail: {
                 // Cada Form tem sua própria rolagem, limitada à altura disponível.
                 if case .general = pane {
-                    GeneralPane(appModel: appModel, preferencesStore: preferencesStore,
+                    GeneralPane(appModel: appModel, settingsTab: $generalTab, preferencesStore: preferencesStore,
                                 providerName: providerName,
                                 onNotchPreferenceChanged: onNotchPreferenceChanged)
                 } else {
@@ -139,6 +142,7 @@ struct PreferencesView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
+        .inAppLanguage(appModel)
         .frame(minWidth: 680, idealWidth: 720, minHeight: 520, idealHeight: 560)
         .onAppear {
             load()
@@ -1432,11 +1436,48 @@ struct PreferencesView: View {
 
 // MARK: - General pane
 
+/// Assuntos do painel Geral. A rolagem única misturava cor, menu, alertas e
+/// atualização — o usuário precisava caçar um controle no meio de seis cartões.
+/// As abas mantêm tudo no mesmo painel, mas expõem um assunto por vez.
+private enum GeneralSettingsTab: String, CaseIterable, Identifiable {
+    case appearance, menu, alerts, system
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .appearance: return L("Aparência")
+        case .menu: return L("Menu")
+        case .alerts: return L("Alertas")
+        case .system: return L("Sistema")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .appearance: return "paintpalette"
+        case .menu: return "menubar.rectangle"
+        case .alerts: return "bell.badge"
+        case .system: return "gearshape"
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .appearance: return L("Cores da escala de uso")
+        case .menu: return L("Pinos, slots e contas visíveis")
+        case .alerts: return L("Notificações e limiares")
+        case .system: return L("Idioma, início e atualizações")
+        }
+    }
+}
+
 /// Ajustes gerais: pinos da barra de menu, alertas e atualização. Os intervalos de refresh
 /// ficaram de fora de propósito: o intervalo por provedor do store não está ligado ao
 /// Scheduler, então uma UI para ele mentiria.
 private struct GeneralPane: View {
     @ObservedObject var appModel: AppModel
+    @Binding var settingsTab: GeneralSettingsTab
     let preferencesStore: PreferencesStore
     let providerName: (String) -> String
     var onNotchPreferenceChanged: (() -> Void)?
@@ -1453,45 +1494,8 @@ private struct GeneralPane: View {
     /// (o "8" sozinho já a mandaria para o começo). O rascunho segura o texto até o
     /// Enter ou a perda de foco, que é a mesma regra de auto-save do resto da tela.
     @State private var percentDrafts: [UUID: String] = [:]
-    @State private var settingsTab: GeneralSettingsTab = .appearance
     @FocusState private var lowBalanceFocused: Bool
     @FocusState private var focusedStop: UUID?
-
-    /// Assuntos do painel Geral. A rolagem única misturava cor, menu, alertas e
-    /// atualização — o usuário precisava caçar um controle no meio de seis cartões.
-    /// As abas mantêm tudo no mesmo painel, mas expõem um assunto por vez.
-    private enum GeneralSettingsTab: String, CaseIterable, Identifiable {
-        case appearance, menu, alerts, system
-
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .appearance: return L("Aparência")
-            case .menu: return L("Menu")
-            case .alerts: return L("Alertas")
-            case .system: return L("Sistema")
-            }
-        }
-
-        var icon: String {
-            switch self {
-            case .appearance: return "paintpalette"
-            case .menu: return "menubar.rectangle"
-            case .alerts: return "bell.badge"
-            case .system: return "arrow.triangle.2.circlepath"
-            }
-        }
-
-        var subtitle: String {
-            switch self {
-            case .appearance: return L("Cores da escala de uso")
-            case .menu: return L("Pinos, slots e contas visíveis")
-            case .alerts: return L("Notificações e limiares")
-            case .system: return L("Versão e atualizações")
-            }
-        }
-    }
 
     /// 50/70/80/90/100 — nenhuma migração necessária: `alertPercentThresholds` já persiste
     /// uma lista arbitrária de frações e o `AlertEngine` mapeia qualquer lista, então quem
@@ -1650,6 +1654,14 @@ private struct GeneralPane: View {
 
                 }
                 if settingsTab == .system {
+                Section(L("Idioma")) {
+                    Picker(selection: $appModel.language) {
+                        Text(LF("Automático (%@)", AppLanguage.automatic().ownName)).tag(AppLanguage?.none)
+                        ForEach(AppLanguage.allCases) { Text($0.ownName).tag(AppLanguage?.some($0)) }
+                    } label: {
+                        Label(L("Idioma do OkTally"), systemImage: "globe")
+                    }
+                }
                 if let updates = appModel.updates {
                     UpdatesSection(updates: updates)
                 } else {

@@ -51,6 +51,7 @@ enum QuotaPresentation {
     static func resetCompactText(_ shape: QuotaShape, now: Date = Date()) -> String? {
         guard let reset = shape.resetAt, reset.timeIntervalSince(now) > 60 else { return nil }
         let fmt = DateComponentsFormatter()
+        fmt.calendar = .app
         fmt.unitsStyle = .abbreviated
         fmt.allowedUnits = [.day, .hour, .minute]
         fmt.maximumUnitCount = 2

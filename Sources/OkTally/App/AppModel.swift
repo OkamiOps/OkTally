@@ -188,6 +188,18 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// O idioma escolhido, `nil` = o do sistema. Trocar refaz as telas na hora
+    /// (`inAppLanguage`), e por isso quem escreve em `AppLanguage.current` é só daqui.
+    @Published var language: AppLanguage? {
+        didSet {
+            preferences.language = language
+            AppLanguage.current = language ?? .automatic()
+            errorsByProvider = lastErrors.mapValues(\.localizedDescription)
+        }
+    }
+    /// Os erros por trás de `errorsByProvider`, para o texto poder ser refeito.
+    private var lastErrors: [String: Error] = [:]
+
     // MARK: - Contas
 
     /// As contas acompanhadas. Espelho publicado de `PreferencesStore.accounts` — a
@@ -278,6 +290,7 @@ final class AppModel: ObservableObject {
         self.popoverHiddenProviders = preferences.popoverHiddenProviders
         self.accounts = preferences.accounts
         self.usageColorScale = preferences.usageColorScale
+        self.language = preferences.language
         if let joined = defaults.string(forKey: Self.menuBarPinsKey) {
             self.menuBarPins = joined.split(separator: "\u{2}").compactMap { MenuBarPin(stored: String($0)) }
         } else if let legacy = MenuBarPin(stored: defaults.string(forKey: Self.legacyMenuBarPinKey)) {
@@ -303,6 +316,7 @@ final class AppModel: ObservableObject {
         // atribuições feitas dentro do `init`).
         UsageColorScaleHolder.current = usageColorScale
         AccountDirectoryHolder.current = AccountDirectory(accounts: accounts)
+        AppLanguage.current = language ?? .automatic()
         for providerId in seededForecastProviderIds {
             Task { [weak self] in
                 await self?.recomputeForecasts(providerId: providerId)
@@ -406,6 +420,7 @@ final class AppModel: ObservableObject {
 
         for providerId in ids {
             snapshotsByProvider[providerId] = nil
+            lastErrors[providerId] = nil
             errorsByProvider[providerId] = nil
             errorKindByProvider[providerId] = nil
             historyByProvider[providerId] = nil
@@ -706,6 +721,7 @@ final class AppModel: ObservableObject {
         switch result.outcome {
         case .success(let snapshot):
             snapshotsByProvider[result.providerId] = snapshot
+            lastErrors[result.providerId] = nil
             errorsByProvider[result.providerId] = nil
             errorKindByProvider[result.providerId] = nil
             refreshHistory(providerId: result.providerId)
@@ -715,6 +731,7 @@ final class AppModel: ObservableObject {
             refreshEstimatedCost(for: snapshot)
             resolveIdentityIfMissing(result.providerId)
         case .failure(let error):
+            lastErrors[result.providerId] = error
             errorsByProvider[result.providerId] = error.localizedDescription
             errorKindByProvider[result.providerId] = ProviderErrorPresentation.classify(error)
         }
