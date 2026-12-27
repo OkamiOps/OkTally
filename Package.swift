@@ -7,6 +7,10 @@ let package = Package(
     platforms: [.macOS(.v26)],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "6.29.0"),
+        // Segunda exceção à mesma regra: trocar um app em execução por outro, conferindo
+        // assinatura antes e sem deixar sobra, é o pedaço que não vale escrever à mão. Só
+        // `SparkleUpdateEngine` o importa; quem o põe dentro do .app é o build_app.sh.
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.1"),
         // Exceção documentada à regra de "nenhuma dependência nova": o painel do notch.
         // Ver .superpowers/notch-hud-report.md.
         //
@@ -24,7 +28,8 @@ let package = Package(
             name: "OkTally",
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
-                .product(name: "DynamicNotchKit", package: "DynamicNotchKit")
+                .product(name: "DynamicNotchKit", package: "DynamicNotchKit"),
+                .product(name: "Sparkle", package: "Sparkle")
             ],
             resources: [.process("Resources")]
         ),

@@ -136,6 +136,9 @@ final class NotchHUDController {
         NotchBarSpan.shared.compactShelf = shelf
     }
 
+    /// O cursor está em cima do painel, notch ou ilha.
+    var isExpanded: Bool { notch?.isHovering == true || island.isExpanded }
+
     /// Começa a observar telas e mostra o painel se houver notch. Idempotente: chamar de
     /// novo depois de mudar a preferência é a forma de aplicar a mudança.
     func start() {

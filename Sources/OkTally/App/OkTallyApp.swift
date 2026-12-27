@@ -41,6 +41,9 @@ struct OkTallyApp: App {
             thresholdsProvider: { _ in [:] }
         )
 
+        // Antes de qualquer outra leitura do Keychain: ver `KeychainDialogs`.
+        KeychainAccessUpgrade(vault: KeychainVault(), defaults: .standard,
+                              requirement: CodeIdentity.designatedRequirement()).run()
         let tokenStore = KeychainTokenStore()
         let oauthManager = OAuthManager(store: tokenStore)
         let browserFlow = BrowserOAuthFlow(manager: oauthManager)
@@ -90,7 +93,6 @@ struct OkTallyApp: App {
             cursorEmailForToken: { await CursorAccountAPI.fetchEmail(accessToken: $0) }
         )
         model.identityResolver = { account in await emailResolver.resolve(account) }
-        model.updateFetcher = GitHubLatestReleaseFetcher()
         let codexAnalyticsFetcher = CodexAnalyticsFetcher()
         let cursorAnalyticsFetcher = CursorAnalyticsFetcher()
         let devinScanner = DevinLocalUsageScanner()
@@ -159,19 +161,30 @@ struct OkTallyApp: App {
         let notchController = NotchHUDController(appModel: model, preferences: preferencesStore, isEnabled: { preferencesStore.notchHUDEnabled })
         self.notchController = notchController
 
+        if SparkleUpdateEngine.canUpdate(bundleAt: Bundle.main.bundleURL) {
+            model.updates = UpdateController(
+                engine: SparkleUpdateEngine(), defaults: .standard, currentVersion: model.currentVersion,
+                isQuiet: { !notchController.isExpanded && QuietMoment.isQuiet(windows: NSApp.windows) }
+            )
+        }
+
         Task { await notificationSender.requestAuthorizationIfNeeded() }
         model.start()
         // Depois do launch, não durante o `init`: criar uma janela flutuante antes de o
         // NSApp terminar de subir deixa o painel fora da tela (as métricas do notch ainda
         // não estão disponíveis). Se o app já estiver ativo — recarga do SwiftUI —
         // começamos na hora.
+        let afterLaunch: @MainActor () -> Void = {
+            notchController.start()
+            model.updates?.start()
+        }
         if NSApp?.isRunning == true {
-            Task { @MainActor in notchController.start() }
+            Task { @MainActor in afterLaunch() }
         } else {
             NotificationCenter.default.addObserver(
                 forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main
             ) { _ in
-                Task { @MainActor in notchController.start() }
+                Task { @MainActor in afterLaunch() }
             }
         }
     }

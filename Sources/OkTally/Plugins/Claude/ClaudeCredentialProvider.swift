@@ -29,20 +29,18 @@ final class KeychainCredentialReader: CredentialStoreReading {
     }
 
     func readClaudeCredentialsJSON() -> Data? {
-        var query: [String: Any] = [
+        let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "Claude Code-credentials",
             kSecAttrAccount as String: NSUserName(),
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne
         ]
+        var item: CFTypeRef?
+        let read = { SecItemCopyMatching(query as CFDictionary, &item) }
         // A importação automática acontece antes de a interface existir. Uma ACL
         // do Claude CLI que exige confirmação não pode bloquear a abertura do app.
-        if !allowInteraction {
-            query[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
-        }
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        let status = allowInteraction ? read() : KeychainDialogs.suppressed(read)
         guard status == errSecSuccess, let data = item as? Data else { return nil }
         return data
     }

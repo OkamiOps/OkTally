@@ -1650,19 +1650,11 @@ private struct GeneralPane: View {
 
                 }
                 if settingsTab == .system {
-                Section(L("Atualizações")) {
-                    if let update = appModel.availableUpdate {
-                        HStack(spacing: Theme.Space.sm) {
-                            Label(LF("Versão %@ disponível", update.version), systemImage: "arrow.down.circle.fill")
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(Theme.Brand.heatOrange)
-                            Spacer()
-                            Button(L("Abrir no GitHub")) { NSWorkspace.shared.open(update.url) }
-                                .buttonStyle(.borderedProminent)
-                                .controlSize(.small)
-                        }
-                    } else {
-                        Text(L("Você está na versão mais recente."))
+                if let updates = appModel.updates {
+                    UpdatesSection(updates: updates)
+                } else {
+                    Section(L("Atualizações")) {
+                        Text(L("Este é um build de desenvolvimento e não se atualiza sozinho."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }

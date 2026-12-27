@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-938%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-984%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -155,9 +155,11 @@ Every provider is a plugin conforming to a single `UsageProvider` protocol and n
 
 Requires macOS 26 (Tahoe) or later. Older macOS versions are no longer supported and will not receive updates.
 
-1. Download `OkTally-0.13.0.dmg` from the [Releases page](https://github.com/OkamiOps/OkTally/releases).
+1. Download the `.dmg` from the [latest release](https://github.com/OkamiOps/OkTally/releases/latest).
 2. Open it and drag **OkTally** to Applications.
-3. The app is not notarized: on first launch, right-click (Ctrl-click) `OkTally.app` → **Open** → **Open**.
+3. The app is not notarized yet, so macOS blocks the first launch. Open **System Settings → Privacy & Security**, scroll down to the message about OkTally and click **Open Anyway**.
+
+From 0.14 on this is the last manual install: OkTally [updates itself](#updates).
 
 ### Build from source
 
@@ -178,6 +180,12 @@ bash Scripts/make_dmg.sh               # package a drag-to-install DMG
 
 > **Stable signing:** `build_app.sh` automatically signs with a stable identity — a self-signed `OkTally Dev` certificate if you created one, otherwise any **Apple Development** certificate already on the machine. Only when neither exists does it fall back to an ad-hoc signature, which changes the app's identity on every build and forces you to log in to providers again after each rebuild.
 
+## Updates
+
+OkTally looks for a new version once an hour, downloads it in the background and restarts when none of its windows are open. Afterwards the menu tells you what changed, and your accounts stay connected. Both the download and the update feed must carry OkTally's signature, or nothing is installed.
+
+**Preferences → General → System** turns this off or checks right away. With it off, a notice in the menu waits for your click.
+
 ## Getting started
 
 1. Click the OkTally item in the menu bar — first launch shows a **connect your first provider** call-to-action.
@@ -190,8 +198,17 @@ bash Scripts/make_dmg.sh               # package a drag-to-install DMG
 ## Development
 
 ```bash
-swift test    # 938 unit tests
+swift test    # 984 unit tests
 ```
+
+Releases are cut on a Mac that has the team certificate and the Sparkle key in its Keychain:
+
+```bash
+bash Scripts/release.sh 0.14.0-beta             # rehearsal: tests, builds, signs and checks
+bash Scripts/release.sh 0.14.0-beta --publish   # the same, then publishes
+```
+
+Publishing is updating: every installed OkTally reads `appcast.xml` from the latest GitHub release and moves to it within the hour. A release made any other way has no feed, and nobody updates until the next one.
 
 | Directory | What lives there |
 | --- | --- |
@@ -210,12 +227,12 @@ Everything runs locally on your Mac.
 - Usage history lives in a local **SQLite** database, pruned after 30 days.
 - Claude Code / OpenCode analytics read files **already on your machine** — nothing is uploaded.
 - The only credential OkTally writes outside its own Keychain items is the **Cursor CLI session**, renewed in place (the CLI's Keychain items or `~/.cursor/auth.json`) so it does not expire. It is never deleted, and it is sent only to Cursor.
-- No telemetry, no analytics, no external servers — OkTally talks only to the providers' own APIs.
+- No telemetry, no analytics, no servers of ours — OkTally talks to the providers' own APIs, to OpenRouter's public price table, and to GitHub to look for new versions.
 
 ## Roadmap
 
 - [x] Plan badges (Pro/Free/Business) on provider cards
-- [x] Update check (daily, against GitHub Releases — auto-install waits for notarization)
+- [x] Automatic updates (signed, in the background)
 - [x] Localization (English + Portuguese, follows the system language)
 - [x] Antigravity as a zero-config provider
 - [ ] More zero-config providers (Gemini CLI)

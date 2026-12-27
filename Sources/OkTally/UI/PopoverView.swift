@@ -9,6 +9,9 @@ struct PopoverView: View {
         VStack(spacing: 0) {
             header
             Divider()
+            if let updates = appModel.updates {
+                UpdatedNotice(updates: updates)
+            }
             ScrollView {
                 PopoverContentView(appModel: appModel)
             }
@@ -25,18 +28,8 @@ struct PopoverView: View {
         HStack(spacing: 8) {
             BrandMark(size: 15)
             Text("OkTally").font(.system(size: 14, weight: .bold))
-            if let update = appModel.availableUpdate {
-                Button {
-                    NSWorkspace.shared.open(update.url)
-                } label: {
-                    Label(LF("%@ disponível", update.version), systemImage: "arrow.down.circle.fill")
-                        .font(.system(size: 10, weight: .semibold))
-                        .padding(.horizontal, 7).padding(.vertical, 2)
-                        .background(Capsule().fill(Theme.Brand.heatOrange.opacity(0.18)))
-                        .foregroundStyle(Theme.Brand.heatOrange)
-                }
-                .buttonStyle(.plain)
-                .help(L("Abrir a página da nova versão no GitHub"))
+            if let updates = appModel.updates {
+                UpdateBadgeView(updates: updates)
             }
             Spacer()
             Text(pinnedHint).font(.caption).foregroundStyle(.secondary)

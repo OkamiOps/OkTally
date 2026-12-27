@@ -13,15 +13,37 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.13.0</string>
+	<string>0.14.0</string>
 	<key>CFBundleVersion</key>
-	<string>16</string>
+	<string>17</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string>Personal use.</string>
+	<!-- Atualização automática (Sparkle). O feed é um arquivo da release mais recente do
+	     GitHub, publicado por Scripts/release.sh. -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/OkamiOps/OkTally/releases/latest/download/appcast.xml</string>
+	<!-- A metade pública da chave que assina as releases. A privada fica no Keychain de
+	     quem publica; sem ela ninguém recebe versão nova até uma troca de chave. -->
+	<key>SUPublicEDKey</key>
+	<string>+pfQBbz8gIzPjZzWaqY/NCxsyvS7oBaP6ERFj2UGr3I=</string>
+	<!-- Só instala o que essa chave assinou: o arquivo (antes de abrir) e o próprio feed,
+	     que ainda precisa dizer que é deste app, porque a chave é compartilhada. -->
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SURequireSignedFeed</key>
+	<true/>
+	<key>SURequireFeedBundleIdentifier</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>3600</integer>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>

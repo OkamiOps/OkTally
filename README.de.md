@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/Lizenz-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/Tests-938%20bestanden-brightgreen?style=flat)](#entwicklung)
+[![Tests](https://img.shields.io/badge/Tests-984%20bestanden-brightgreen?style=flat)](#entwicklung)
 [![No telemetry](https://img.shields.io/badge/Telemetrie-keine-success?style=flat)](#datenschutz)
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -118,9 +118,11 @@ Für Kiro mit `kiro-cli login` anmelden und **Kiro → Import from Kiro CLI** w�
 
 Erfordert macOS 26 (Tahoe) oder neuer. Ältere macOS-Versionen werden nicht mehr unterstützt und erhalten keine Updates mehr.
 
-1. `OkTally-0.13.0.dmg` von der [Releases-Seite](https://github.com/OkamiOps/OkTally/releases) laden.
+1. Die `.dmg` der [neuesten Version](https://github.com/OkamiOps/OkTally/releases/latest) laden.
 2. Öffnen und **OkTally** nach Programme ziehen.
-3. Die App ist nicht notarisiert: beim ersten Start Rechtsklick (Ctrl-Klick) auf `OkTally.app` → **Öffnen** → **Öffnen**.
+3. Die App ist noch nicht notarisiert, deshalb blockiert macOS den ersten Start: **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, bis zum Hinweis zu OkTally scrollen und **Dennoch öffnen** klicken.
+
+Ab 0.14 war das die letzte Installation von Hand: OkTally sucht stündlich nach einer neuen Version, lädt sie im Hintergrund, prüft die Signatur und startet neu, sobald keines seiner Fenster offen ist. Abschalten unter **Preferences → General → System**.
 
 ### Aus dem Quellcode
 
@@ -146,7 +148,7 @@ bash Scripts/build_app.sh    # baut .build/OkTally.app
 ## Entwicklung
 
 ```bash
-swift test    # 938 Unit-Tests
+swift test    # 984 Unit-Tests
 ```
 
 Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll und normalisiert in ein `QuotaShape`-Modell, damit die UI nie einen Anbieter als Sonderfall behandeln muss. Designdokumente liegen in `docs/superpowers/`.

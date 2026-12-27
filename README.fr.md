@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-938%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
+[![Tests](https://img.shields.io/badge/tests-984%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
 [![No telemetry](https://img.shields.io/badge/t%C3%A9l%C3%A9m%C3%A9trie-aucune-success?style=flat)](#confidentialit%C3%A9)
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Português (BR)](README.pt-BR.md)
@@ -118,9 +118,11 @@ Pour Kiro, connectez-vous avec `kiro-cli login`, puis choisissez **Kiro → Impo
 
 Nécessite macOS 26 (Tahoe) ou ultérieur. Les versions antérieures de macOS ne sont plus prises en charge et ne recevront plus de mises à jour.
 
-1. Téléchargez `OkTally-0.13.0.dmg` depuis la [page Releases](https://github.com/OkamiOps/OkTally/releases).
+1. Téléchargez le `.dmg` de la [dernière version](https://github.com/OkamiOps/OkTally/releases/latest).
 2. Ouvrez-le et glissez **OkTally** dans Applications.
-3. L'app n'est pas notariée : au premier lancement, clic droit (Ctrl-clic) sur `OkTally.app` → **Ouvrir** → **Ouvrir**.
+3. L'app n'est pas encore notariée, macOS bloque donc le premier lancement : ouvrez **Réglages Système → Confidentialité et sécurité**, descendez jusqu'au message sur OkTally et cliquez sur **Ouvrir quand même**.
+
+À partir de la 0.14, c'est la dernière installation à la main : OkTally cherche une nouvelle version toutes les heures, la télécharge en arrière-plan, vérifie la signature et redémarre dès qu'aucune de ses fenêtres n'est ouverte. Pour désactiver : **Preferences → General → System**.
 
 ### Compiler depuis les sources
 
@@ -146,7 +148,7 @@ bash Scripts/build_app.sh    # construit .build/OkTally.app
 ## Développement
 
 ```bash
-swift test    # 938 tests unitaires
+swift test    # 984 tests unitaires
 ```
 
 Chaque fournisseur est un plugin derrière un unique protocole `UsageProvider` et normalise ses données dans un modèle `QuotaShape`, si bien que l'UI n'a jamais à traiter un vendeur comme un cas particulier. Les documents de conception vivent dans `docs/superpowers/`.

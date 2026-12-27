@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.14.0-beta] — 2026-12-28
+
+### Added
+
+- **OkTally updates itself**: it looks for a new version once an hour, downloads it in the
+  background, checks the signature and restarts when none of its windows are open. It is
+  off the menu bar for under a second, your accounts stay connected, and the menu then says
+  what changed. *Preferences → General → System* turns it off or checks right away; with it
+  off, a notice in the menu waits for a click. An update is only accepted when both the file
+  and the feed that announces it carry OkTally's signature. This replaces the daily check
+  that only linked to the GitHub page.
+
+### Changed
+
+- **Logins survive a change of signing certificate**: macOS ties each Keychain item to the
+  app that saved it, and that tie named one exact certificate. On the first launch of this
+  version the items are saved once more under a rule that accepts any certificate of the
+  same team, so moving to notarized builds later will not ask for a password per account.
+- **Releases are cut with `Scripts/release.sh`**, on a Mac that holds the team certificate and
+  the update key. The GitHub workflow no longer publishes: without them, its builds would
+  sign everyone out. It now runs the tests.
+- **Install instructions**: macOS no longer offers right-click → Open for apps that are not
+  notarized. The READMEs now point to *System Settings → Privacy & Security*.
+
+### Fixed
+
+- **Keychain password dialog at launch**: importing an existing Claude Code login on startup
+  was meant to give up silently when macOS wanted a confirmation, but the dialog still
+  opened and held the app until it was answered.
+
 ## [0.13.0-beta] — 2026-12-16
 
 ### Added

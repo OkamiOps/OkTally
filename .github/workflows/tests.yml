@@ -1,0 +1,33 @@
+# Testa e monta o app num runner macOS, para conferir o master de onde não há um Mac à mão.
+# Disparo manual: Actions ▸ Tests ▸ Run workflow.
+#
+# Não publica. Uma release vira atualização automática para todo mundo, e só serve assinada
+# com o certificado do time e a chave do Sparkle, que moram no Mac do dono. Sem eles os
+# logins de quem atualizasse cairiam. Quem publica é Scripts/release.sh.
+name: Tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Selecionar o Xcode mais novo
+        # O Package.swift exige o SDK do macOS 26; o xcode-select default do runner
+        # pode apontar para um Xcode mais velho.
+        run: |
+          LATEST="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          if [ -n "$LATEST" ]; then sudo xcode-select -s "$LATEST"; fi
+          xcodebuild -version
+
+      - name: Testes
+        run: swift test
+
+      - name: Montar o app
+        run: bash Scripts/build_app.sh

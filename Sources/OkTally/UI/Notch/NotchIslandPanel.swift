@@ -95,6 +95,7 @@ final class NotchIslandPanel {
     }
 
     var isVisible: Bool { panel != nil }
+    var isExpanded: Bool { state.isExpanded }
 
     /// Onde o popover deve se pendurar: a borda de baixo da pílula, em coordenadas de
     /// tela. `nil` quando a ilha não está na tela.

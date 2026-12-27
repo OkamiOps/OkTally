@@ -1,0 +1,61 @@
+// Tests/OkTallyTests/UpdateViewsTests.swift
+import XCTest
+@testable import OkTally
+
+final class UpdateViewsTests: XCTestCase {
+    private let v15 = UpdateRelease(version: "0.15.0", page: nil)
+
+    // MARK: - O aviso no topo do menu
+
+    func test_menuStaysClean_whenThereIsNothingToDecide() {
+        XCTAssertNil(UpdateBadge(.idle))
+        XCTAssertNil(UpdateBadge(.checking))
+        XCTAssertNil(UpdateBadge(.failed(.network)), "sem internet não é assunto do menu")
+        XCTAssertNil(UpdateBadge(.failed(.other("relaunch failed"))))
+    }
+
+    func test_menuOffersTheClick_onlyWhenItDoesSomething() throws {
+        XCTAssertTrue(try XCTUnwrap(UpdateBadge(.available(v15))).isButton)
+        XCTAssertTrue(try XCTUnwrap(UpdateBadge(.ready(v15))).isButton)
+        XCTAssertFalse(try XCTUnwrap(UpdateBadge(.downloading(v15, progress: 0.4))).isButton)
+        XCTAssertFalse(try XCTUnwrap(UpdateBadge(.installing(v15))).isButton)
+    }
+
+    func test_problemsThatStopEveryUpdate_reachTheMenu() {
+        XCTAssertNotNil(UpdateBadge(.failed(.notWritable)))
+        XCTAssertNotNil(UpdateBadge(.failed(.invalidSignature)))
+    }
+
+    func test_badgeNamesTheVersionAndTheProgress() throws {
+        XCTAssertTrue(try XCTUnwrap(UpdateBadge(.ready(v15))).text.contains("0.15.0"))
+        XCTAssertTrue(try XCTUnwrap(UpdateBadge(.downloading(v15, progress: 0.404))).text.contains("40%"))
+        XCTAssertFalse(try XCTUnwrap(UpdateBadge(.downloading(v15, progress: nil))).text.contains("%"))
+    }
+
+    // MARK: - O que sai junto com a versão
+
+    private func infoPlist() throws -> [String: Any] {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appending(path: "Resources/Info.plist")
+        return try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+    }
+
+    /// Subir a versão e esquecer as novidades mostraria, depois de atualizar, o texto da
+    /// versão anterior.
+    func test_whatsNewBelongsToTheVersionBeingShipped() throws {
+        XCTAssertEqual(WhatsNew.version, try infoPlist()["CFBundleShortVersionString"] as? String)
+        XCTAssertFalse(WhatsNew.lines.isEmpty)
+    }
+
+    /// Sem uma destas chaves o app ainda abre e ainda procura, só que instala o que vier:
+    /// o defeito não aparece em lugar nenhum.
+    func test_onlySignedUpdatesAreAccepted() throws {
+        let info = try infoPlist()
+        let key = try XCTUnwrap(Data(base64Encoded: try XCTUnwrap(info["SUPublicEDKey"] as? String)))
+        XCTAssertEqual(key.count, 32, "uma chave Ed25519 tem 32 bytes")
+        XCTAssertEqual(URL(string: try XCTUnwrap(info["SUFeedURL"] as? String))?.scheme, "https")
+        for lock in ["SUVerifyUpdateBeforeExtraction", "SURequireSignedFeed", "SURequireFeedBundleIdentifier"] {
+            XCTAssertEqual(info[lock] as? Bool, true, lock)
+        }
+    }
+}

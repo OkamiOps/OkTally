@@ -1,0 +1,84 @@
+#!/bin/bash
+# Scripts/release.sh — corta uma release a partir deste Mac.
+#
+#   bash Scripts/release.sh 0.14.0-beta             ensaio: testa, constrói, assina e confere
+#   bash Scripts/release.sh 0.14.0-beta --publish   o mesmo, e publica no GitHub
+#
+# Publicar é atualizar: todo OkTally instalado lê o appcast.xml da release "latest" e se troca
+# por ela em até uma hora. Por isso ela só sai de um Mac com o certificado do time e a chave
+# do Sparkle no Keychain. Uma release feita por outro caminho fica sem appcast.xml, e ninguém
+# se atualiza até a próxima.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+VERSION="${1:?uso: bash Scripts/release.sh <versão, ex.: 0.14.0-beta> [--publish]}"
+MODE="${2:-}"
+REPO="OkamiOps/OkTally"
+TEAM="7U9S5DB9K9"
+OUT=".build/release-$VERSION"
+APP=".build/OkTally.app"
+
+fail() { echo "ERRO: $*" >&2; exit 1; }
+plist() { /usr/libexec/PlistBuddy -c "Print :$1" Resources/Info.plist; }
+published_build() {
+  curl -fsSL "$(plist SUFeedURL)" 2>/dev/null | sed -n 's:.*<sparkle\:version>\([0-9.]*\)</.*:\1:p'
+}
+
+[ -z "$MODE" ] || [ "$MODE" = "--publish" ] || fail "opção desconhecida: $MODE"
+
+# O que derruba a release sai antes de gastar tempo construindo.
+SHORT="$(plist CFBundleShortVersionString)"
+BUILD="$(plist CFBundleVersion)"
+[ "$SHORT" = "${VERSION%%-*}" ] || fail "Resources/Info.plist está em $SHORT, não em ${VERSION%%-*}"
+LIVE="$(published_build || true)"
+[ -z "$LIVE" ] || [ "$BUILD" -gt "$LIVE" ] \
+  || fail "CFBundleVersion ($BUILD) precisa passar do publicado ($LIVE): é por ele que o app sabe que há versão nova"
+rm -rf "$OUT" && mkdir -p "$OUT"
+awk -v ver="$VERSION" '
+  $0 ~ "^## \\[" ver "\\]" { on = 1; next }
+  on && /^## \[/ { exit }
+  on { print }
+' CHANGELOG.md > "$OUT/notes.md"
+[ -s "$OUT/notes.md" ] || fail "CHANGELOG.md não tem a seção [$VERSION]"
+if [ "$MODE" = "--publish" ]; then
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "há mudanças sem commit"
+  git fetch --quiet origin master
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || fail "HEAD não é o origin/master"
+fi
+
+# A classe de OCR vai sozinha: o modelo de texto do macOS falha com vários processos juntos.
+OCR="PreferencesLoginLayoutTests"
+swift build --build-tests
+swift test --skip-build --parallel --skip "$OCR"
+swift test --skip-build --filter "$OCR"
+
+bash Scripts/make_dmg.sh
+mv ".build/OkTally-$SHORT.dmg" "$OUT/"
+(cd "$OUT" && shasum -a 256 "OkTally-$SHORT.dmg" > "OkTally-$SHORT.dmg.sha256")
+bash Scripts/make_update.sh "$APP" "$OUT" \
+  "https://github.com/$REPO/releases/download/v$VERSION" "https://github.com/$REPO/releases/tag/v$VERSION"
+
+# Confere o que saiu do .zip, que é o que os OkTally instalados vão abrir.
+CHECK="$(mktemp -d)"
+trap 'rm -rf "$CHECK"' EXIT
+ditto -x -k "$OUT/OkTally-$SHORT.zip" "$CHECK"
+codesign --verify --deep --strict "$CHECK/OkTally.app"
+codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM\"" "$CHECK/OkTally.app" \
+  || fail "o app não saiu assinado pelo time $TEAM: quem atualizasse perderia os logins"
+
+if [ "$MODE" != "--publish" ]; then
+  echo "Ensaio ok, nada foi publicado. Arquivos em $OUT"
+  exit 0
+fi
+
+# `gh` sobe os arquivos num rascunho e só então publica: o feed nunca aponta para o vazio.
+gh release create "v$VERSION" "$OUT/OkTally-$SHORT.dmg" "$OUT/OkTally-$SHORT.dmg.sha256" \
+  "$OUT/OkTally-$SHORT.zip" "$OUT/appcast.xml" \
+  --repo "$REPO" --target "$(git rev-parse HEAD)" --title "OkTally $VERSION" \
+  --notes-file "$OUT/notes.md" --latest
+
+for _ in $(seq 1 12); do
+  [ "$(published_build || true)" = "$BUILD" ] && { echo "No ar: os OkTally instalados já veem a $VERSION"; exit 0; }
+  sleep 5
+done
+fail "a release saiu, mas $(plist SUFeedURL) ainda não mostra o build $BUILD"

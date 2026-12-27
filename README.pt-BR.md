@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-938%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-984%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -141,9 +141,11 @@ Cada provedor é um plugin que implementa um único protocolo `UsageProvider` e 
 
 Requer macOS 26 (Tahoe) ou mais recente. Versões anteriores do macOS não são mais suportadas e não recebem atualizações.
 
-1. Baixe `OkTally-0.13.0.dmg` na [página de Releases](https://github.com/OkamiOps/OkTally/releases).
+1. Baixe o `.dmg` da [versão mais recente](https://github.com/OkamiOps/OkTally/releases/latest).
 2. Abra e arraste **OkTally** para Aplicativos.
-3. O app não é notarizado: no primeiro uso, clique com o botão direito (Ctrl-clique) em `OkTally.app` → **Abrir** → **Abrir**.
+3. O app ainda não é notarizado, então o macOS bloqueia a primeira abertura. Vá em **Ajustes do Sistema → Privacidade e Segurança**, role até o aviso sobre o OkTally e clique em **Abrir Mesmo Assim**.
+
+A partir da 0.14 esta é a última instalação à mão: o OkTally [se atualiza sozinho](#atualizações).
 
 ### Compilar do código
 
@@ -164,6 +166,12 @@ bash Scripts/make_dmg.sh               # empacotar um DMG de arrastar-e-soltar
 
 > **Assinatura estável:** o `build_app.sh` assina automaticamente com uma identidade estável — o certificado autoassinado `OkTally Dev` se você criou um, senão qualquer certificado **Apple Development** já presente na máquina. Só quando nenhum dos dois existe ele cai para assinatura ad-hoc, que muda a identidade do app a cada build e força novo login nos provedores após cada rebuild.
 
+## Atualizações
+
+O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e reinicia quando nenhuma janela dele está aberta. Depois, o menu conta o que mudou, e suas contas continuam conectadas. O arquivo e o feed precisam ter a assinatura do OkTally, ou nada é instalado.
+
+**Preferências → Geral → Sistema** desliga isso ou verifica na hora. Desligado, um aviso no menu espera o seu clique.
+
 ## Primeiros passos
 
 1. Clique no item do OkTally na barra de menu — o primeiro uso mostra a chamada **conecte seu primeiro provedor**.
@@ -176,8 +184,17 @@ bash Scripts/make_dmg.sh               # empacotar um DMG de arrastar-e-soltar
 ## Desenvolvimento
 
 ```bash
-swift test    # 938 testes unitários
+swift test    # 984 testes unitários
 ```
+
+As releases saem de um Mac com o certificado do time e a chave do Sparkle no Keychain:
+
+```bash
+bash Scripts/release.sh 0.14.0-beta             # ensaio: testa, constrói, assina e confere
+bash Scripts/release.sh 0.14.0-beta --publish   # o mesmo, e publica
+```
+
+Publicar é atualizar: todo OkTally instalado lê o `appcast.xml` da release mais recente do GitHub e passa para ela em até uma hora. Uma release feita de outro jeito sai sem o feed, e ninguém se atualiza até a próxima.
 
 | Diretório | O que mora lá |
 | --- | --- |
@@ -196,12 +213,12 @@ Tudo roda localmente no seu Mac.
 - O histórico de uso vive num banco **SQLite** local, podado após 30 dias.
 - A análise de Claude Code / OpenCode lê arquivos **que já estão na sua máquina** — nada é enviado.
 - A única credencial que o OkTally escreve fora dos próprios itens do Keychain é a **sessão do Cursor CLI**, renovada no lugar (nos itens do Keychain do CLI ou em `~/.cursor/auth.json`) para não vencer. Ela nunca é apagada e só é enviada ao Cursor.
-- Sem telemetria, sem analytics, sem servidores externos — o OkTally fala só com as APIs dos próprios provedores.
+- Sem telemetria, sem analytics, sem servidores nossos — o OkTally fala com as APIs dos próprios provedores, com a tabela pública de preços do OpenRouter e com o GitHub, para procurar versões novas.
 
 ## Roadmap
 
 - [x] Badges de plano (Pro/Free/Business) nos cards
-- [x] Verificação de atualização (diária, via GitHub Releases — auto-instalação espera a notarização)
+- [x] Atualização automática (assinada, em segundo plano)
 - [x] Localização (inglês + português, segue o idioma do sistema)
 - [x] Antigravity como provedor zero-config
 - [ ] Mais provedores zero-config (Gemini CLI, Qwen)

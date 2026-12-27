@@ -20,6 +20,13 @@ cp Resources/AppIcon.icns "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 # desta máquina: copiar o .app para outro lugar (ou apagar o .build) derrubava o app no
 # primeiro texto traduzido.
 cp -R "$BUILD_DIR/${APP_NAME}_${APP_NAME}.bundle" "$APP_BUNDLE/Contents/Resources/${APP_NAME}_${APP_NAME}.bundle"
+# Sparkle (atualização automática): o SwiftPM liga o app contra o framework mas não o põe no
+# bundle. Os XPCServices dele só servem a apps em sandbox, e este não é.
+SPARKLE="$APP_BUNDLE/Contents/Frameworks/Sparkle.framework"
+mkdir -p "$APP_BUNDLE/Contents/Frameworks"
+ditto "$BUILD_DIR/Sparkle.framework" "$SPARKLE"
+rm -rf "$SPARKLE/XPCServices" "$SPARKLE/Versions/B/XPCServices"
+install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 # Ad-hoc signatures change identity every build, which invalidates Keychain ACLs and
 # forces relogin (Claude/Codex/SuperGrok/API keys) after each update. Prefer a stable
 # identity: a local self-signed "OkTally Dev" first, then a real Apple Development
@@ -32,10 +39,10 @@ for CANDIDATE in "OkTally Dev" "Apple Development"; do
   fi
 done
 if [ -n "$IDENTITY" ]; then
-  codesign --force --deep --sign "$IDENTITY" "$APP_BUNDLE"
+  bash Scripts/sign_app.sh "$APP_BUNDLE" "$IDENTITY"
   echo "Signed with stable identity '$IDENTITY'."
 else
-  codesign --force --deep --sign - "$APP_BUNDLE"
+  bash Scripts/sign_app.sh "$APP_BUNDLE" -
   cat <<'EOF'
 WARNING: ad-hoc signature — Keychain logins will NOT survive rebuilds.
 Create a stable identity once with:

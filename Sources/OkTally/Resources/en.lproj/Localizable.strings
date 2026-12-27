@@ -4,8 +4,6 @@
 "OkTally — Visão geral" = "OkTally — Overview";
 
 /* Popover header/footer */
-"%@ disponível" = "%@ available";
-"Abrir a página da nova versão no GitHub" = "Open the new release page on GitHub";
 "Barra: automático" = "Menu bar: automatic";
 "Barra: 1 fixado" = "Menu bar: 1 pinned";
 "Barra: %d fixados" = "Menu bar: %d pinned";
@@ -221,9 +219,6 @@
 "Salvo" = "Saved";
 "Contas com credencial expirada" = "Accounts with an expired credential";
 "Atualizações" = "Updates";
-"Versão %@ disponível" = "Version %@ available";
-"Abrir no GitHub" = "Open on GitHub";
-"Você está na versão mais recente." = "You are on the latest version.";
 "Aparência" = "Appearance";
 "Menu" = "Menu";
 "Sistema" = "System";
@@ -518,3 +513,32 @@
 "8 semanas" = "8 weeks";
 "A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho." = "Your Kiro session expired — sign in to Kiro (IDE or CLI) and OkTally picks it up automatically.";
 "Sessão do Kiro IDE não encontrada. Entre no Kiro e tente novamente." = "Kiro IDE session not found. Sign in to Kiro and try again.";
+
+/* App updates */
+"Não deu para verificar agora. Confira a conexão e tente de novo." = "Couldn't check right now. Check your connection and try again.";
+"A versão baixada não tem a assinatura do OkTally e não foi instalada." = "The downloaded version isn't signed by OkTally, so it was not installed.";
+"Mova o OkTally para a pasta Aplicativos para ele poder se atualizar." = "Move OkTally to the Applications folder so it can update itself.";
+"Atualizar para a %@" = "Update to %@";
+"Baixa, confere a assinatura e reinicia o OkTally." = "Downloads it, checks the signature and restarts OkTally.";
+"Baixando %d%%" = "Downloading %d%%";
+"Baixando…" = "Downloading…";
+"Baixando a %@" = "Downloading %@";
+"A versão nova está sendo baixada." = "The new version is being downloaded.";
+"%@ pronta · reiniciar" = "%@ ready · restart";
+"Clique para reiniciar já. Com a atualização automática ligada, isso acontece sozinho quando você fechar o menu." = "Click to restart now. With automatic updates on, it happens by itself when you close the menu.";
+"Reiniciando…" = "Restarting…";
+"Mova para Aplicativos" = "Move to Applications";
+"Atualização recusada" = "Update refused";
+"Atualizado para a %@" = "Updated to %@";
+"Versão %@" = "Version %@";
+"Atualizar sozinho" = "Update automatically";
+"Baixa em segundo plano e reinicia o OkTally quando nenhuma janela dele estiver aberta. Suas contas continuam conectadas." = "Downloads in the background and restarts OkTally when none of its windows are open. Your accounts stay connected.";
+"Verificar agora" = "Check now";
+"Última verificação: %@" = "Last check: %@";
+"O que mudou na %@" = "What's new in %@";
+"Em dia" = "Up to date";
+"Procurando…" = "Checking…";
+"Instalar a %@ agora" = "Install %@ now";
+"Este é um build de desenvolvimento e não se atualiza sozinho." = "This is a development build and does not update itself.";
+"O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando." = "OkTally now updates itself: it downloads in the background and restarts when you're not using it.";
+"Para desligar, ou verificar na hora: Preferências, aba Sistema." = "To turn it off, or check right away: Preferences, System tab.";
