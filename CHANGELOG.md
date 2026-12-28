@@ -44,10 +44,9 @@ Every screen was drawn again around one question: will this quota last until it 
 - **A warning before a quota runs out**: when, at your pace, a weekly or monthly quota with half
   of it already used will end within a day and before it renews, one notification says when it
   ends, when it renews and which accounts still have quota. Once per renewal.
-- **Four more warnings**: a quota that is back, one that is about to go unused (off at first),
-  an account that signed out, and a balance below an amount you choose. The warnings are in
-  *Settings*, each with its own switch, and *Accounts* silences a single account. They also
-  show up on the island for a few seconds.
+- **Three more warnings**: a quota that is back, one that is about to go unused (off at first)
+  and an account that signed out. All six are in *Settings*, each with its own switch, and
+  *Accounts* silences a single account. They also show up on the island for a few seconds.
 - **Quotas for your AI agents**: the app ships an `oktally` command that prints how much each
   account has left, most left first, when it renews and what is about to run out (`--json`
   for scripts). *Settings → Show quotas to agents* installs a skill that has Claude Code and
