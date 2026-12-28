@@ -2,8 +2,8 @@ import SwiftUI
 import XCTest
 @testable import OkTally
 
-/// O painel à direita tem largura fixa. Uma linha que não quebra empurra tudo o que está nele para
-/// fora da janela, e nada avisa.
+/// O painel à direita, o menu e a ilha têm largura fixa. Uma linha que não quebra empurra tudo o que
+/// está neles para fora, e nada avisa.
 @MainActor
 final class PanelWidthTests: XCTestCase {
     /// Quanto a view ocupa quando lhe oferecem esta largura.
@@ -23,13 +23,14 @@ final class PanelWidthTests: XCTestCase {
     }
 
     /// Em cada idioma e tamanho, o que sobra para o lado de fora de um painel desta largura.
-    private func assertFits(_ panel: CGFloat, _ model: AppModel, _ name: String, file: StaticString = #filePath, line: UInt = #line, @ViewBuilder _ view: () -> some View) {
+    private func assertFits(_ panel: CGFloat, edge: CGFloat = SidePanelWidth.edge, _ model: AppModel, _ name: String, file: StaticString = #filePath, line: UInt = #line,
+                            @ViewBuilder _ view: () -> some View) {
         defer { AppLanguage.current = .automatic() }
         for language in AppLanguage.allCases {
             AppLanguage.current = language
             for size in TextSize.allCases {
                 model.display.setTextSize(size, on: .monitor)
-                let zoom = Zoom(factor: size.factor), room = zoom(panel) - 2 * zoom(SidePanelWidth.edge)
+                let zoom = Zoom(factor: size.factor), room = zoom(panel) - 2 * zoom(edge)
                 var width: CGFloat = 0
                 let offer = Offer(width: room, taken: { width = $0.width })
                 _ = NSHostingView(rootView: offer { view() }.zoomed(model, on: .monitor)).fittingSize
@@ -55,5 +56,19 @@ final class PanelWidthTests: XCTestCase {
                 assertFits(HorizonPanel.width, model, "na ilha: \(isOnIsland), avisa: \(warns)") { HorizonActions(appModel: model, id: "claude") }
             }
         }
+    }
+
+    /// Com o nome delas e tudo: no menu falta pouco para não caber.
+    func test_theSortOptions_fitTheMenuAndTheIsland() async throws {
+        let model = try await DemoData.model()
+        assertFits(MenuView.size.width, edge: 18, model, "menu") { SortTabs(appModel: model).fixedSize() }
+        assertFits(IslandOpen.width, edge: 14 + 10, model, "ilha") { SortTabs(appModel: model).fixedSize() }
+    }
+
+    /// Quem acabou de arrastar uma conta e está olhando o futuro tem dois botões a mais nesta linha.
+    func test_theLineAboveTheHorizon_fitsTheNarrowestWindow_withEveryButton() async throws {
+        let model = try await DemoData.model()
+        model.orderToRestore = (order: [], sort: .mine)
+        assertFits(WindowController.smallest(Zoom()).width, edge: 22 + 10, model, "horizonte") { HorizonControls(appModel: model, range: .constant(.seven), time: .constant(20)) }
     }
 }

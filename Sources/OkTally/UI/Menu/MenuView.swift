@@ -95,7 +95,7 @@ struct MenuView: View {
             VStack(spacing: 0) {
                 hero(selected, lanes, moment)
                 columns(lanes, selected.id, moment)
-                SortTabs(appModel: appModel, showsUndo: false)
+                SortTabs(appModel: appModel)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, zoom(18))
                     .padding(.top, zoom(10))

@@ -69,7 +69,8 @@
 "Ajustar" = "Adjust";
 "Ordem nova na ilha, no menu e nas telas." = "New order on the island, the menu and every screen.";
 "Cabem quatro. Tire uma para pôr outra." = "Only four fit. Remove one to add another.";
-"na ilha" = "on island";
+"Resta" = "Left";
+"Na ilha" = "On island";
 "Tirar %@ da ilha" = "Remove %@ from the island";
 "Pôr %@ na ilha" = "Put %@ on the island";
 
@@ -95,6 +96,7 @@
 "Minha ordem" = "My order";
 "Acaba antes" = "Ends first";
 "Ordem das contas" = "Account order";
+"Ordenar" = "Sort";
 "Desfazer" = "Undo";
 
 /* UI/Kit/Zoom.swift */

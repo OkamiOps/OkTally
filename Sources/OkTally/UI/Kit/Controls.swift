@@ -71,16 +71,19 @@ struct OkSegmented<Value: Hashable>: View {
         let title: String
         /// Um ponto vermelho ao lado do texto.
         var alarm = false
+        /// Os seis pontos antes do texto: esta se faz arrastando.
+        var grip = false
         /// O tamanho desta letra, quando é ele que se escolhe.
         var size: CGFloat?
         /// O que o VoiceOver diz, quando o texto sozinho não basta.
         var spoken: String?
         var id: Value { value }
 
-        init(_ value: Value, _ title: String, alarm: Bool = false, size: CGFloat? = nil, spoken: String? = nil) {
+        init(_ value: Value, _ title: String, alarm: Bool = false, grip: Bool = false, size: CGFloat? = nil, spoken: String? = nil) {
             self.value = value
             self.title = title
             self.alarm = alarm
+            self.grip = grip
             self.size = size
             self.spoken = spoken
         }
@@ -97,6 +100,7 @@ struct OkSegmented<Value: Hashable>: View {
 
     @Environment(\.ok) private var ok
     @Environment(\.zoom) private var zoom
+    @State private var hovered: Value?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -104,12 +108,13 @@ struct OkSegmented<Value: Hashable>: View {
                 let on = option.value == selection
                 Button { pick(option.value) } label: {
                     HStack(spacing: zoom(6)) {
+                        if option.grip { Grip(height: 10) }
                         Text(option.title).font(OkFont.text(option.size ?? size, 550)).lineLimit(1).fixedSize()
                             // Letras de tamanhos diferentes ficam na mesma linha de base.
                             .offset(y: option.size.map { ($0 - size) * -0.36 * zoom.factor } ?? 0)
                         if option.alarm { Circle().fill(ok.alarmColor).frame(width: zoom(6), height: zoom(6)) }
                     }
-                    .foregroundStyle(on ? ok.ink : ok.ink2)
+                    .foregroundStyle(on || hovered == option.value ? ok.ink : ok.ink2)
                     .padding(.horizontal, zoom(padding))
                     .frame(height: zoom(height))
                     .background {
@@ -122,6 +127,7 @@ struct OkSegmented<Value: Hashable>: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .onHover { inside in if inside { hovered = option.value } else if hovered == option.value { hovered = nil } }
                 .accessibilityLabel(option.spoken ?? option.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }

@@ -12,8 +12,8 @@ struct SettingsScreen: View {
         VStack(alignment: .leading, spacing: zoom(14)) {
             ScreenTitle(title).padding(.horizontal, zoom(10))
             GeometryReader { proxy in
-                // Numa janela estreita a prévia dos avisos sai primeiro.
-                let showsPreview = proxy.size.width > zoom(1010)
+                // Numa janela estreita a prévia dos avisos sai primeiro, antes de espremer as colunas.
+                let showsPreview = proxy.size.width > zoom(1120)
                 HStack(alignment: .top, spacing: zoom(34)) {
                     ScrollView(showsIndicators: false) {
                         HStack(alignment: .top, spacing: zoom(54)) {
@@ -240,7 +240,11 @@ private struct LookColumn: View {
             }
             if display.colorsBy == .account { accountColors } else { ScaleEditor(appModel: appModel) }
             SettingRow(title: L("Ordem das contas")) { EmptyView() } extra: {
-                SortTabs(appModel: appModel, padding: 7).padding(.leading, zoom(-9)).padding(.top, zoom(-8))
+                FlowRow(spacing: zoom(8), lineSpacing: zoom(8)) {
+                    SortTabs(appModel: appModel, isNamed: false)
+                    UndoButton(appModel: appModel, height: 28)
+                }
+                .padding(.top, zoom(-4))
             }
             SettingRow(title: L("Ilha e barra de menu")) { OkButton(title: L("Escolher as contas"), icon: .island) { router.tab = .surfaces } }
             SettingRow(title: L("Idioma")) {

@@ -31,7 +31,7 @@ final class ReadmeShots: XCTestCase {
         try save("island", IslandOpen(appModel: model, moment: moment, open: { _ in }, adjust: {}, initialHover: "claude")
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Wallpaper(window: CGRect(x: 160, y: 330, width: 700, height: 330)))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)), CGSize(width: 960, height: 430))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous)), CGSize(width: 960, height: 458))
     }
 }
 

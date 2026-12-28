@@ -95,56 +95,39 @@ struct AccountMover {
     }
 }
 
-/// "Minha ordem", "Acaba antes"… e o botão de desfazer.
+/// Em que ordem as contas aparecem: "Minha ordem", "Acaba antes"…
 struct SortTabs: View {
     @ObservedObject var appModel: AppModel
-    var height: CGFloat = 26
-    var padding: CGFloat = 9
-    var size: CGFloat = 12.5
-    var showsUndo = true
-
-    @Environment(\.zoom) private var zoom
-
-    var body: some View {
-        HStack(spacing: zoom(2)) {
-            ForEach(AccountSort.allCases) { SortTab(appModel: appModel, sort: $0, height: height, padding: padding, size: size) }
-            if showsUndo { UndoButton(appModel: appModel, height: height, size: size).padding(.leading, zoom(4)) }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(L("Ordem das contas"))
-    }
-}
-
-struct SortTab: View {
-    @ObservedObject var appModel: AppModel
-    let sort: AccountSort
-    var height: CGFloat = 24
-    var padding: CGFloat = 8
-    var size: CGFloat = 12
+    /// "Ordenar", onde nada em volta diz para que elas servem.
+    var isNamed = true
+    /// Do tamanho dos outros controles de uma tela, e não de um menu.
+    var isLarge = false
 
     @Environment(\.ok) private var ok
     @Environment(\.zoom) private var zoom
-    @State private var hovering = false
 
     var body: some View {
-        let on = appModel.accountSort == sort
-        Button { appModel.sortAccounts(by: sort) } label: {
-            HStack(spacing: zoom(6)) {
-                if sort == .mine { Grip(height: 10) }
-                Text(sort.title).font(OkFont.text(size, 540)).lineLimit(1).fixedSize()
+        if isNamed {
+            // Sem lugar para tudo, sai o nome.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: zoom(10)) {
+                    Text(L("Ordenar")).font(OkFont.text(isLarge ? 13 : 12)).foregroundStyle(ok.ink2).fixedSize().accessibilityHidden(true)
+                    options
+                }
+                options
             }
-            .foregroundStyle(on || hovering ? ok.ink : ok.ink2)
-            .padding(.horizontal, zoom(padding))
-            .frame(height: zoom(height))
-            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(on ? ok.track : .clear))
-            .contentShape(Rectangle())
+        } else {
+            options
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var options: some View {
+        OkSegmented(label: L("Ordem das contas"), options: AccountSort.allCases.map { .init($0, $0.title, grip: $0 == .mine) }, selection: appModel.accountSort,
+                    height: isLarge ? 26 : 24, padding: isLarge ? 12 : 8, size: isLarge ? 13 : 12, radius: isLarge ? 9 : 8) { appModel.sortAccounts(by: $0) }
     }
 }
 
+/// Aparece por alguns segundos depois de uma mudança na ordem.
 struct UndoButton: View {
     @ObservedObject var appModel: AppModel
     var height: CGFloat = 26

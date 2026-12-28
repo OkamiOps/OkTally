@@ -24,7 +24,8 @@ Every screen was drawn again around one question: will this quota last until it 
   numbers or a line. Open, it lists every account: a click on a circle puts one on the island or
   takes it off. The menu bar item takes up to four as well.
 - **One order everywhere**: drag an account on the island, in the menu or in the window and
-  every place follows, with a few seconds to undo it.
+  every place follows, with a few seconds to undo it. Or sort by what ends first, renews first
+  or has least left.
 - **Usage** shows the tokens of each account day by day, a calendar of the year with your five
   biggest days, the day of the week you use most, the cost at API prices and the split by
   model, for today, 30 days, 90 days or 12 months.

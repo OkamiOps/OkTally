@@ -39,16 +39,7 @@ struct HorizonScreen: View {
         VStack(alignment: .leading, spacing: zoom(12)) {
             VStack(alignment: .leading, spacing: zoom(12)) {
                 ScreenTitle(Sentences(moment).headline(lanes, at: time))
-                HStack(spacing: zoom(8)) {
-                    SortTabs(appModel: appModel, height: 28, padding: 10, size: 13).padding(.leading, zoom(-10))
-                    if time > 0 { OkButton(title: L("Voltar para agora"), solid: true, height: 28) { time = 0 } }
-                    Spacer()
-                    OkSegmented(label: L("Período"), options: Range.allCases.map { .init($0, $0.title) }, selection: range, height: 26, padding: 12, size: 13, radius: 9) {
-                        range = $0
-                        time = 0
-                    }
-                }
-                .animation(.easeOut(duration: 0.2), value: appModel.orderToRestore == nil)
+                HorizonControls(appModel: appModel, range: $range, time: $time)
             }
             .padding(.horizontal, zoom(10))
             HStack(alignment: .top, spacing: zoom(22)) {
@@ -123,6 +114,30 @@ struct HorizonScreen: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Sentences(moment).about(lane))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// Em que ordem, e quantos dias.
+struct HorizonControls: View {
+    @ObservedObject var appModel: AppModel
+    @Binding var range: HorizonScreen.Range
+    @Binding var time: Double
+
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        HStack(spacing: zoom(8)) {
+            // Escolhe primeiro: o que vem depois não encolhe.
+            SortTabs(appModel: appModel, isLarge: true).layoutPriority(1)
+            UndoButton(appModel: appModel, height: 28, size: 13)
+            if time > 0 { OkButton(title: L("Voltar para agora"), solid: true, height: 28) { time = 0 } }
+            Spacer()
+            OkSegmented(label: L("Período"), options: HorizonScreen.Range.allCases.map { .init($0, $0.title) }, selection: range, height: 26, padding: 12, size: 13, radius: 9) {
+                range = $0
+                time = 0
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: appModel.orderToRestore == nil)
     }
 }
 

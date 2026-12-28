@@ -154,6 +154,8 @@ final class TextSizeTests: XCTestCase {
 
     // MARK: - A escolha nos Ajustes
 
+    private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
+
     /// Cliques de verdade, de ponta a ponta da linha.
     func test_clickingALetter_changesOnlyTheScreenItIsOn() async throws {
         let model = try await DemoData.model(), size = CGSize(width: 470, height: 80)
@@ -166,9 +168,9 @@ final class TextSizeTests: XCTestCase {
         var reached: [TextSize] = []
         for x in stride(from: 5, to: size.width, by: 10) {
             model.display.setTextSize(.normal, on: .mac)
-            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            settle()
             window.click(at: CGPoint(x: x, y: size.height / 2))
-            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+            settle()
             let chosen = model.display.textSize(on: .mac)
             if chosen != reached.last { reached.append(chosen) }
         }

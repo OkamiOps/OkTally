@@ -149,7 +149,7 @@ struct IslandShape: Shape {
 
 // MARK: - Aberta
 
-/// Todas as contas. O título da coluna ordena, a linha se arrasta, o círculo diz quem fica à vista
+/// Todas as contas. As opções de cima ordenam, a linha se arrasta, o círculo diz quem fica à vista
 /// quando ela fecha.
 struct IslandOpen: View {
     static let width: CGFloat = 684
@@ -195,7 +195,8 @@ struct IslandOpen: View {
             .frame(height: zoom(34))
             .padding(.leading, zoom(10))
             .padding(.trailing, zoom(6))
-            titles.frame(height: zoom(30))
+            SortTabs(appModel: appModel).padding(.leading, zoom(10)).frame(height: zoom(36))
+            titles.frame(height: zoom(22))
             if lanes.isEmpty {
                 Text(L("Nenhuma conta ligada ainda.")).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(zoom(10))
             }
@@ -229,25 +230,23 @@ struct IslandOpen: View {
 
     private var gap: CGFloat { zoom(9) }
 
-    /// Cada coluna é a soma do que as linhas põem nela. Levar só o total para o tamanho escolhido
-    /// arredondaria diferente, e os títulos sairiam do lugar.
+    /// Os nomes das colunas, quietos e longe das opções: neles não se clica. Cada coluna é a soma do
+    /// que as linhas põem nela. Levar só o total para o tamanho escolhido arredondaria diferente, e os
+    /// nomes sairiam do lugar.
     private var titles: some View {
-        let who = zoom(9) + gap + zoom(18) + gap + zoom(114) + gap, main = zoom(96) + gap + zoom(27) + gap, other = zoom(44) + gap + zoom(23) + gap
-        return HStack(spacing: 0) {
-            SortTab(appModel: appModel, sort: .mine).frame(width: who, alignment: .leading).offset(x: zoom(-7))
-            SortTab(appModel: appModel, sort: .leastLeft).frame(width: main + zoom(11) - zoom(14), alignment: .leading).offset(x: zoom(-8))
-            Text(verbatim: "5\u{a0}h").font(OkFont.text(12, 540)).foregroundStyle(ok.ink2)
-                // Esta coluna tem folga, e cede quando os títulos ao lado pedem mais do que cabe.
-                .frame(maxWidth: other + zoom(11), alignment: .leading).padding(.leading, zoom(14)).layoutPriority(1)
-            HStack(spacing: 0) {
-                SortTab(appModel: appModel, sort: .endsFirst)
-                SortTab(appModel: appModel, sort: .renewsFirst)
-            }
-            .fixedSize()
+        HStack(spacing: 0) {
+            Color.clear.frame(width: zoom(9) + gap + zoom(18) + gap + zoom(114) + gap)
+            Text(L("Resta")).frame(width: zoom(96) + gap + zoom(27) + gap, alignment: .leading)
+            Text(verbatim: "5\u{a0}h").frame(width: zoom(44) + gap + zoom(23) + gap, alignment: .leading).padding(.leading, zoom(11))
+            Text(L("Renova")).padding(.leading, zoom(13))
             Spacer(minLength: 0)
-            Text(L("na ilha")).font(OkFont.text(12, 540)).foregroundStyle(ok.ink2).fixedSize()
+            // Até onde vai o botão "Ajustar".
+            Text(L("Na ilha")).fixedSize().padding(.trailing, zoom(-4))
         }
+        .font(OkFont.text(12))
+        .foregroundStyle(ok.ink3)
         .padding(.horizontal, zoom(10))
+        .accessibilityHidden(true)
     }
 
     private func row(_ lane: AccountLane, isOn: Bool, isHeld: Bool) -> some View {
