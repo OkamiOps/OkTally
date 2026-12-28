@@ -15,9 +15,11 @@ final class WindowTabsTests: XCTestCase {
         window.setFrame(CGRect(x: 0, y: 0, width: 1240, height: 840), display: true)
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }
+        // As abas ficam no meio da janela, e ela encolhe para caber na tela de onde se testa.
+        let middle = window.frame.width / 2
         for start in WindowTab.allCases {
             var reached: Set<WindowTab> = []
-            for x in stride(from: 400.0, through: 840, by: 40) {
+            for x in stride(from: middle - 220, through: middle + 220, by: 40) {
                 router.tab = start
                 settle()
                 click(window, CGPoint(x: x, y: window.frame.height - 27))
