@@ -55,6 +55,11 @@ final class AppLanguageTests: XCTestCase {
                 }
             }
         }
+        // As janelas de cota chegam por uma tabela, e não por um texto escrito no `L`.
+        for text in WindowLabelCatalog.table.values
+        where AppLanguage.englishTable.localizedString(forKey: text, value: missing, table: nil) == missing {
+            untranslated.append("WindowLabelCatalog: \(text)")
+        }
         XCTAssertEqual(untranslated, [])
     }
 

@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/Lizenz-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/Tests-1038%20bestanden-brightgreen?style=flat)](#entwicklung)
+[![Tests](https://img.shields.io/badge/Tests-1039%20bestanden-brightgreen?style=flat)](#entwicklung)
 [![No telemetry](https://img.shields.io/badge/Telemetrie-keine-success?style=flat)](#datenschutz)
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -149,7 +149,7 @@ bash Scripts/build_app.sh    # baut .build/OkTally.app
 ## Entwicklung
 
 ```bash
-swift test    # 1038 Unit-Tests
+swift test    # 1039 Unit-Tests
 ```
 
 Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll und normalisiert in ein `QuotaShape`-Modell, damit die UI nie einen Anbieter als Sonderfall behandeln muss. Designdokumente liegen in `docs/superpowers/`.

@@ -144,6 +144,8 @@ struct PreferencesView: View {
         }
         .inAppLanguage(appModel)
         .frame(minWidth: 680, idealWidth: 720, minHeight: 520, idealHeight: 560)
+        // Sem isto quem escreve o título é o macOS, no idioma do sistema.
+        .navigationTitle(L("Preferências do OkTally"))
         .onAppear {
             load()
             consumeRequestedPane()

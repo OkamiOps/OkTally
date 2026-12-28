@@ -52,7 +52,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **OpenCode 2 usage was missing**: OpenCode moved to new tables that OkTally did not read,
   so spend and tokens stopped counting. They are now read per answer, which also puts each
-  token on the day it was used instead of the day the conversation was last resumed.
+  token on the day it was used instead of the day the conversation was last resumed, and
+  leaves answers paid through another provider's account out of the OpenCode plan's quota.
 - **A database that failed to open was deleted**, and 30 days of history with it. A damaged
   file is now set aside, and one that is only busy is left alone.
 - **"Last 30 days" counted days with usage**, not days of the calendar.

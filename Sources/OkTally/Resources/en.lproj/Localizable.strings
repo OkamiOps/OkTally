@@ -39,6 +39,7 @@
 
 /* Window labels */
 "Sessão 5h" = "5h session";
+"Diário" = "Daily";
 "Semanal" = "Weekly";
 "Opus semanal" = "Weekly Opus";
 "Uso" = "Usage";
@@ -550,6 +551,7 @@
 /* Language */
 "Idioma" = "Language";
 "Idioma do OkTally" = "OkTally's language";
+"Preferências do OkTally" = "OkTally Preferences";
 "Automático (%@)" = "Automatic (%@)";
 "Idioma, início e atualizações" = "Language, startup and updates";
 

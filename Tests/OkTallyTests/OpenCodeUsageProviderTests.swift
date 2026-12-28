@@ -23,7 +23,7 @@ private struct OpenCodeFixture {
     }
 
     func addV1(_ id: String, at date: Date, cost: Double = 0, input: Int = 0, output: Int = 0, reasoning: Int = 0,
-               cacheRead: Int = 0, cacheWrite: Int = 0, model: String = "xai/grok-4.5", role: String = "assistant") throws {
+               cacheRead: Int = 0, cacheWrite: Int = 0, model: String = "opencode/grok-4.5", role: String = "assistant") throws {
         let parts = model.split(separator: "/", maxSplits: 1)
         let data = """
         {"role":"\(role)","providerID":"\(parts[0])","modelID":"\(parts[1])","cost":\(cost),\(Self.tokens(input, output, reasoning, cacheRead, cacheWrite))}
@@ -34,7 +34,7 @@ private struct OpenCodeFixture {
     }
 
     func addV2(_ id: String, at date: Date, cost: Double = 0, input: Int = 0, output: Int = 0, reasoning: Int = 0,
-               cacheRead: Int = 0, cacheWrite: Int = 0, model: String = "xai/grok-4.5", type: String = "assistant") throws {
+               cacheRead: Int = 0, cacheWrite: Int = 0, model: String = "opencode/grok-4.5", type: String = "assistant") throws {
         let parts = model.split(separator: "/", maxSplits: 1)
         let data = type == "assistant" ? """
         {"model":{"providerID":"\(parts[0])","id":"\(parts[1])","variant":"default"},"cost":\(cost),\(Self.tokens(input, output, reasoning, cacheRead, cacheWrite))}
@@ -75,6 +75,18 @@ final class OpenCodeLocalEstimatorTests: XCTestCase {
         XCTAssertEqual(OpenCodeLocalEstimator(dbPath: db.path).spentInCurrentWindow(windowHours: 5, now: now), Decimal(7))
     }
 
+    /// O OpenCode também roda com a conta de outros provedores, e isso não gasta o plano dele.
+    func test_spent_countsOnlyWhatOpenCodeItselfBills_whileTheTotalCountsAll() throws {
+        let db = try OpenCodeFixture()
+        try db.addV2("plano", at: hoursAgo(1), cost: 2, model: "opencode-go/kimi-k3.1")
+        try db.addV1("avulso", at: hoursAgo(1), cost: 1, model: "opencode/big-pickle")
+        try db.addV2("outra conta", at: hoursAgo(1), cost: 5, model: "alibaba/kimi-k3.1-pro")
+        let estimator = OpenCodeLocalEstimator(dbPath: db.path)
+
+        XCTAssertEqual(estimator.spentInCurrentWindow(windowHours: 5, now: now), Decimal(3))
+        XCTAssertEqual(estimator.totalSpent(windowHours: 5, now: now), Decimal(8))
+    }
+
     func test_spent_isZeroWhenNothingFallsInTheWindow() throws {
         let db = try OpenCodeFixture()
         try db.addV1("antiga", at: hoursAgo(30 * 24), cost: 5)
@@ -90,6 +102,7 @@ final class OpenCodeLocalEstimatorTests: XCTestCase {
         for path in ["/nonexistent/opencode.db", garbage, try OpenCodeFixture(tables: []).path] {
             let estimator = OpenCodeLocalEstimator(dbPath: path)
             XCTAssertNil(estimator.spentInCurrentWindow(windowHours: 5, now: now), path)
+            XCTAssertNil(estimator.totalSpent(windowHours: 5, now: now), path)
             XCTAssertNil(estimator.modelTokens(windowHours: 5, now: now), path)
             XCTAssertNil(estimator.dailyTokens(windowDays: 7, now: now), path)
         }
@@ -114,7 +127,7 @@ final class OpenCodeLocalEstimatorTests: XCTestCase {
         let details = try XCTUnwrap(OpenCodeLocalEstimator(dbPath: db.path).modelTokens(windowHours: 5, now: now))
 
         let byModel = Dictionary(uniqueKeysWithValues: details.map { ($0.modelId, [$0.promptTokens, $0.completionTokens]) })
-        XCTAssertEqual(byModel, ["xai/grok-4.5": [150, 50], "openrouter/openrouter/free": [7, 3]])
+        XCTAssertEqual(byModel, ["opencode/grok-4.5": [150, 50], "openrouter/openrouter/free": [7, 3]])
     }
 
     /// O bug real: 56 milhões de tokens de 9 de julho apareciam em 29 de setembro, o dia em

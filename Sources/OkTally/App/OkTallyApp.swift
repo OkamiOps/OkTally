@@ -145,7 +145,7 @@ struct OkTallyApp: App {
                         // O banco oficial do OpenCode já acumula custo real por sessão.
                         // Usar esse número corrige a estimativa anterior, que precificava
                         // tokens de novo pela tabela pública mesmo quando o custo medido existia.
-                        let measured = openCodeAnalyticsEstimator.spentInCurrentWindow(windowHours: 720, now: Date())
+                        let measured = openCodeAnalyticsEstimator.totalSpent(windowHours: 720, now: Date())
                         // `session` existe mesmo quando não há linhas na janela; zero nesse
                         // caso significa ausência de evidência, não custo medido.
                         let cost = measured.flatMap { $0 > 0 ? AnalyticsCostSummary(amountUSD: $0, kind: .metered, period: .last30Days) : nil }

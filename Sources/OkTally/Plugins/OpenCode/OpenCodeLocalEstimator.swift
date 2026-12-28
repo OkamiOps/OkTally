@@ -24,6 +24,9 @@ import GRDB
 /// not used: they only know when a conversation was *last* touched, so resuming one moved
 /// all of its past usage to that day.
 protocol OpenCodeLocalEstimating {
+    /// What OpenCode itself billed (its Go plan and Zen credits: `opencode-go`, `opencode`), which
+    /// is what its plan's budgets limit. Answers paid through another provider's account
+    /// (xAI, Alibaba, OpenRouter…) don't touch them.
     func spentInCurrentWindow(windowHours: Int, now: Date) -> Decimal?
     /// Per-model token totals inside the window, for cost estimation. `nil` on any DB
     /// problem (same degradation contract as `spentInCurrentWindow`).
@@ -47,8 +50,17 @@ final class OpenCodeLocalEstimator: OpenCodeLocalEstimating {
     }
 
     func spentInCurrentWindow(windowHours: Int, now: Date) -> Decimal? {
+        spent(windowHours: windowHours, now: now, where: "model LIKE 'opencode%'")
+    }
+
+    /// Everything run through OpenCode, whoever billed it.
+    func totalSpent(windowHours: Int, now: Date) -> Decimal? {
+        spent(windowHours: windowHours, now: now, where: "TRUE")
+    }
+
+    private func spent(windowHours: Int, now: Date, where filter: String) -> Decimal? {
         answers(since: now.addingTimeInterval(-Double(windowHours) * 3600)) { db, answers in
-            Decimal(try Double.fetchOne(db, sql: "\(answers) SELECT SUM(cost) FROM answers") ?? 0)
+            Decimal(try Double.fetchOne(db, sql: "\(answers) SELECT SUM(cost) FROM answers WHERE \(filter)") ?? 0)
         }
     }
 

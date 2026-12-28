@@ -214,9 +214,7 @@ final class ClaudeLocalUsageScanner {
             return ParsedFile(days: [:], modelDays: [:])
         }
 
-        let isoWithFraction = ISO8601DateFormatter()
-        isoWithFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let iso = ISO8601DateFormatter()
+        let formats = Formats()
         let usageNeedle = Data("\"usage\"".utf8)
         let assistantNeedle = Data("\"assistant\"".utf8)
 
@@ -245,50 +243,80 @@ final class ClaudeLocalUsageScanner {
                 guard preParsedSeen.insert((preMessageId ?? "") + "#" + (preRequestId ?? "")).inserted else { continue }
             }
 
-            guard let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
-                  object["type"] as? String == "assistant",
-                  let message = object["message"] as? [String: Any],
-                  let usage = message["usage"] as? [String: Any],
-                  let timestampRaw = object["timestamp"] as? String,
-                  let timestamp = isoWithFraction.date(from: timestampRaw) ?? iso.date(from: timestampRaw)
-            else { continue }
+            // O JSON vira objetos do Foundation, que sem o pool só são soltos no fim do
+            // arquivo: em conversas longas, centenas de MB.
+            guard let answer = autoreleasepool(invoking: { answer(in: line, formats) }) else { continue }
 
             // Streaming grava a mesma mensagem em várias linhas conforme os blocos
             // chegam. O usage observado se repete nessas linhas, então cada combinação
             // id+requestId pode contar uma única vez.
-            let messageId = message["id"] as? String ?? ""
-            let requestId = object["requestId"] as? String ?? ""
-            if !messageId.isEmpty || !requestId.isEmpty {
-                guard seen.insert("\(messageId)#\(requestId)").inserted else { continue }
+            if let key = answer.key {
+                guard seen.insert(key).inserted else { continue }
             }
+            guard answer.tokens.totalTokens > 0 else { continue }
 
-            // `cache_creation_input_tokens` é o total; o objeto `cache_creation` separa
-            // TTL de 5min e 1h. Quando ele falta em versões antigas, tratamos tudo como
-            // 5min — fallback conservador, porque é o preço menor e não inventa TTL longo.
-            let cacheCreation = usage["cache_creation"] as? [String: Any]
-            let totalCacheWrite = intValue(usage["cache_creation_input_tokens"])
-            var cacheWrite5m = intValue(cacheCreation?["ephemeral_5m_input_tokens"])
-            var cacheWrite1h = intValue(cacheCreation?["ephemeral_1h_input_tokens"])
-            if cacheWrite5m + cacheWrite1h == 0 {
-                cacheWrite5m = totalCacheWrite
-                cacheWrite1h = 0
-            }
-            let breakdown = ModelTokenBreakdown(
+            days[answer.day, default: 0] += answer.tokens.totalTokens
+            modelDays[answer.day, default: [:]][answer.model, default: .zero] += answer.tokens
+        }
+        return ParsedFile(days: days, modelDays: modelDays)
+    }
+
+    /// Criar um formatador custa mais que ler a linha: um de cada por arquivo.
+    private struct Formats {
+        let isoWithFraction = ISO8601DateFormatter()
+        let iso = ISO8601DateFormatter()
+        let day = DateFormatter()
+
+        init() {
+            isoWithFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            day.locale = Locale(identifier: "en_US_POSIX")
+            day.dateFormat = "yyyy-MM-dd"
+        }
+    }
+
+    /// Uma resposta do modelo.
+    private struct Answer {
+        /// `nil` quando a linha não traz id nenhum: não dá para saber se é repetida.
+        let key: String?
+        let day: String
+        let model: String
+        let tokens: ModelTokenBreakdown
+    }
+
+    private static func answer(in line: Data, _ formats: Formats) -> Answer? {
+        guard let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+              object["type"] as? String == "assistant",
+              let message = object["message"] as? [String: Any],
+              let usage = message["usage"] as? [String: Any],
+              let timestampRaw = object["timestamp"] as? String,
+              let timestamp = formats.isoWithFraction.date(from: timestampRaw) ?? formats.iso.date(from: timestampRaw)
+        else { return nil }
+
+        // `cache_creation_input_tokens` é o total; o objeto `cache_creation` separa
+        // TTL de 5min e 1h. Quando ele falta em versões antigas, tratamos tudo como
+        // 5min — fallback conservador, porque é o preço menor e não inventa TTL longo.
+        let cacheCreation = usage["cache_creation"] as? [String: Any]
+        var cacheWrite5m = intValue(cacheCreation?["ephemeral_5m_input_tokens"])
+        var cacheWrite1h = intValue(cacheCreation?["ephemeral_1h_input_tokens"])
+        if cacheWrite5m + cacheWrite1h == 0 {
+            cacheWrite5m = intValue(usage["cache_creation_input_tokens"])
+            cacheWrite1h = 0
+        }
+
+        let messageId = message["id"] as? String ?? ""
+        let requestId = object["requestId"] as? String ?? ""
+        return Answer(
+            key: messageId.isEmpty && requestId.isEmpty ? nil : "\(messageId)#\(requestId)",
+            day: formats.day.string(from: timestamp),
+            model: message["model"] as? String ?? "unknown",
+            tokens: ModelTokenBreakdown(
                 inputTokens: intValue(usage["input_tokens"]),
                 outputTokens: intValue(usage["output_tokens"]),
                 cacheReadTokens: intValue(usage["cache_read_input_tokens"]),
                 cacheWriteTokens: cacheWrite5m,
                 cacheWrite1hTokens: cacheWrite1h
             )
-            guard breakdown.totalTokens > 0 else { continue }
-
-            let day = TokenAnalytics.dayKey(timestamp)
-            days[day, default: 0] += breakdown.totalTokens
-
-            let model = message["model"] as? String ?? "unknown"
-            modelDays[day, default: [:]][model, default: .zero] += breakdown
-        }
-        return ParsedFile(days: days, modelDays: modelDays)
+        )
     }
 
     /// Extrai um valor string simples de uma linha JSON sem materializar o objeto

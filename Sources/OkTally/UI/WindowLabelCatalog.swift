@@ -7,7 +7,7 @@ import Foundation
 /// they must never be rewritten at the data layer — translate at the last moment, in the
 /// view. (Pattern borrowed from Quotio's `displayName` switch over ~80 raw quota keys.)
 enum WindowLabelCatalog {
-    private static let table: [String: String] = [
+    static let table: [String: String] = [
         "5h": "Sessão 5h",
         "weekly": "Semanal",
         "daily": "Diário",
