@@ -2,7 +2,8 @@
 # Scripts/build_app.sh — monta e assina .build/OkTally.app.
 # OKTALLY_IDENTITY escolhe o certificado; as releases usam o Developer ID (ver release.sh).
 set -euo pipefail
-swift build -c release
+# Os pacotes são públicos: sem isto o SwiftPM consulta o Keychain e pode parar num diálogo.
+swift build --disable-keychain -c release
 APP_NAME="OkTally"
 BUILD_DIR=".build/release"
 APP_BUNDLE=".build/${APP_NAME}.app"

@@ -11,6 +11,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Num Mac sem ninguém na tela, as chaves ficam fora do Keychain de login, que abriria diálogos:
+# este arquivo diz onde (SIGNING_KEYCHAIN, SIGNING_KEYCHAIN_PASSWORD_FILE, NOTARY_PROFILE,
+# NOTARY_KEYCHAIN, SPARKLE_KEY_FILE). Sem ele vale o Keychain de login.
+RELEASE_ENV="${OKTALLY_RELEASE_ENV:-$HOME/.config/oktally-release/env}"
+if [ -f "$RELEASE_ENV" ]; then set -a; . "$RELEASE_ENV"; set +a; fi
+if [ -n "${SIGNING_KEYCHAIN:-}" ]; then
+  security unlock-keychain -p "$(cat "$SIGNING_KEYCHAIN_PASSWORD_FILE")" "$SIGNING_KEYCHAIN"
+fi
+
 VERSION="${1:?uso: bash Scripts/release.sh <versão, ex.: 0.14.0-beta> [--publish]}"
 MODE="${2:-}"
 REPO="OkamiOps/OkTally"
@@ -48,8 +57,8 @@ if [ "$MODE" = "--publish" ]; then
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || fail "HEAD não é o origin/master"
 fi
 
-swift build --build-tests
-swift test --skip-build --parallel
+swift build --disable-keychain --build-tests
+swift test --disable-keychain --skip-build --parallel
 
 # O app é notarizado antes do .dmg: a cópia que alguém arrasta para Aplicativos leva a própria
 # aprovação e abre sem internet.

@@ -230,6 +230,8 @@ bash Scripts/release.sh 0.15.0-beta             # ensaio: testa, constrói, nota
 bash Scripts/release.sh 0.15.0-beta --publish   # o mesmo, e publica
 ```
 
+Num Mac sem ninguém na tela, `~/.config/oktally-release/env` pode apontar os scripts para um keychain separado e um arquivo de chave, e nada fica esperando um diálogo. `Scripts/release.sh` lista as variáveis.
+
 Publicar é atualizar: todo OkTally instalado lê o `appcast.xml` da release mais recente do GitHub e passa para ela em até uma hora. Uma release feita de outro jeito sai sem o feed, e ninguém se atualiza até a próxima.
 
 | Diretório | O que mora lá |
