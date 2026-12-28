@@ -283,6 +283,14 @@ final class AppModel: ObservableObject {
                 }
             }
         }
+        // Os dias guardados aparecem na hora. O custo, os modelos e o dia de hoje chegam com a
+        // primeira leitura.
+        if let tokenHistory {
+            for provider in registry.providers {
+                guard let days = try? tokenHistory.merge([], providerId: provider.id), !days.isEmpty else { continue }
+                analyticsByProvider[provider.id] = TokenAnalytics(dailyBuckets: days)
+            }
+        }
         // O `didSet` não roda para atribuições feitas dentro do `init`.
         AppLanguage.current = language ?? .automatic()
         for providerId in seededForecastProviderIds {

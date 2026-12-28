@@ -32,6 +32,13 @@ final class AppModelTokenHistoryTests: XCTestCase {
         XCTAssertEqual(shown?.cost?.amountUSD, 3, "o resto da leitura continua sendo o da fonte")
     }
 
+    /// Ler os tokens leva alguns segundos, e o que já se sabia não precisa esperar por isso.
+    func test_whatWasStored_isThereAsSoonAsTheAppOpens() throws {
+        _ = try history.merge([DailyTokens(day: "2026-11-01", tokens: 100)], providerId: "claude")
+        let reopened = AppModel.forTest(providers: [FakeUsageProvider(id: "claude", displayName: "Claude Code")], tokenHistory: history)
+        XCTAssertEqual(reopened.analyticsByProvider["claude"]?.dailyBuckets, [DailyTokens(day: "2026-11-01", tokens: 100)])
+    }
+
     func test_sourceThatDisappeared_stillShowsItsHistory() async throws {
         _ = try history.merge([DailyTokens(day: "2026-11-01", tokens: 100)], providerId: "claude")
         source = nil
