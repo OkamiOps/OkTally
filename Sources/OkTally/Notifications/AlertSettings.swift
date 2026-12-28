@@ -12,9 +12,6 @@ enum AlertKind: String, CaseIterable, Codable {
     case spare
     case balance
     case signedOut
-
-    /// Os que se podem calar numa conta só.
-    static let perAccount: [AlertKind] = [.pace, .low, .back]
 }
 
 /// Quais avisos dar, e quando. Quem envia lê daqui na hora de enviar.

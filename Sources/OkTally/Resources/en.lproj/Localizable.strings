@@ -1,673 +1,23 @@
-/* OkTally — English translations. Keys are the original Portuguese strings (base language). */
+/* OkTally in English. The keys are the original texts, in Portuguese, under the file that shows them first. */
 
-/* App */
-"OkTally — Visão geral" = "OkTally — Overview";
-
-/* Popover header/footer */
-"Barra: automático" = "Menu bar: automatic";
-"Barra: 1 fixado" = "Menu bar: 1 pinned";
-"Barra: %d fixados" = "Menu bar: %d pinned";
-"Atualizar" = "Refresh";
-"Visão geral" = "Overview";
-"Preferências" = "Preferences";
-"Encerrar" = "Quit";
-
-/* Popover content */
-"Carregando…" = "Loading…";
-"Sem dados de cota" = "No quota data";
-"Estimativa local, não confirmada pelo provedor" = "Local estimate, not confirmed by the provider";
-"Uso nas últimas 24h" = "Usage over the last 24h";
-"Custo est.: $%@ (30d)" = "Est. cost: $%@ (30d)";
-"Custo est." = "Est. cost";
-"Estimativa: tokens locais × tabela de preços do OpenRouter" = "Estimate: local tokens × OpenRouter price table";
-"Última atualização bem-sucedida — a busca mais recente falhou ou ainda não rodou" = "Last successful update — the latest fetch failed or hasn't run yet";
-"Atualizado há %@" = "Updated %@ ago";
-"Remover da barra de menu" = "Remove from the menu bar";
-"Fixar esta janela na barra de menu" = "Pin this window to the menu bar";
-"Reconectar" = "Reconnect";
-"Configurar" = "Set up";
-"Conecte seu primeiro provedor" = "Connect your first provider";
-"Claude, Codex, Cursor, Copilot e outros — cotas e saldos num lugar só." = "Claude, Codex, Cursor, Copilot and more — quotas and balances in one place.";
-"Abrir Preferências" = "Open Preferences";
-"Outras cotas" = "Other quotas";
-"restante" = "left";
-
-/* Quota presentation */
-"%d%% restante" = "%d%% left";
-"$%@ usado" = "$%@ used";
-"Reseta em %@" = "Resets in %@";
-
-/* Window labels */
-"Sessão 5h" = "5h session";
-"Diário" = "Daily";
-"Semanal" = "Weekly";
-"Opus semanal" = "Weekly Opus";
-"Uso" = "Usage";
-"Saldo" = "Balance";
-"Ciclo" = "Cycle";
-"Mensal" = "Monthly";
-"Plano" = "Plan";
-"Chat" = "Chat";
-"Autocomplete" = "Autocomplete";
-"Premium" = "Premium";
-
-/* Main window */
-"Análise" = "Analytics";
-"Provedores" = "Providers";
-"Sem dados para este provedor." = "No data for this provider.";
-"Atualizar todos os provedores" = "Refresh all providers";
-"Nenhum provedor com dados ainda — conecte contas nas Preferências." = "No provider has data yet — connect accounts in Preferences.";
-"com dados" = "with data";
-"Gargalo" = "Bottleneck";
-"Custo estimado" = "Estimated cost";
-"últimos 30 dias" = "last 30 days";
-"Uso nos últimos 7 dias" = "Usage over the last 7 days";
-"janela sob pressão" = "window under pressure";
-"limite praticamente alcançado" = "limit nearly reached";
-"menor folga da frota" = "tightest fleet headroom";
-"folga média" = "average headroom";
-"O histórico local desta janela aparece aqui depois das próximas atualizações." = "This window's local history will appear here after the next updates.";
-"Nenhuma fonte de análise disponível — conecte Codex, Claude Code ou OpenCode." = "No analytics source available — connect Codex, Claude Code, or OpenCode.";
-"Carregando estatísticas de uso…" = "Loading usage statistics…";
-"O primeiro scan local pode levar alguns segundos; depois o cache incremental é usado." = "The first local scan can take a few seconds; the incremental cache is used afterwards.";
-"Sem dados" = "No data";
-"Codex: estatísticas da conta (API). Claude Code e OpenCode: estimativa local dos transcritos/banco desta máquina, incluindo tokens de cache." = "Codex: account statistics (API). Claude Code and OpenCode: local estimate from this machine's transcripts/database, including cache tokens.";
-"Atualizado %@" = "Updated %@";
-"Uso — 7 dias" = "Usage — 7 days";
-"Custo estimado: $%@ nos últimos 30 dias" = "Estimated cost: $%@ over the last 30 days";
-
-/* Analytics */
-/* Rótulos do seletor de período (TrendWindow.label). */
-"30 d" = "30 d";
-"90 d" = "90 d";
-"12 m" = "12 mo";
-"Tokens totais" = "Total tokens";
-"Pico diário" = "Daily peak";
-"Tarefa mais longa" = "Longest task";
-"%d dias" = "%d days";
-"Streak atual" = "Current streak";
-"Maior streak" = "Longest streak";
-"%@ tokens" = "%@ tokens";
-"Hoje" = "Today";
-"Ontem" = "Yesterday";
-"Últimos 30 dias" = "Last 30 days";
-"Últimos 90 dias" = "Last 90 days";
-"Últimos 12 meses" = "Last 12 months";
-"%@: sem uso" = "%@: no usage";
-"%@: %@ tokens" = "%@: %@ tokens";
-"menos" = "less";
-"mais" = "more";
-
-/* Hover dos gráficos (ChartHover / ChartTooltip). */
-"sem uso" = "no usage";
-"top 25% dos dias" = "top 25% of days";
-"acima da mediana" = "above the median";
-"abaixo da mediana" = "below the median";
-"25% menos ativos" = "least active 25%";
-
-/* Charts */
-"Dia" = "Day";
-"Amostra" = "Sample";
-"Progresso" = "Progress";
-"Tokens" = "Tokens";
-"Provedor" = "Provider";
-"total" = "total";
-
-/* Quota forecast */
-"%d%%" = "%d%%";
-"Desacelere · pode acabar antes da renovação" = "Slow down · may run out before renewal";
-"Desacelere · pode acabar %@ antes" = "Slow down · may run out %@ early";
-"No ritmo certo · chega perto da renovação" = "On pace · should last until close to renewal";
-"Pode acelerar · chega depois da renovação" = "Can speed up · should last past renewal";
-"Pode acelerar · chega com %@ de folga" = "Can speed up · should last %@ past renewal";
-"Pode acelerar · sem esgotamento previsto neste ritmo" = "Can speed up · no exhaustion projected at this pace";
-"Coletando ritmo · %@ de histórico" = "Collecting pace · %@ of history";
-"Previsão indisponível para esta janela" = "Forecast unavailable for this window";
-"Chega à renovação" = "Reaches renewal";
-"≥ renovação" = "≥ renewal";
-"Ritmo 24h: %@%%/dia · Reduza para no máximo %@%%/dia" = "24h pace: %@%%/day · Reduce to no more than %@%%/day";
-"Ritmo 24h: %@%%/dia · Meta: %@%%/dia" = "24h pace: %@%%/day · Target: %@%%/day";
-"Ritmo 24h: %@%%/dia · Pode usar até %@%%/dia" = "24h pace: %@%%/day · You can use up to %@%%/day";
-"agora" = "now";
-"%dd %dh" = "%dd %dh";
-"%dd %dmin" = "%dd %dmin";
-"%dd" = "%dd";
-"%dh %dmin" = "%dh %dmin";
-"%dh" = "%dh";
-"%dmin" = "%dmin";
-"%@ · %@" = "%@ · %@";
-"Seu ritmo" = "Your pace";
-"Renovação" = "Renewal";
-"Coletando ritmo" = "Collecting pace";
-"Tempo" = "Time";
-"Restante" = "Remaining";
-"Série" = "Series";
-"Histórico" = "History";
-"Projeção" = "Projection";
-"Ritmo seguro" = "Safe pace";
-"Reduza para" = "Reduce to";
-"no máximo %@%%/dia" = "no more than %@%%/day";
-"Meta diária" = "Daily target";
-"Pode usar" = "You can use";
-"Previsão de consumo" = "Consumption forecast";
-"Estimativa pelas últimas 24 horas" = "Estimate from the last 24 hours";
-"Janela" = "Window";
-"Esgotamento previsto" = "Estimated exhaustion";
-"Sem esgotamento previsto" = "No exhaustion projected";
-"Ainda coletando histórico" = "Still collecting history";
-"Falta projetada" = "Projected shortfall";
-"Folga projetada" = "Projected headroom";
-"Ritmo observado" = "Observed pace";
-"%@%%/dia" = "%@%%/day";
-"Ainda sem ritmo confiável" = "No reliable pace yet";
-"até %@%%/dia" = "up to %@%%/day";
-"Indisponível" = "Unavailable";
-
-/* Preferences */
-"Geral" = "General";
-"Contas" = "Accounts";
-"Credencial expirada — reconecte" = "Credential expired — reconnect";
-"Conectado" = "Connected";
-"Não configurado" = "Not configured";
-"Não conectado" = "Not connected";
-"Sem chave" = "No key";
-"Chave salva" = "Key saved";
-"Sair" = "Sign out";
-"Entrar…" = "Sign in…";
-"Importar do Claude Code" = "Import from Claude Code";
-"Login importado." = "Login imported.";
-"Nenhum login do Claude Code encontrado." = "No Claude Code login found.";
-"Autorize no navegador, copie o código e cole abaixo:" = "Authorize in the browser, copy the code, and paste it below:";
-"Concluir" = "Done";
-"Cancelar" = "Cancel";
-"Abra %@ e digite:" = "Open %@ and enter:";
-"Lê a sessão do app Cursor automaticamente" = "Reads the Cursor app session automatically";
-"Nada a configurar — se o app Cursor estiver logado nesta máquina, o uso aparece sozinho." = "Nothing to configure — if the Cursor app is signed in on this machine, usage shows up on its own.";
-"Sessão do Cursor temporariamente indisponível." = "Cursor session temporarily unavailable.";
-"Login do Copilot/gh CLI detectado" = "Copilot/gh CLI login detected";
-"Nenhum login do Copilot/gh CLI encontrado" = "No Copilot/gh CLI login found";
-"Nada a configurar — detectado automaticamente a partir do login do Copilot ou do gh CLI neste Mac." = "Nothing to configure — detected automatically from the Copilot or gh CLI login on this Mac.";
-"Região China (minimaxi.com)" = "China region (minimaxi.com)";
-"Sessão ativa — uso automático" = "Session active — automatic usage";
-"Sem sessão (usa estimativa manual)" = "No session (uses manual estimate)";
-"Sessão do MiMo removida." = "MiMo session removed.";
-"Entrar no MiMo…" = "Sign in to MiMo…";
-"Sessão do MiMo ativa — uso automático." = "MiMo session active — automatic usage.";
-"A sessão sobrevive a reinícios e se renova sozinha quando o console expira — só pede login de novo se a conta Xiaomi deslogar de verdade." = "The session survives restarts and renews itself when the console expires — it only asks you to sign in again if the Xiaomi account truly signs out.";
-"Estimativa manual (sem sessão):" = "Manual estimate (no session):";
-"Franquia (Credits)" = "Allowance (Credits)";
-"Usados" = "Used";
-"Abrindo o navegador…" = "Opening the browser…";
-"Conectado." = "Connected.";
-"Abrindo o navegador — copie o código e cole aqui." = "Opening the browser — copy the code and paste it here.";
-"Validando código…" = "Validating code…";
-"Solicitando código de dispositivo…" = "Requesting device code…";
-"Digite o código no navegador para continuar." = "Enter the code in the browser to continue.";
-"%@: chave salva." = "%@: key saved.";
-"%@: falha ao salvar chave — %@" = "%@: failed to save key — %@";
-"Desconectado." = "Signed out.";
-"Barra de menu" = "Menu bar";
-"Nada fixado — a barra mostra automaticamente a janela mais próxima do limite." = "Nothing pinned — the bar automatically shows the window closest to its limit.";
-"Fixe janelas pelo alfinete no menu do OkTally — os pinos são o conjunto que os seletores abaixo usam no modo automático." = "Pin windows with the pin icon in the OkTally menu — pins are the set the selectors below draw from in automatic mode.";
-"Arraste para reordenar. Os pinos são o conjunto que os seletores abaixo usam no modo automático." = "Drag to reorder. Pins are the set the selectors below draw from in automatic mode.";
-"Automático — maior risco" = "Automatic — highest risk";
-"A estimativa usa a variação líquida observada nas últimas 24 horas e não depende dos pinos da barra." = "The estimate uses the net change observed over the last 24 hours and does not depend on menu bar pins.";
-"Mostrar no menu" = "Show in menu";
-"Desmarque as contas que você não quer ver no menu do OkTally. Pinos, notch e alertas continuam funcionando." = "Uncheck the accounts you don't want to see in the OkTally menu. Pins, the notch and alerts keep working.";
-"Alertas" = "Alerts";
-"Notificações de cota" = "Quota notifications";
-"Avisar quando o uso cruzar:" = "Warn when usage crosses:";
-"Saldo baixo (USD):" = "Low balance (USD):";
-"Salvo" = "Saved";
-"Contas com credencial expirada" = "Accounts with an expired credential";
-"Atualizações" = "Updates";
-"Aparência" = "Appearance";
-"Menu" = "Menu";
-"Sistema" = "System";
-"Cores da escala de uso" = "Usage scale colors";
-"Pinos, slots e contas visíveis" = "Pins, slots and visible accounts";
-"Notificações e limiares" = "Notifications and thresholds";
-
-/* Notifications */
-"%d%% usado" = "%d%% used";
-" — reseta %@" = " — resets %@";
-"Saldo restante: %@" = "Remaining balance: %@";
-"Estimado: " = "Estimated: ";
-
-/* Scheduler */
-"Não configurado — adicione suas credenciais nas Preferências." = "Not configured — add your credentials in Preferences.";
-
-/* Auth */
-"desconhecido" = "unknown";
-"Falha na troca do código OAuth (código %@)." = "OAuth code exchange failed (code %@).";
-"Sessão expirada e sem refresh token — entre novamente." = "Session expired with no refresh token — sign in again.";
-"Falha ao renovar a sessão (código %@) — entre novamente." = "Failed to renew the session (code %@) — sign in again.";
-"Login expirou — tente novamente." = "Login timed out — try again.";
-"A porta %d está em uso — feche o outro app que faz login e tente de novo." = "Port %d is in use — close the other app performing a login and try again.";
-"Falha ao iniciar login por código de dispositivo (código %@)." = "Failed to start device-code login (code %@).";
-"Login negado pelo usuário." = "Login denied by the user.";
-"Código de dispositivo expirou — tente novamente." = "Device code expired — try again.";
-"Resposta inválida do servidor de autenticação." = "Invalid response from the authentication server.";
-"Falha ao gravar chave de API no Keychain (status %d)." = "Failed to save the API key to the Keychain (status %d).";
-"Falha ao remover chave de API do Keychain (status %d)." = "Failed to remove the API key from the Keychain (status %d).";
-
-/* Providers */
-"Sessão do MiMo expirada — entre novamente." = "MiMo session expired — sign in again.";
-"MiMo ainda não retornou o uso — abra o painel do plano e aguarde." = "MiMo hasn't returned usage yet — open the plan dashboard and wait.";
-"Faça login e abra o painel do plano; depois clique em Concluir." = "Sign in and open the plan dashboard, then click Done.";
-"Entrar no MiMo" = "Sign in to MiMo";
-"Configure sua chave de API do OpenRouter nas Preferências." = "Set your OpenRouter API key in Preferences.";
-"OpenRouter respondeu com erro (código %@)." = "OpenRouter returned an error (code %@).";
-"Cursor não detectado — instale/entre no Cursor para acompanhar o uso." = "Cursor not detected — install or sign in to Cursor to track usage.";
-"Cursor respondeu com erro (código %@)." = "Cursor returned an error (code %@).";
-"Copilot não detectado — nenhum login do Copilot ou gh CLI neste Mac." = "Copilot not detected — no Copilot or gh CLI login on this Mac.";
-"Token do GitHub recusado — faça login no Copilot ou gh novamente." = "GitHub token rejected — sign in to Copilot or gh again.";
-"GitHub respondeu HTTP %d." = "GitHub returned HTTP %d.";
-"Credenciais do Claude Code não encontradas — faça login com `claude login` no terminal." = "Claude Code credentials not found — sign in with `claude login` in the terminal.";
-"Credenciais do Claude Code em formato inesperado." = "Claude Code credentials are in an unexpected format.";
-"Claude respondeu com erro (código %@)." = "Claude returned an error (code %@).";
-"Configure sua chave de API do MiniMax nas Preferências." = "Set your MiniMax API key in Preferences.";
-"MiniMax respondeu com erro (código %@)." = "MiniMax returned an error (code %@).";
-"Codex respondeu com erro (código %@)." = "Codex returned an error (code %@).";
-"OpenCode não detectado — o banco local de uso (opencode.db) não foi encontrado." = "OpenCode not detected — the local usage database (opencode.db) was not found.";
-"SuperGrok respondeu com erro (código %@)." = "SuperGrok returned an error (code %@).";
-"Não foi possível confirmar a identidade da conta SuperGrok." = "Could not confirm the SuperGrok account identity.";
-
-/* Antigravity */
-"Antigravity não detectado — instale/entre no IDE Antigravity para acompanhar o uso." = "Antigravity not detected — install/sign in to the Antigravity IDE to track usage.";
-"Login do Antigravity recusado — entre novamente no IDE." = "Antigravity login rejected — sign in to the IDE again.";
-"Antigravity respondeu HTTP %d." = "Antigravity returned HTTP %d.";
-"Devin respondeu HTTP %d." = "Devin returned HTTP %d.";
-"Login do IDE Antigravity detectado" = "Antigravity IDE login detected";
-"Nenhum login do Antigravity encontrado" = "No Antigravity login found";
-"Nada a configurar — detectado automaticamente a partir do login do IDE Antigravity neste Mac." = "Nothing to configure — detected automatically from the Antigravity IDE login on this Mac.";
-
-/* Aba Análise — grade bento */
-"ontem: %@" = "yesterday: %@";
-"recorde: %d dias" = "record: %d days";
-"tarefa mais longa: %@" = "longest task: %@";
-"total: %@" = "total: %@";
-"Tendência de uso" = "Usage trend";
-"Ver como barras" = "Show as bars";
-"Ver como heatmap" = "Show as heatmap";
-"Por provedor" = "By provider";
-"Participação" = "Share";
-"Cotas mais apertadas" = "Tightest quotas";
-"Sem dados no período" = "No data in this period";
-
-/* Task 12 — scaffold dos painéis de provider */
-"Conexão" = "Connection";
-"Estatísticas de uso vêm da API da conta." = "Usage statistics come from the account API.";
-"O uso de cota vem da conta; o volume em tokens é estimado dos transcritos locais." = "Quota usage comes from the account; token volume is estimated from local transcripts.";
-"O login usa código de dispositivo: o navegador abre e você digita o código mostrado aqui." = "Sign-in uses a device code: the browser opens and you type the code shown here.";
-"Remover chave" = "Remove key";
-"%@: chave removida." = "%@: key removed.";
-"%@: falha ao remover chave — %@" = "%@: failed to remove key — %@";
-"A chave fica no Keychain desta máquina, nunca em texto puro." = "The key lives in this machine's Keychain, never in plain text.";
-
-/* Redesenho da Visão geral e do detalhe do provedor */
-"Sob pressão" = "Under pressure";
-"Em observação" = "Watch list";
-"Com folga" = "Comfortable";
-"Saldos" = "Balances";
-"Todas as cotas" = "All quotas";
-"Outras janelas" = "Other windows";
-"Resumo" = "Summary";
-"Janelas" = "Windows";
-"Custo 30d" = "Cost 30d";
-"Estatísticas de uso" = "Usage statistics";
-"versão %@" = "version %@";
-"Na barra de menu" = "In the menu bar";
-"Limiares" = "Thresholds";
-
-/* Painel do notch */
-"Painel no topo da tela" = "Top-of-screen panel";
-"Na tela do MacBook o painel abraça o notch. Sem notch — monitor externo, tampa fechada, iMac — ele vira uma ilha flutuante no topo da tela principal, com o mesmo conteúdo." = "On the MacBook display the panel hugs the notch. With no notch — external monitor, closed lid, iMac — it becomes a floating island at the top of the primary display, with the same content.";
-"Clique para abrir" = "Click to open";
-
-/* Escolha de qual cota aparece em cada lugar (asas do notch, barra de menu e card-herói do popover) */
-"Valor na barra" = "Menu bar value";
-"Notch — lado esquerdo" = "Notch — left side";
-"Notch — lado direito" = "Notch — right side";
-"Notch — barra inferior" = "Notch — bottom bar";
-"Destaque do menu" = "Menu highlight";
-"Automático (mais crítico)" = "Automatic (most critical)";
-"%@ (indisponível)" = "%@ (unavailable)";
-"Em automático, o lado esquerdo mostra a cota mais apertada e o direito a seguinte; a barra inferior mostra sempre a mais apertada; o destaque do menu mostra a mais crítica entre todas. Uma cota escolhida que deixe de existir volta para automático sozinha." = "In automatic mode the left side shows the tightest quota and the right side the next one; the bottom bar always shows the tightest; the menu highlight shows the most critical of all. A chosen quota that stops existing quietly falls back to automatic.";
-"Destacar" = "Highlight";
-"Ocultar do menu" = "Hide from menu";
-
-/* Escala de cor do uso (Preferências → Geral) */
-"Escala de cores" = "Color scale";
-"A cor de cada percentual RESTANTE. Entre duas paradas a cor migra suavemente — a barra acima é a escala inteira, ao vivo." = "The color for every REMAINING percentage. Between two stops the color migrates smoothly — the bar above is the whole scale, live.";
-"Adicionar parada" = "Add stop";
-"Restaurar padrão" = "Restore default";
-"% restante" = "% left";
-"Remover parada" = "Remove stop";
-
-/* Multiple accounts */
-"Adicionar conta" = "Add account";
-"Adicionar conta…" = "Add account…";
-"Adicionar outra conta %@" = "Add another %@ account";
-"Apelido" = "Nickname";
-"ex.: Trabalho" = "e.g. Work";
-"Aparece ao lado do nome no menu, no notch e nos alertas." = "Shows up next to the name in the menu, the notch and alerts.";
-"Cota principal" = "Primary quota";
-"Automático (a mais apertada)" = "Automatic (the tightest one)";
-"Define qual cota aparece como barra principal no menu, no notch e na barra de menu em modo automático." = "Sets which quota shows as the main bar in the menu, the notch and the menu bar in automatic mode.";
-"Usar como principal" = "Use as primary";
-"Cota principal: automático" = "Primary quota: automatic";
-"Conta" = "Account";
-"Conta não encontrada." = "Account not found.";
-"E-mail" = "Email";
-"Esta conta vem de um app instalado neste Mac e não pode ser removida." = "This account comes from an app installed on this Mac and can't be removed.";
-"Remove a conta, o histórico e os pins. Não dá para desfazer." = "Removes the account, its history and its pins. This can't be undone.";
-"Remover conta" = "Remove account";
-"Remover conta…" = "Remove account…";
-"Remover esta conta?" = "Remove this account?";
-
-/* MiMo session recovery */
-"Renovando a sessão do MiMo — o próximo ciclo deve voltar." = "Renewing the MiMo session — the next cycle should recover.";
-"Nova conta · %@" = "New account · %@";
-"Faça login para adicionar esta conta" = "Sign in to add this account";
-"Entre com a OUTRA conta. Se o navegador já estiver logado na conta atual, troque de conta (ou use uma janela anônima) antes de autorizar." = "Sign in with the OTHER account. If the browser is already signed in to the current one, switch accounts (or use a private window) before authorizing.";
-"O login do Codex usa a porta 1455 — feche o Codex CLI se ele estiver fazendo login ao mesmo tempo." = "Codex sign-in uses port 1455 — quit the Codex CLI if it is signing in at the same time.";
-"A conta nova aparece ao lado da atual, rotulada pelo e-mail. Se for a mesma conta, nada é adicionado." = "The new account shows up next to the current one, labelled by its e-mail. If it's the same account, nothing is added.";
-"Identificando a conta…" = "Identifying the account…";
-"Conta adicionada." = "Account added.";
-"Conta adicionada — dê um apelido para distinguir das outras." = "Account added — give it a nickname to tell it apart from the others.";
-"%@ já está no OkTally — nada foi adicionado." = "%@ is already in OkTally — nothing was added.";
-"Esta conta já está no OkTally — nada foi adicionado." = "This account is already in OkTally — nothing was added.";
-"Não foi possível adicionar a conta." = "Couldn't add the account.";
-"Cole a chave da outra conta e tecle Enter. A chave fica no Keychain desta máquina; a mesma chave duas vezes não é adicionada." = "Paste the other account's key and press Return. The key stays in this Mac's Keychain; the same key is never added twice.";
-"Login Google próprio do OkTally, separado do IDE Antigravity." = "OkTally's own Google sign-in, separate from the Antigravity IDE.";
-"Entrar com Google…" = "Sign in with Google…";
-"Login direto na Google fora do IDE pode violar os termos do Antigravity; use por sua conta." = "Signing in to Google outside the IDE may violate Antigravity's terms; use at your own risk.";
-"Sessão própria do OkTally — trocar de conta no Cursor não afeta esta conta." = "OkTally's own session — switching accounts in Cursor doesn't affect this account.";
-"Sessão própria do OkTally — trocar de conta no Cursor não afeta esta conta. A sessão dura cerca de 60 dias; depois, é só entrar de novo." = "OkTally's own session — switching accounts in Cursor doesn't affect this account. The session lasts about 60 days; after that, just sign in again.";
-"Segue a conta %@ — login, apelido e remoção ficam lá." = "Follows the %@ account — sign-in, nickname and removal live there.";
-"Aguardando o login no navegador…" = "Waiting for the browser sign-in…";
-"Entrar no navegador…" = "Sign in in the browser…";
-"Conclua o login no navegador — o OkTally espera por até 20 minutos." = "Finish signing in in the browser — OkTally waits up to 20 minutes.";
-"Importar do Kiro IDE" = "Import from Kiro IDE";
-"Importar do Kiro CLI" = "Import from Kiro CLI";
-"Verificando a conta Kiro…" = "Checking the Kiro account…";
-"Desconectar do OkTally" = "Disconnect from OkTally";
-"Entre no Kiro IDE ou no Kiro CLI e importe a sessão. Para adicionar outra conta, entre nela no Kiro e importe novamente em Adicionar conta." = "Sign in to Kiro IDE or Kiro CLI and import the session. To add another account, sign in to it in Kiro and import again under Add account.";
-"Créditos mensais, saldo restante e renovação aparecem no menu e no histórico desta conta." = "Monthly credits, remaining balance and renewal appear in the menu and this account's history.";
-"Cada conta guarda sua própria sessão no Keychain. Trocar de conta no Kiro não troca o histórico das contas já adicionadas." = "Each account keeps its own session in Keychain. Switching accounts in Kiro does not change the history of accounts already added.";
-"Esta sessão pertence a outra conta Kiro. Use Adicionar conta → Kiro para acompanhá-la separadamente." = "This session belongs to a different Kiro account. Use Add account → Kiro to track it separately.";
-"O Kiro não informou a identidade desta sessão. Entre novamente no Kiro e tente importar." = "Kiro did not provide this session's identity. Sign in to Kiro again and retry importing.";
-"Plano: %@" = "Plan: %@";
-"%@ de %@ créditos restantes" = "%@ of %@ credits remaining";
-"Como entrar no Kiro" = "How to sign in to Kiro";
-"Entre no Kiro CLI e importe a sessão. Para adicionar outra conta, entre nela no Kiro CLI e importe novamente em Adicionar conta." = "Sign in to Kiro CLI and import the session. To add another account, sign in to it in Kiro CLI and import again under Add account.";
-"Configure a credencial de %@ nas Preferências." = "Configure the credential for %@ in Settings.";
-"%@ recusou a credencial — conecte a conta novamente." = "%@ rejected the credential — reconnect the account.";
-"%@ respondeu com erro (código %@)." = "%@ returned an error (code %@).";
-"%@ não retornou dados de uso válidos." = "%@ did not return valid usage data.";
-"Chave recusada — atualize" = "Key rejected — update it";
-"Esta chave conecta a Meta Model API. O saldo e o uso total são consultados no portal; a assinatura Muse Code tem credencial própria do CLI." = "This key connects Meta Model API. Balance and total usage are checked in the portal; the Muse Code subscription has its own CLI credential.";
-"Conexão validada. Saldo e uso da Meta API devem ser consultados no portal da Meta." = "Connection verified. Check Meta API balance and usage in the Meta portal.";
-"Conexão validada. Muse Spark não aparece entre os modelos disponíveis nesta chave." = "Connection verified. Muse Spark is not listed among the models available to this key.";
-
-"A chave da DeepSeek API acompanha o saldo da conta. A assinatura do chat não é incluída." = "The DeepSeek API key monitors the account balance. Chat subscriptions are not included.";
-"A conexão valida a chave de API da Z.ai Global. O saldo e os gastos por consumo são consultados no portal." = "This connection validates a Z.ai Global API key. Balance and pay-as-you-go spending are available in the portal.";
-"A conta nova aparece ao lado da atual. Se for a mesma conta, nada é adicionado." = "The new account appears alongside your existing one. Duplicate accounts are not added.";
-"A sessão de cada conta é guardada separadamente no Keychain." = "Each account session is stored separately in Keychain.";
-"A sessão do Kiro CLI está incompleta. Faça login novamente no Kiro CLI e tente importar." = "The Kiro CLI session is incomplete. Sign in again in Kiro CLI, then retry the import.";
-"Abrir autorização do Kimi" = "Open Kimi authorization";
-"Abrir portal do provedor" = "Open provider portal";
-"Cancelar login" = "Cancel sign-in";
-"Chave administrativa da Mistral" = "Mistral Admin API key";
-"Conclua o login no navegador." = "Complete sign-in in your browser.";
-"Conexão da API validada. O saldo e o uso por consumo ficam no portal da Z.ai; as cotas do Coding Plan têm conexão separada." = "API connection verified. Balance and pay-as-you-go usage are available in the Z.ai portal; Coding Plan quotas use a separate connection.";
-"Conexão da API validada. Para acompanhar gastos, adicione Mistral Organização com uma chave administrativa." = "API connection verified. To monitor spending, add Mistral Organization with an Admin API key.";
-"Conexão validada e chave salva." = "Connection verified and key saved.";
-"Conexão validada. O catálogo e os limites de taxa não representam gasto ou saldo PAYG; consulte o console da Alibaba Cloud." = "Connection verified. The catalog and rate limits do not represent PAYG spending or balance; check the Alibaba Cloud console.";
-"Conexão validada. O uso do Coding Plan não é exposto por API key; consulte o console da Alibaba Cloud." = "Connection verified. Coding Plan usage is not exposed through an API key; check the Alibaba Cloud console.";
-"Confirme este código no navegador:" = "Confirm this code in your browser:";
-"Cota de programação %@" = "Coding quota %@";
-"Desconectar" = "Disconnect";
-"Dê um apelido para distinguir as contas. Provedores de chave não fornecem o e-mail da conta." = "Give each account a nickname. API key providers do not supply the account email.";
-"Entrar no Kimi Code…" = "Sign in to Kimi Code…";
-"Esta sessão do Kiro não expõe o registro OIDC necessário. Logins Social/Builder ID ainda não podem ser importados por esta versão." = "This Kiro session does not expose the required OIDC registration. Social/Builder ID sign-ins cannot be imported by this version.";
-"Este login acompanha a assinatura Kimi Code. Para saldo por consumo, adicione Kimi / Moonshot API separadamente." = "This sign-in monitors your Kimi Code subscription. Add Kimi / Moonshot API separately for your pay-as-you-go balance.";
-"Gastos e limite de consumo da organização Mistral. As cotas da assinatura pessoal não são incluídas." = "Mistral organization spending and usage limit. Personal subscription quotas are not included.";
-"Mistral Organização" = "Mistral Organization";
-"O IDE Kiro não oferece uma sessão copiável com segurança. Importe a sessão pelo Kiro CLI." = "The Kiro IDE does not expose a safely importable session. Import the session from Kiro CLI.";
-"Sessão do Kiro CLI não encontrada. Faça login no Kiro CLI e tente importar novamente." = "Kiro CLI session not found. Sign in to Kiro CLI, then retry the import.";
-"Sessão expirada — entre novamente" = "Session expired — sign in again";
-"Use a chave comum da Mistral API. Para acompanhar gastos da organização, adicione Mistral Organização com a chave Admin API." = "Use a standard Mistral API key. To monitor organization spending, add Mistral Organization with an Admin API key.";
-"Use a chave do GLM Coding Plan da Z.ai Global para acompanhar as cotas de programação e ferramentas." = "Use your Z.ai Global GLM Coding Plan key to monitor coding and tool quotas.";
-"Use uma chave Admin API criada no Backoffice. Ela acompanha gastos e limite mensal da organização; não conecta a assinatura pessoal do chat." = "Use an Admin API key created in the Backoffice. It monitors organization spending and its monthly limit; it does not connect personal chat subscriptions.";
-"Use uma chave de platform.kimi.ai (Global). O saldo da API é separado da assinatura Kimi Code." = "Use a key from platform.kimi.ai (Global). API balance is separate from your Kimi Code subscription.";
-"Uso informado pela Z.ai; a API não informou a renovação de algumas cotas." = "Usage reported by Z.ai; the API did not supply renewal times for some quotas.";
-"Validando conexão…" = "Verifying connection…";
-"Validar e salvar" = "Verify and save";
-"Você entrou em outra conta. Use Adicionar conta para manter as contas e seus históricos separados." = "You signed in to a different account. Use Add account to keep accounts and their histories separate.";
-"Gasto mensal" = "Monthly spending";
-"Ferramentas mensais" = "Monthly tools";
-"Use uma chave Global: sk-sp- para Coding Plan ou sk-/sk-ws- para API por consumo. A conexão valida o acesso; as cotas e os gastos exigem o console da Alibaba Cloud." = "Use a Global key: sk-sp- for Coding Plan or sk-/sk-ws- for pay-as-you-go API. This connection verifies access; quotas and spending require the Alibaba Cloud console.";
-"Total mensal" = "Monthly total";
-"Programação mensal" = "Monthly coding";
-"Saldo extra" = "Booster balance";
-"Gasto mensal extra" = "Monthly booster spending";
-"Esta chave já pertence a outra conta no OkTally. A conexão atual foi preservada." = "This key already belongs to another account in OkTally. Your current connection was preserved.";
-
-"Falha na autorização Kimi Code (HTTP %@)." = "Kimi Code authorization failed (HTTP %@).";
-"O Kimi Code retornou uma autorização inválida." = "Kimi Code returned an invalid authorization response.";
-"O login no Kimi Code foi recusado." = "Kimi Code login was denied.";
-"A autorização do Kimi Code expirou. Entre novamente." = "Kimi Code authorization expired. Sign in again.";
-"A sessão do Kimi Code não pode ser renovada. Entre novamente." = "The Kimi Code session cannot be renewed. Sign in again.";
-"Falha ao consultar a conta Kimi Code (HTTP %@)." = "Kimi Code account lookup failed (HTTP %@).";
-"O Kimi Code não forneceu cotas utilizáveis da assinatura ou carteira para esta conta." = "Kimi Code did not provide usable subscription or wallet quotas for this account.";
-
-"Esta chave conecta a Meta Model API. O saldo e o uso total são consultados no portal. O acompanhamento da assinatura Muse Code ainda não está disponível." = "This key connects the Meta Model API. Balance and total usage are available in the portal. Muse Code subscription monitoring is not available yet.";
-
-/* Analytics/provider status additions */
-"30 dias" = "30 days";
-"Custo conhecido" = "Known cost";
-"ciclo de billing" = "billing cycle";
-"equivalente de API" = "API-equivalent";
-"medido pelos provedores" = "measured by providers";
-"origens mistas" = "mixed sources";
-"períodos mistos" = "mixed periods";
-"Nenhuma fonte de análise disponível — conecte Cursor, Devin, Codex, Claude Code ou OpenCode." = "No analytics source available — connect Cursor, Devin, Codex, Claude Code, or OpenCode.";
-"Tokens medidos: Cursor (API; inclui categorias GrokBot), Devin (sessions.db local), Codex (API), Claude Code e OpenCode (artefatos locais). Custo é medido onde existe ou equivalência de API marcada com ≈; não é fatura da assinatura e soma só fontes com custo conhecido. Providers fora dessa lista não expõem contadores de token utilizáveis. O detalhe diário do Cursor cobre aproximadamente os últimos 30 dias; o custo usa o ciclo de billing." = "Measured tokens: Cursor (API; includes GrokBot categories), Devin (local sessions.db), Codex (API), Claude Code and OpenCode (local artifacts). Cost is measured where available or API-equivalent marked with ≈; it is not a subscription invoice and only sums sources with known cost. Providers outside this list do not expose usable token counters. Cursor daily detail covers approximately the last 30 days; cost uses the billing cycle.";
-"Devin não detectado — instale/entre no Devin CLI para acompanhar o uso." = "Devin not detected — install/sign in to Devin CLI to track usage.";
-"Login do Devin CLI detectado" = "Devin CLI sign-in detected";
-"Login do Devin recusado — execute o login do Devin CLI novamente." = "Devin sign-in rejected — run Devin CLI login again.";
-"Nada a configurar — detectado automaticamente a partir do login do Devin CLI neste Mac." = "Nothing to configure — automatically detected from the Devin CLI sign-in on this Mac.";
-"Nenhum login do Devin CLI encontrado" = "No Devin CLI sign-in found";
-"Sessão do Cursor encontrada, mas não pôde ser decifrada — aprove o acesso do OkTally no Keychain ou entre no Cursor novamente." = "Cursor session found, but it could not be decrypted — approve OkTally access in Keychain or sign in to Cursor again.";
-"A sessão do Cursor expirou — abra o Cursor para renová-la, ou rode `cursor-agent login` no Terminal para uma sessão de 60 dias que não depende do Cursor aberto." = "Your Cursor session expired — open Cursor to renew it, or run `cursor-agent login` in Terminal for a 60-day session that doesn't need Cursor open.";
-"A assinatura Muse está conectada, mas este host ainda não observou uso. Nenhuma chamada de modelo foi feita para preencher as cotas." = "The Muse subscription is connected, but this host has not observed usage yet. No model call has been made to populate the quotas.";
-"Não foi possível iniciar o host local do Muse para ler a última observação de uso." = "Could not start the local Muse host to read the latest usage observation.";
-"O Muse retornou uma observação de uso inválida." = "Muse returned an invalid usage observation.";
-"O arquivo selecionado não é uma credencial Muse em JSON de texto simples compatível." = "The selected file is not a compatible plaintext JSON Muse credential.";
-"O host local do Muse recusou a leitura de uso." = "The local Muse host refused the usage read.";
-"O monitoramento de assinatura exige login da conta Meta no Muse Code. Chaves da Meta Model API são pay-as-you-go e não expõem esta cota." = "Subscription monitoring requires signing in to the Meta account in Muse Code. Meta Model API keys are pay-as-you-go and do not expose this quota.";
-"Último uso de assinatura observado pelo Muse; não é uma consulta de cota ao vivo." = "Latest subscription usage observed by Muse; not a live quota query.";
-"Custo 30d" = "Cost 30d";
-"Custo do ciclo" = "Billing cycle cost";
-"Custo conhecido" = "Known cost";
-"Custo medido/reportado pelo provedor ou pelo banco local oficial" = "Cost measured/reported by the provider or the official local database";
-"Combina custos medidos e equivalência de API; não é uma fatura" = "Combines measured costs and API-equivalent estimates; it is not an invoice";
-"Custo" = "Cost";
-"30d" = "30d";
-"ciclo" = "cycle";
-"Dados de token indisponíveis" = "Token data unavailable";
-"Este provedor não expõe contadores de token utilizáveis. A cota acima continua medida; o OkTally não inventa tokens a partir dela." = "This provider does not expose usable token counters. The quota above is still measured; OkTally does not invent tokens from it.";
-"A fonte de analytics existe, mas não retornou contadores utilizáveis nesta máquina no momento. O OkTally não inventa tokens a partir da cota." = "The analytics source exists, but it did not return usable counters on this machine right now. OkTally does not invent tokens from quota.";
-"As fontes conhecidas foram consultadas, mas nenhuma retornou contadores utilizáveis no momento. O OkTally não inventa tokens a partir de cotas." = "Known sources were queried, but none returned usable counters right now. OkTally does not invent tokens from quotas.";
-"derivado da quota local" = "derived from local quota";
-"Uso atual" = "Current usage";
-"Consumo 24h" = "24h consumption";
-"Consumo 7d" = "7d consumption";
-"Dias observados" = "Observed days";
-"Tendência de consumo" = "Consumption trend";
-"pontos percentuais por dia" = "percentage points per day";
-"Calculado a partir das leituras de quota gravadas nesta máquina. Quedas por reset não contam como consumo; uso anterior à primeira leitura não é inventado." = "Calculated from quota readings recorded on this machine. Drops caused by resets do not count as consumption; usage before the first reading is not invented.";
-"Quota praticamente estável nos últimos 7 dias." = "Quota nearly flat over the last 7 days.";
-"A fonte de analytics existe, mas não retornou contadores utilizáveis nesta máquina no momento. O histórico local de quota ainda não tem consumo suficiente para um gráfico." = "The analytics source exists, but it did not return usable counters on this machine right now. Local quota history does not have enough consumption for a chart yet.";
-"Este provedor não expõe contadores de token utilizáveis e ainda não há histórico local suficiente para derivar consumo. A cota acima continua medida; o OkTally não inventa tokens a partir dela." = "This provider does not expose usable token counters and there is not enough local history to derive consumption yet. The quota above is still measured; OkTally does not invent tokens from it.";
-"8 semanas" = "8 weeks";
-"A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho." = "Your Kiro session expired — sign in to Kiro (IDE or CLI) and OkTally picks it up automatically.";
-"Sessão do Kiro IDE não encontrada. Entre no Kiro e tente novamente." = "Kiro IDE session not found. Sign in to Kiro and try again.";
-
-/* App updates */
-"Não deu para verificar agora. Confira a conexão e tente de novo." = "Couldn't check right now. Check your connection and try again.";
-"A versão baixada não tem a assinatura do OkTally e não foi instalada." = "The downloaded version isn't signed by OkTally, so it was not installed.";
-"Mova o OkTally para a pasta Aplicativos para ele poder se atualizar." = "Move OkTally to the Applications folder so it can update itself.";
-"Atualizar para a %@" = "Update to %@";
-"Baixa, confere a assinatura e reinicia o OkTally." = "Downloads it, checks the signature and restarts OkTally.";
-"Baixando %d%%" = "Downloading %d%%";
-"Baixando…" = "Downloading…";
-"Baixando a %@" = "Downloading %@";
-"A versão nova está sendo baixada." = "The new version is being downloaded.";
-"%@ pronta · reiniciar" = "%@ ready · restart";
-"Clique para reiniciar já. Com a atualização automática ligada, isso acontece sozinho quando você fechar o menu." = "Click to restart now. With automatic updates on, it happens by itself when you close the menu.";
-"Reiniciando…" = "Restarting…";
-"Mova para Aplicativos" = "Move to Applications";
-"Atualização recusada" = "Update refused";
+/* UI/Menu/MenuNotices.swift */
 "Atualizado para a %@" = "Updated to %@";
-"Versão %@" = "Version %@";
-"Atualizar sozinho" = "Update automatically";
-"Baixa em segundo plano e reinicia o OkTally quando nenhuma janela dele estiver aberta. Suas contas continuam conectadas." = "Downloads in the background and restarts OkTally when none of its windows are open. Your accounts stay connected.";
-"Verificar agora" = "Check now";
-"Última verificação: %@" = "Last check: %@";
-"O que mudou na %@" = "What's new in %@";
-"Em dia" = "Up to date";
-"Procurando…" = "Checking…";
-"Instalar a %@ agora" = "Install %@ now";
-"Este é um build de desenvolvimento e não se atualiza sozinho." = "This is a development build and does not update itself.";
-"O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando." = "OkTally now updates itself: it downloads in the background and restarts when you're not using it.";
-"Avisa quando uma cota vai acabar antes de renovar, e diz quem ainda tem sobra." = "It warns you when a quota will run out before it renews, and says who still has quota left.";
-"O histórico de tokens agora fica guardado para sempre." = "Your token history is now kept for good.";
-"Em Preferências, aba Sistema: idioma, abrir junto com o Mac e cotas para os seus agentes." = "In Preferences, System tab: language, open with your Mac, and quotas for your agents.";
 "Fechar" = "Close";
-
-/* Language */
-"Idioma" = "Language";
-"Idioma do OkTally" = "OkTally's language";
-"Preferências do OkTally" = "OkTally Preferences";
-"Automático (%@)" = "Automatic (%@)";
-"Idioma, início e atualizações" = "Language, startup and updates";
-
-/* Open at login */
-"Início" = "Startup";
 "Abrir o OkTally junto com o Mac?" = "Open OkTally with your Mac?";
 "Fechado, ele não guarda seu histórico nem avisa quando uma cota está acabando." = "While it's closed, it can't record your history or warn you when a quota is running out.";
-"Abrir junto" = "Open at login";
 "Agora não" = "Not now";
-"Abrir junto com o Mac" = "Open with your Mac";
-"O macOS está bloqueando. Ligue o OkTally na lista de Itens de Início." = "macOS is blocking it. Turn OkTally on in the Login Items list.";
-"Abrir Ajustes do Sistema" = "Open System Settings";
-"O macOS recusou: %@" = "macOS refused: %@";
+"Abrir junto" = "Open at login";
 
-/* Warning before a quota runs out */
-"%@ acaba antes de renovar" = "%@ runs out before it renews";
-"No ritmo das últimas 24 h, acaba %@ e só renova %@." = "At the pace of the last 24 h it runs out %@ and only renews %@.";
-"Com mais sobra agora: %@." = "Most left right now: %@.";
-"hoje às %@" = "today at %@";
-"amanhã às %@" = "tomorrow at %@";
-"%@ às %@" = "%@ at %@";
-"Antes de acabar" = "Before it runs out";
-"Avisar quando for acabar antes de renovar" = "Warn when a quota will run out before it renews";
-"Pelo ritmo das últimas 24 horas, até um dia antes, uma vez por renovação. O aviso diz quem ainda tem sobra." = "Based on the pace of the last 24 hours, up to a day ahead, once per renewal. The warning says who still has quota left.";
-
-/* Quotas for AI agents */
-"Agentes de IA" = "AI agents";
-"Mostrar as cotas aos agentes" = "Show quotas to agents";
-"Um comando diz ao Claude Code, ao Codex e aos outros quanto sobra em cada conta, para eles escolherem sozinhos. Cole a instrução no CLAUDE.md ou no AGENTS.md." = "A command tells Claude Code, Codex and others how much each account has left, so they can choose on their own. Paste the instruction into CLAUDE.md or AGENTS.md.";
-"Copiar instrução" = "Copy instruction";
-"Copiada" = "Copied";
-
-/* Desenho novo */
-"hoje" = "today";
-"amanhã" = "tomorrow";
-"em %d" = "in %d";
-"dias" = "days";
-"dia" = "day";
-"em %d dias" = "in %d days";
-"de madrugada" = "in the early hours";
-"de manhã" = "in the morning";
-"à tarde" = "in the afternoon";
-"à noite" = "at night";
-"agora mesmo" = "just now";
-"há %@" = "%@ ago";
-"%@ e %@" = "%@ and %@";
-"Laranja" = "Orange";
-"Âmbar" = "Amber";
-"Amarelo" = "Yellow";
-"Limão" = "Lime";
-"Verde-claro" = "Mint";
-"Verde" = "Green";
-"Ciano" = "Cyan";
-"Azul" = "Blue";
-"Violeta" = "Violet";
-"Roxo" = "Purple";
-"Rosa" = "Pink";
-"Salmão" = "Salmon";
-"Aço" = "Steel";
-"Prata" = "Silver";
-"Ligado" = "On";
-"Desligado" = "Off";
-"Minha ordem" = "My order";
-"Acaba antes" = "Ends first";
-"Resta menos" = "Least left";
-"Renova antes" = "Renews first";
-"Tudo chega até a renovação." = "Everything lasts until it renews.";
-"Lendo suas cotas…" = "Reading your quotas…";
-"%@ acabou." = "%@ ran out.";
-"%@ acaba %@." = "%@ runs out %@.";
-"%@ acaba %@, %@ %@." = "%@ runs out %@, %@ %@.";
-"%@ acaba %@, e mais %d antes de renovar." = "%@ runs out %@, and %d more before renewing.";
-"%@: todas com cota." = "%@: all have quota.";
-"%@: %@ sem cota." = "%@: %@ out of quota.";
-"Todas chegam até a renovação." = "Every account lasts until it renews.";
-"%@ acaba antes de renovar." = "%@ runs out before renewing.";
-"%@ acabam antes de renovar." = "%@ run out before renewing.";
-"%d contas acabam antes de renovar." = "%d accounts run out before renewing.";
-"%@ pediu login de novo." = "%@ asked you to sign in again.";
-"%@: %@ de saldo." = "%@: %@ balance.";
-"%@: sem leitura agora." = "%@: no reading right now.";
-"%@: a sessão acaba %@ e volta %@." = "%@: the session runs out %@ and is back %@.";
-"%@ acabou e volta %@." = "%@ ran out and is back %@.";
-"%@ acaba %@ e volta %@." = "%@ runs out %@ and is back %@.";
-"%@: restam %d%%." = "%@: %d%% left.";
-"%@: vão sobrar %d%% quando renovar, %@." = "%@: %d%% will be left over when it renews %@.";
-"%@ chega justo até renovar, %@." = "%@ just makes it to its renewal %@.";
-"pediu login" = "signed out";
-"lendo…" = "reading…";
-"não informa a cota" = "does not report quota";
-"sem leitura" = "no reading";
-"lida %@" = "read %@";
-"acabou" = "ran out";
-"acaba %@" = "ends %@";
-"sem previsão ainda" = "no forecast yet";
-"sobram %d%%" = "%d%% to spare";
-"chega justo" = "just makes it";
-"ontem" = "yesterday";
-"Restam %d%%" = "%d%% left";
-"restam %d%%" = "%d%% left";
-"vai usar %d%%" = "will use %d%%";
-"renova em %@" = "renews in %@";
-"renova %@" = "renews %@";
-"sem cota" = "without quota";
-"%@ sem cota" = "%@ without quota";
-"Mover para antes" = "Move earlier";
-"Mover para depois" = "Move later";
-"Ordem das contas" = "Account order";
-"Desfazer" = "Undo";
+/* UI/Menu/MenuView.swift */
 "Horizonte" = "Horizon";
 "Consumo" = "Usage";
+"Contas" = "Accounts";
 "Ilha e barra" = "Island and bar";
 "Ajustes" = "Settings";
 "Atualizar agora" = "Refresh now";
 "Abrir a janela" = "Open the window";
 "Voltar para agora" = "Back to now";
+"lida %@" = "read %@";
 "saldo" = "balance";
 "sessão de 5 h" = "5 h session";
 "cota do dia" = "daily quota";
@@ -675,19 +25,46 @@
 "cota mensal" = "monthly quota";
 "Saldo não tem teto, então não tem gráfico." = "A balance has no ceiling, so there is no chart.";
 "Qual cota ver" = "Which quota to show";
+"%@ pediu login de novo." = "%@ asked you to sign in again.";
 "Entrar de novo" = "Sign in again";
 "Tentei renovar sozinho e não deu." = "I tried to renew it on my own and could not.";
-"O último número bom é de ontem, %@." = "The last good number is from yesterday, %@.";
-"O último número bom é de %@." = "The last good number is from %@.";
 "As outras contas seguem atualizando." = "Your other accounts keep updating.";
 "%@. Arraste para mudar a ordem." = "%@. Drag to change the order.";
 "sem" = "signed";
 "login" = "out";
+"lendo…" = "reading…";
 "Todas as contas estão fora do menu." = "Every account is hidden from the menu.";
 "Nenhuma conta ligada ainda." = "No account connected yet.";
 "Escolha em Contas quais aparecem aqui." = "Choose in Accounts which ones show up here.";
 "Entre no Claude, no Codex, no Cursor ou em outro, e o quanto resta aparece aqui." = "Sign in to Claude, Codex, Cursor or another one, and what is left shows up here.";
 "Escolher as contas" = "Choose accounts";
+"Adicionar conta" = "Add account";
+
+/* UI/Menu/MenuWelcome.swift */
+"Cursor, Claude Code, Devin e outros programas que já estão logados aqui." = "Cursor, Claude Code, Devin and other apps already signed in here.";
+"Elas já estão logadas em outros apps. Toque para deixar alguma de fora." = "They are already signed in to other apps. Click one to leave it out.";
+"Claude, Codex e SuperGrok entram pelo navegador. OpenRouter e outros, com uma chave. Dá para fazer depois." = "Claude, Codex and SuperGrok sign in with the browser. OpenRouter and others use a key. You can do it later.";
+"Adicionar outra" = "Add another";
+"Procurando contas neste Mac…" = "Looking for accounts on this Mac…";
+"Nenhuma conta neste Mac ainda." = "No accounts on this Mac yet.";
+"Achei uma conta neste Mac." = "Found one account on this Mac.";
+"Achei %d contas neste Mac." = "Found %d accounts on this Mac.";
+"Continuar sem ligar" = "Continue without any";
+"Ligar uma" = "Connect one";
+"Ligar as %d" = "Connect %d";
+"no app Cursor" = "in the Cursor app";
+"usa o login do Cursor" = "uses the Cursor sign-in";
+"no GitHub CLI" = "in the GitHub CLI";
+"no app Antigravity" = "in the Antigravity app";
+"no Devin CLI" = "in the Devin CLI";
+"no Claude Code" = "in Claude Code";
+"no OpenCode" = "in OpenCode";
+
+/* UI/Island/IslandViews.swift */
+"acabou" = "ran out";
+"acaba %@" = "ends %@";
+"renova em %@" = "renews in %@";
+"renova %@" = "renews %@";
 "Nenhuma conta" = "No account";
 "Ajustar" = "Adjust";
 "Ordem nova na ilha, no menu e nas telas." = "New order on the island, the menu and every screen.";
@@ -695,72 +72,38 @@
 "na ilha" = "on island";
 "Tirar %@ da ilha" = "Remove %@ from the island";
 "Pôr %@ na ilha" = "Put %@ on the island";
-"Pedindo um código…" = "Asking for a code…";
-"Testando a chave…" = "Testing the key…";
-"Não deu para guardar a chave: %@" = "Could not save the key: %@";
-"Não deu para remover a chave: %@" = "Could not remove the key: %@";
-"Chave removida." = "Key removed.";
-"%@ já está no OkTally. Nada foi adicionado." = "%@ is already in OkTally. Nothing was added.";
-"Esta conta já está no OkTally. Nada foi adicionado." = "This account is already in OkTally. Nothing was added.";
-"Telas" = "Screens";
-"Período" = "Period";
-"Tirar da ilha" = "Remove from island";
-"Pôr na ilha" = "Put on island";
-"Avisando" = "Warning on";
-"Avisar antes" = "Warn me first";
-"Avisa quando esta conta for acabar antes de renovar." = "Warns when this account will run out before renewing.";
-"Conectada: %@." = "Connected: %@.";
-"Ver a conta" = "See the account";
-"Plano %@" = "%@ plan";
-"faltam %d%%" = "%d%% short";
-"para chegar até %@" = "to make it to %@";
-"quando renovar, %@" = "when it renews, %@";
-"Você gasta" = "You use";
-"Dá para gastar" = "You can use";
-"%@ por dia" = "%@ a day";
-"Última leitura" = "Last reading";
-"Acaba" = "Runs out";
-"Renova" = "Renews";
-"Fica sem" = "Without quota for";
-"Se não renovasse" = "If it did not renew";
-"iria até %@" = "would last until %@";
-"Sessão de 5 h" = "5 h session";
-"login no navegador" = "browser sign-in";
-"lida do app Cursor" = "read from Cursor";
-"segue o Cursor" = "follows Cursor";
-"lida do Antigravity" = "read from Antigravity";
-"lida do Devin CLI" = "read from the Devin CLI";
-"lida do gh CLI" = "read from the gh CLI";
-"importada do Kiro" = "imported from Kiro";
-"lida do OpenCode" = "read from OpenCode";
-"sessão web" = "web session";
-"chave de API" = "API key";
-"Ajustes…" = "Settings…";
-"na semana de %@" = "in the week of %@";
-"esta semana" = "this week";
-"em 30 dias" = "in 30 days";
-"em 90 dias" = "in 90 days";
-"em 12 meses" = "in 12 months";
-"%@: nada %@." = "%@: nothing %@.";
-"Nenhum token %@." = "No tokens %@.";
-"%@: %@ %@." = "%@: %@ %@.";
-"%@ %@." = "%@ %@.";
-"%@ de tokens %@." = "%@ tokens %@.";
-"%@ tokens %@." = "%@ tokens %@.";
-"%@ desde %@" = "%@ since %@";
-"%@ em %@" = "%@ in %@";
-"%@ até %@" = "%@ until %@";
-"Quem você mais usou: %@." = "Who you used most: %@.";
-"O maior dia do %@ foi %@: %@." = "%@'s biggest day was %@: %@.";
-"Seu maior dia foi %@: %@." = "Your biggest day was %@: %@.";
-"Recorde: %d dias seguidos" = "Record: %d days in a row";
-"%d dias seguidos, o seu recorde" = "%d days in a row, your record";
-"%d dias seguidos" = "%d days in a row";
-"%@ é o dia mais forte do %@." = "%@ is %@'s strongest day.";
-"%@ é o seu dia mais forte." = "%@ is your strongest day.";
-"cota %@" = "%@ quota";
+
+/* UI/Kit/ColorPick.swift */
+"Mudar a cor: %@" = "Change color: %@";
+
+/* UI/Kit/Controls.swift */
+"Ligado" = "On";
+"Desligado" = "Off";
+
+/* UI/Kit/QuotaChart.swift */
+"hoje" = "today";
+"ontem" = "yesterday";
+"Restam %d%%" = "%d%% left";
+"vai usar %d%%" = "will use %d%%";
+"sem cota" = "without quota";
+"%@ sem cota" = "%@ without quota";
+"agora" = "now";
+
+/* UI/Kit/Reorderable.swift */
+"Mover para antes" = "Move earlier";
+"Mover para depois" = "Move later";
+"Minha ordem" = "My order";
+"Acaba antes" = "Ends first";
+"Ordem das contas" = "Account order";
+"Desfazer" = "Undo";
+
+/* UI/Window/AccountPanel.swift */
 "Segue a conta do Cursor: login, apelido e remoção ficam nela." = "Follows the Cursor account: sign-in, nickname and removal live there.";
 "Ver o Cursor" = "See Cursor";
+"Plano %@" = "%@ plan";
+"A leitura de agora não veio." = "The latest reading didn't come.";
+"Tentar de novo" = "Try again";
+"Apelido" = "Nickname";
 "Por exemplo, Trabalho" = "For example, Work";
 "Quando o saldo ficar abaixo de %@" = "When the balance drops below %@";
 "Quando não for chegar até a renovação" = "When it won't last until it renews";
@@ -769,21 +112,32 @@
 "Avisos desta conta" = "Warnings for this account";
 "Remove a conta, o histórico dela e a credencial guardada neste Mac. Não dá para desfazer." = "Removes the account, its history and the credential kept on this Mac. This can't be undone.";
 "Remover de vez" = "Remove for good";
+"Cancelar" = "Cancel";
 "Outra conta" = "Add another";
+"Sair" = "Sign out";
 "Remover" = "Remove";
 "Cor" = "Color";
 "Voltar à original" = "Back to original";
 "Outra…" = "Other…";
 "Chave de API" = "API key";
+"Abrir o portal do provedor" = "Open the provider's portal";
 "Estimativa à mão, sem login" = "Manual estimate, without signing in";
 "Franquia" = "Allowance";
 "Já usados" = "Used so far";
+
+/* UI/Window/AccountsScreen.swift */
 "Uma conta, em dia." = "One account, all good.";
+"Uma conta, sem leitura agora." = "One account, no reading right now.";
 "Uma conta, e ela precisa de você." = "One account, and it needs you.";
 "%d contas, todas em dia." = "%d accounts, all good.";
+"%d contas, uma sem leitura agora." = "%d accounts, one without a reading right now.";
+"%d contas, %d sem leitura agora." = "%d accounts, %d without a reading right now.";
 "%d contas, uma precisa de você." = "%d accounts, one needs you.";
 "%d contas, %d precisam de você." = "%d accounts, %d need you.";
 "Como entra" = "How it signs in";
+"Conta" = "Account";
+"Cota principal" = "Primary quota";
+"Menu" = "Menu";
 "Ilha" = "Island";
 "Barra" = "Bar";
 "Tirar %@ do menu" = "Remove %@ from the menu";
@@ -792,9 +146,12 @@
 "Pôr %@ na barra" = "Add %@ to the menu bar";
 "Abrir" = "Open";
 "A chave foi recusada" = "The key was refused";
+"Sem chave" = "No key";
 "O login caiu. Última leitura: %@" = "Signed out. Last reading: %@";
 "Sem login" = "Signed out";
 "Trocar a chave" = "Change the key";
+
+/* UI/Window/AddAccountPanel.swift */
 "Cole uma chave ou digite um nome" = "Paste a key or type a name";
 "Já logadas neste Mac" = "Already signed in on this Mac";
 "Login do %@" = "%@ sign-in";
@@ -809,25 +166,118 @@
 "Testar e ligar" = "Test and connect";
 "Mais de um serviço usa chave assim. Qual é o seu?" = "More than one service uses keys like this. Which one is yours?";
 "Voltar" = "Back";
-"Abrir o portal do provedor" = "Open the provider's portal";
 "Entre com a outra conta. Se o navegador já estiver na conta atual, troque nele (ou use uma janela anônima) antes de autorizar." = "Sign in with the other account. If the browser is already on the current one, switch there (or use a private window) before you authorize.";
 "O login do Codex usa a porta 1455: feche o Codex CLI se ele estiver entrando ao mesmo tempo." = "The Codex sign-in uses port 1455: close the Codex CLI if it is signing in at the same time.";
 "Sessão própria do OkTally: trocar de conta no Cursor não muda esta." = "OkTally's own session: switching accounts in Cursor doesn't change this one.";
 "A chave fica só no Keychain deste Mac." = "The key stays only in this Mac's Keychain.";
 "Se for a mesma conta, nada é adicionado." = "If it's the same account, nothing is added.";
-"Mudar a cor: %@" = "Change color: %@";
-"Os tokens são contados nas conversas do Claude Code deste Mac." = "Tokens are counted from the Claude Code conversations on this Mac.";
-"Lida do app Cursor: com ele logado neste Mac, não há nada a configurar." = "Read from the Cursor app: with it signed in on this Mac, there's nothing to set up.";
-"Sessão própria do OkTally: trocar de conta no Cursor não muda esta. Dura cerca de 60 dias." = "OkTally's own session: switching accounts in Cursor doesn't change this one. It lasts about 60 days.";
-"Lida do Antigravity: com ele logado neste Mac, não há nada a configurar." = "Read from Antigravity: with it signed in on this Mac, there's nothing to set up.";
-"Lida do Devin CLI: com ele logado neste Mac, não há nada a configurar." = "Read from the Devin CLI: with it signed in on this Mac, there's nothing to set up.";
-"Lida do gh CLI: com ele logado neste Mac, não há nada a configurar." = "Read from the gh CLI: with it signed in on this Mac, there's nothing to set up.";
-"Acompanha a assinatura Kimi Code. O saldo da Moonshot é outra conta." = "Follows the Kimi Code subscription. The Moonshot balance is a separate account.";
-"A sessão se renova sozinha. Só pede login de novo se a conta Xiaomi sair de verdade." = "The session renews on its own. It only asks you to sign in again if the Xiaomi account really signs out.";
-"Tentar de novo" = "Try again";
+
+/* UI/Window/HorizonScreen.swift */
+"%d dias" = "%d days";
+"Período" = "Period";
+"Tirar da ilha" = "Remove from island";
+"Pôr na ilha" = "Put on island";
+"Avisando" = "Warning on";
+"Avisar antes" = "Warn me first";
+"Avisa quando esta conta for acabar antes de renovar." = "Warns when this account will run out before renewing.";
+"Conectada: %@." = "Connected: %@.";
+"Ver a conta" = "See the account";
+"faltam %d%%" = "%d%% short";
+"para chegar até %@" = "to make it to %@";
+"sobram %d%%" = "%d%% to spare";
+"quando renovar, %@" = "when it renews, %@";
+"chega justo" = "just makes it";
+"Você gasta" = "You use";
+"Dá para gastar" = "You can use";
+"%@ por dia" = "%@ a day";
+"Última leitura" = "Last reading";
+"Acaba" = "Runs out";
+"Renova" = "Renews";
+"Fica sem" = "Without quota for";
+"Se não renovasse" = "If it did not renew";
+"iria até %@" = "would last until %@";
+"Sessão de 5 h" = "5 h session";
+"Saldo" = "Balance";
+"login no navegador" = "browser sign-in";
+"lida do app Cursor" = "read from Cursor";
+"segue o Cursor" = "follows Cursor";
+"lida do Antigravity" = "read from Antigravity";
+"lida do Devin CLI" = "read from the Devin CLI";
+"lida do gh CLI" = "read from the gh CLI";
+"importada do Kiro" = "imported from Kiro";
+"lida do OpenCode" = "read from OpenCode";
+"sessão web" = "web session";
+"chave de API" = "API key";
+
+/* UI/Window/SettingsScreen.swift */
+"Nenhum aviso ligado." = "No warnings on.";
+"Um aviso ligado." = "One warning on.";
+"Todos os avisos ligados." = "All warnings on.";
+"%d avisos ligados." = "%d warnings on.";
+"Quando uma cota não for chegar até a renovação" = "When a quota won't last until it renews";
+"Uma vez por cota, com a hora em que acaba" = "Once per quota, with the time it runs out";
+"Quando restar pouco" = "When little is left";
+"Arraste os dois cortes" = "Drag the two marks";
+"Quando uma cota voltar" = "When a quota is back";
+"Bom para quem está esperando a sessão de 5 h" = "Good when you are waiting for the 5 h session";
+"Quando for sobrar cota sem uso" = "When quota will go unused";
+"12 horas antes de renovar" = "12 hours before it renews";
+"Quando um saldo ficar abaixo de %@" = "When a balance drops below %@";
+"Diminuir" = "Decrease";
+"Aumentar" = "Increase";
+"Quando um login cair" = "When an account signs out";
+"Com o botão para entrar de novo" = "With a button to sign in again";
+"OpenRouter, DeepSeek e Moonshot" = "OpenRouter, DeepSeek and Moonshot";
+"Segundo aviso" = "Second warning";
+"Primeiro aviso" = "First warning";
+"100% cheia" = "100% full";
+"Tema" = "Theme";
+"Igual ao Mac" = "Same as the Mac";
+"Escuro" = "Dark";
+"Claro" = "Light";
+"A cor das barras mostra" = "Bar color shows";
+"De quem é" = "Whose it is";
+"Quanto resta" = "How much is left";
+"Ilha e barra de menu" = "Island and menu bar";
+"Idioma" = "Language";
+"Versão %@" = "Version %@";
+"Esta cópia não se atualiza" = "This copy does not update itself";
+"Sair do OkTally" = "Quit OkTally";
+"Cor de cada conta" = "Color of each account";
+"Voltar ao padrão" = "Back to default";
+"Cor em cada nível" = "Color at each level";
+"Novo ponto" = "New point";
+"Arraste um ponto para mudar o nível. Clique nele para trocar a cor, ou com o botão direito para tirá-lo." = "Drag a point to change its level. Click it to change the color, or right-click to remove it.";
+"Trocar a cor…" = "Change the color…";
+"Tirar este ponto" = "Remove this point";
+"Abrir junto com o Mac" = "Open with your Mac";
+"O macOS está bloqueando. Ligue o OkTally na lista de Itens de Início." = "macOS is blocking it. Turn OkTally on in the Login Items list.";
+"Abrir Ajustes do Sistema" = "Open System Settings";
+"O macOS recusou: %@" = "macOS refused: %@";
+"Mostrar as cotas aos agentes" = "Show quotas to agents";
+"Nenhum agente encontrado neste Mac. Serve para o Claude Code e o Codex." = "No agent found on this Mac. It works with Claude Code and Codex.";
+"%@ passa a ver quanto resta em cada conta antes de escolher um modelo. Não precisa copiar nada." = "%@ gets to see how much is left in each account before choosing a model. Nothing to copy.";
+"%@ passam a ver quanto resta em cada conta antes de escolher um modelo. Não precisa copiar nada." = "%@ get to see how much is left in each account before choosing a model. Nothing to copy.";
+"Atualizar sozinho" = "Update automatically";
+"Baixa em segundo plano e reinicia quando nenhuma janela dele estiver aberta." = "Downloads in the background and restarts when none of its windows is open.";
+"O que mudou" = "What changed";
+"Em dia" = "Up to date";
+"Última verificação: %@" = "Last check: %@";
+"Procurando…" = "Checking…";
+"Atualizar para a %@" = "Update to %@";
+"Baixando a %@" = "Downloading %@";
+"Baixando…" = "Downloading…";
+"Instalar a %@ agora" = "Install %@ now";
+"Reiniciando…" = "Restarting…";
+"Verificar agora" = "Check now";
+"É assim que chega" = "This is how it arrives";
+"Com tudo desligado, você só descobre abrindo o menu." = "With everything off, you only find out by opening the menu.";
+
+/* UI/Window/SignInSteps.swift */
 "Entrar no Google fora do Antigravity pode violar os termos dele. Use por sua conta." = "Signing in to Google outside Antigravity may break its terms. Use at your own risk.";
 "Entre no Kiro CLI com a conta que você quer acompanhar e traga a sessão dela para cá." = "Sign in to the Kiro CLI with the account you want to follow and bring its session here.";
 "Usar o login do Claude Code" = "Use the Claude Code sign-in";
+"Como entrar no Kiro" = "How to sign in to Kiro";
 "Trazer do Kiro CLI" = "Bring from the Kiro CLI";
 "Entrar com o Google" = "Sign in with Google";
 "Entrar no navegador" = "Sign in with the browser";
@@ -835,46 +285,18 @@
 "Esta conta é lida do Antigravity. Entre de novo nele e o número volta sozinho." = "This account is read from Antigravity. Sign in there again and the number comes back on its own.";
 "Esta conta é lida do Devin CLI. Entre de novo nele e o número volta sozinho." = "This account is read from the Devin CLI. Sign in there again and the number comes back on its own.";
 "Esta conta é lida do gh CLI. Rode “gh auth login” no Terminal e o número volta sozinho." = "This account is read from the gh CLI. Run “gh auth login” in Terminal and the number comes back on its own.";
+"Aguardando o login no navegador…" = "Waiting for the browser sign-in…";
 "Autorize no navegador, copie o código e cole aqui." = "Authorize in the browser, copy the code and paste it here.";
 "Código" = "Code";
+"Concluir" = "Done";
+"Confirme este código no navegador:" = "Confirm this code in your browser:";
 "Abrir de novo" = "Open again";
 "Conta da China (minimaxi.com)" = "China account (minimaxi.com)";
 "Testar e guardar" = "Test and save";
 "Guardar" = "Save";
 "Remover a chave" = "Remove the key";
-"Lendo seus tokens…" = "Reading your tokens…";
-"Nenhum token contado ainda." = "No tokens counted yet.";
-"A primeira leitura das conversas do Claude Code pode levar alguns segundos." = "The first read of your Claude Code conversations can take a few seconds.";
-"Contam tokens as contas do Claude Code, Codex, Cursor, Devin e OpenCode. O OkTally não inventa tokens a partir de cotas." = "Claude Code, Codex, Cursor, Devin and OpenCode accounts report tokens. OkTally doesn't make up tokens from quotas.";
-"Voltar ao período" = "Back to the period";
-"12 meses" = "12 months";
-"Lendo agora: %@." = "Reading now: %@.";
-"Sem leitura de tokens agora: %@." = "No token reading right now: %@.";
-"%@ não informa tokens." = "%@ doesn't report tokens.";
-"%@ não informam tokens." = "%@ don't report tokens.";
-"Toque numa cor para ver só ela" = "Click a color to see only it";
-"Ver todos" = "See all";
-"Num dia comum: %@" = "On a usual day: %@";
-"Numa semana comum: %@" = "In a usual week: %@";
-"30 dias antes: %@" = "The 30 days before: %@";
-"Ver só este" = "See only this one";
-"Tokens por dia" = "Tokens per day";
-"nada" = "nothing";
-"O ano, um quadrado por dia" = "The year, one square per day";
-"%@: %@ por dia" = "%@: %@ a day";
-"Os maiores dias do %@." = "%@'s biggest days.";
-"Os cinco maiores dias." = "Your five biggest days.";
-"Pagando por uso, seriam %@." = "Pay as you go, it would be %@.";
-"Preço de API em 30 dias, só de quem informa." = "API price for 30 days, only from those who report it.";
-"O que o provedor mediu no ciclo atual." = "What the provider measured in the current cycle.";
-"Preço de API em 30 dias, só de quem informa. No %@, o ciclo atual." = "API price for 30 days, only from those who report it. For %@, the current cycle.";
-"%d%% do %@ foi %@." = "%d%% of %@ was %@.";
-"Num dia comum, %@." = "%@ on a usual day.";
-"O recorde, no mesmo traço, foi %@." = "The record, on the same scale, was %@.";
-"Ponha a chave do MiniMax em Contas." = "Add the MiniMax key in Accounts.";
-"Ponha a chave do OpenRouter em Contas." = "Add the OpenRouter key in Accounts.";
-"Ponha a chave de %@ em Contas." = "Add the %@ key in Accounts.";
-"Sem login. Entre em Contas." = "Signed out. Sign in from Accounts.";
+
+/* UI/Window/SurfacesScreen.swift */
 "Toque numa conta para pôr ou tirar." = "Click an account to add or remove it.";
 "Na própria ilha também dá: passe o mouse nela, toque no círculo para pôr ou tirar e arraste a linha para mudar a ordem." = "You can do it on the island too: hover it, click the circle to add or remove, and drag a row to change the order.";
 "A ilha está desligada." = "The island is off.";
@@ -883,9 +305,11 @@
 "%@ na ilha." = "%@ on the island.";
 "%@ na barra de menu." = "%@ on the menu bar.";
 "O que ajustar" = "What to adjust";
+"Barra de menu" = "Menu bar";
 "Ver em qual tela" = "Which screen to preview";
 "Monitor" = "Display";
 "MacBook com notch" = "MacBook with a notch";
+"sem leitura" = "no reading";
 "Quem está pior" = "Worst off";
 "agora, %@" = "now, %@";
 "muda sozinho" = "changes on its own";
@@ -916,10 +340,150 @@
 "Mostrar a ilha" = "Show the island";
 "%@ voltou" = "%@ is back";
 "Lugar da ilha na largura da tela" = "Where the island sits across the screen";
+
+/* UI/Window/UsageScreen.swift */
+"Lendo seus tokens…" = "Reading your tokens…";
+"Nenhum token contado ainda." = "No tokens counted yet.";
+"A primeira leitura das conversas do Claude Code pode levar alguns segundos." = "The first read of your Claude Code conversations can take a few seconds.";
+"Contam tokens as contas do Claude Code, Codex, Cursor, Devin e OpenCode. O OkTally não inventa tokens a partir de cotas." = "Claude Code, Codex, Cursor, Devin and OpenCode accounts report tokens. OkTally doesn't make up tokens from quotas.";
+"Voltar ao período" = "Back to the period";
+"Hoje" = "Today";
+"12 meses" = "12 months";
+"Lendo agora: %@." = "Reading now: %@.";
+"Sem leitura de tokens agora: %@." = "No token reading right now: %@.";
+"%@ não informa tokens." = "%@ doesn't report tokens.";
+"%@ não informam tokens." = "%@ don't report tokens.";
+"Toque numa cor para ver só ela" = "Click a color to see only it";
+"Ver todos" = "See all";
+"Num dia comum: %@" = "On a usual day: %@";
+"Numa semana comum: %@" = "In a usual week: %@";
+"30 dias antes: %@" = "The 30 days before: %@";
+"Ver só este" = "See only this one";
+"Tokens por dia" = "Tokens per day";
+"nada" = "nothing";
+"menos" = "less";
+"mais" = "more";
+"O ano, um quadrado por dia" = "The year, one square per day";
+"sem uso" = "no usage";
+"%@: %@ por dia" = "%@: %@ a day";
+"Os maiores dias do %@." = "%@'s biggest days.";
+"Os cinco maiores dias." = "Your five biggest days.";
+"Pagando por uso, seriam %@." = "Pay as you go, it would be %@.";
+"Preço de API em 30 dias, só de quem informa." = "API price for 30 days, only from those who report it.";
+"O que o provedor mediu no ciclo atual." = "What the provider measured in the current cycle.";
+"Preço de API em 30 dias, só de quem informa. No %@, o ciclo atual." = "API price for 30 days, only from those who report it. For %@, the current cycle.";
+"%d%% do %@ foi %@." = "%d%% of %@ was %@.";
+"Num dia comum, %@." = "%@ on a usual day.";
+"O recorde, no mesmo traço, foi %@." = "The record, on the same scale, was %@.";
+
+/* UI/Window/WindowController.swift */
+"Telas" = "Screens";
+
+/* UI/ProviderConnectionInfo.swift */
+"Chave administrativa da Mistral" = "Mistral Admin API key";
+"Os tokens são contados nas conversas do Claude Code deste Mac." = "Tokens are counted from the Claude Code conversations on this Mac.";
+"Lida do app Cursor: com ele logado neste Mac, não há nada a configurar." = "Read from the Cursor app: with it signed in on this Mac, there's nothing to set up.";
+"Sessão própria do OkTally: trocar de conta no Cursor não muda esta. Dura cerca de 60 dias." = "OkTally's own session: switching accounts in Cursor doesn't change this one. It lasts about 60 days.";
+"Lida do Antigravity: com ele logado neste Mac, não há nada a configurar." = "Read from Antigravity: with it signed in on this Mac, there's nothing to set up.";
+"Lida do Devin CLI: com ele logado neste Mac, não há nada a configurar." = "Read from the Devin CLI: with it signed in on this Mac, there's nothing to set up.";
+"Lida do gh CLI: com ele logado neste Mac, não há nada a configurar." = "Read from the gh CLI: with it signed in on this Mac, there's nothing to set up.";
+"Acompanha a assinatura Kimi Code. O saldo da Moonshot é outra conta." = "Follows the Kimi Code subscription. The Moonshot balance is a separate account.";
+"A sessão se renova sozinha. Só pede login de novo se a conta Xiaomi sair de verdade." = "The session renews on its own. It only asks you to sign in again if the Xiaomi account really signs out.";
+"A chave da DeepSeek API acompanha o saldo da conta. A assinatura do chat não é incluída." = "The DeepSeek API key monitors the account balance. Chat subscriptions are not included.";
+"Use uma chave de platform.kimi.ai (Global). O saldo da API é separado da assinatura Kimi Code." = "Use a key from platform.kimi.ai (Global). API balance is separate from your Kimi Code subscription.";
+"Use a chave do GLM Coding Plan da Z.ai Global para acompanhar as cotas de programação e ferramentas." = "Use your Z.ai Global GLM Coding Plan key to monitor coding and tool quotas.";
+"A conexão valida a chave de API da Z.ai Global. O saldo e os gastos por consumo são consultados no portal." = "This connection validates a Z.ai Global API key. Balance and pay-as-you-go spending are available in the portal.";
+"Use uma chave Admin API criada no Backoffice. Ela acompanha gastos e limite mensal da organização; não conecta a assinatura pessoal do chat." = "Use an Admin API key created in the Backoffice. It monitors organization spending and its monthly limit; it does not connect personal chat subscriptions.";
+"Use a chave comum da Mistral API. Para acompanhar gastos da organização, adicione Mistral Organização com a chave Admin API." = "Use a standard Mistral API key. To monitor organization spending, add Mistral Organization with an Admin API key.";
+"Esta chave conecta a Meta Model API. O saldo e o uso total são consultados no portal. O acompanhamento da assinatura Muse Code ainda não está disponível." = "This key connects the Meta Model API. Balance and total usage are available in the portal. Muse Code subscription monitoring is not available yet.";
+"Use uma chave Global: sk-sp- para Coding Plan ou sk-/sk-ws- para API por consumo. A conexão valida o acesso; as cotas e os gastos exigem o console da Alibaba Cloud." = "Use a Global key: sk-sp- for Coding Plan or sk-/sk-ws- for pay-as-you-go API. This connection verifies access; quotas and spending require the Alibaba Cloud console.";
+
+/* UI/UpdateViews.swift */
+"Não deu para verificar agora. Confira a conexão e tente de novo." = "Couldn't check right now. Check your connection and try again.";
+"A versão baixada não tem a assinatura do OkTally e não foi instalada." = "The downloaded version isn't signed by OkTally, so it was not installed.";
+"Mova o OkTally para a pasta Aplicativos para ele poder se atualizar." = "Move OkTally to the Applications folder so it can update itself.";
+"Baixa, confere a assinatura e reinicia o OkTally." = "Downloads it, checks the signature and restarts OkTally.";
+"Baixando %d%%" = "Downloading %d%%";
+"A versão nova está sendo baixada." = "The new version is being downloaded.";
+"%@ pronta · reiniciar" = "%@ ready · restart";
+"Clique para reiniciar já. Com a atualização automática ligada, isso acontece sozinho quando você fechar o menu." = "Click to restart now. With automatic updates on, it happens by itself when you close the menu.";
+"Mova para Aplicativos" = "Move to Applications";
+"Atualização recusada" = "Update refused";
+
+/* UI/WindowLabelCatalog.swift */
+"Sessão 5h" = "5h session";
+"Semanal" = "Weekly";
+"Diário" = "Daily";
+"Opus semanal" = "Weekly Opus";
+"Uso" = "Usage";
+"Ciclo" = "Cycle";
+"Mensal" = "Monthly";
+"Plano" = "Plan";
+"Chat" = "Chat";
+"Autocomplete" = "Autocomplete";
+"Premium" = "Premium";
+"Gasto mensal" = "Monthly spending";
+"Ferramentas mensais" = "Monthly tools";
+"Total mensal" = "Monthly total";
+"Programação mensal" = "Monthly coding";
+"Saldo extra" = "Booster balance";
+"Créditos" = "Credits";
+"Gasto mensal extra" = "Monthly booster spending";
+"Cota de programação %@" = "Coding quota %@";
+
+/* Core/AccountConnectionError.swift */
+"Você entrou em outra conta. Use Adicionar conta para manter as contas e seus históricos separados." = "You signed in to a different account. Use Add account to keep accounts and their histories separate.";
+"Esta chave já pertence a outra conta no OkTally. A conexão atual foi preservada." = "This key already belongs to another account in OkTally. Your current connection was preserved.";
+
+/* Core/AccountLane.swift */
+"cota %@" = "%@ quota";
+"Resta menos" = "Least left";
+"Renova antes" = "Renews first";
+
+/* Core/AccountRemoval.swift */
+"Esta conta vem de um app instalado neste Mac e não pode ser removida." = "This account comes from an app installed on this Mac and can't be removed.";
+"Conta não encontrada." = "Account not found.";
+
+/* Core/AccountTone.swift */
+"Laranja" = "Orange";
+"Âmbar" = "Amber";
+"Amarelo" = "Yellow";
+"Limão" = "Lime";
+"Verde-claro" = "Mint";
+"Verde" = "Green";
+"Ciano" = "Cyan";
+"Azul" = "Blue";
+"Violeta" = "Violet";
+"Roxo" = "Purple";
+"Rosa" = "Pink";
+"Salmão" = "Salmon";
+"Aço" = "Steel";
+"Prata" = "Silver";
+
+/* Core/Localization.swift */
+"Reseta em %@" = "Resets in %@";
+
+/* Core/Moment.swift */
+"amanhã" = "tomorrow";
+"dias" = "days";
+"em %d" = "in %d";
+"em %d dias" = "in %d days";
+"de manhã" = "in the morning";
+"à noite" = "at night";
+"de madrugada" = "in the early hours";
+"à tarde" = "in the afternoon";
+"dia" = "day";
+"agora mesmo" = "just now";
+"há %@" = "%@ ago";
+"%@ e %@" = "%@ and %@";
+
+/* Core/Notice.swift */
 "Só renova %@." = "It only renews %@.";
 "%@ tem sobra." = "%@ has room.";
 "%@ têm sobra." = "%@ have room.";
+"%@ acaba %@" = "%@ runs out %@";
 "%@ não chega até %@" = "%@ won't last until %@";
+"%@ acabou" = "%@ is used up";
 "%@: restam %d%%" = "%@: %d%% left";
 "%@: a sessão acabou" = "%@: the session is used up";
 "%@: restam %d%% da sessão" = "%@: %d%% of the session left";
@@ -947,76 +511,234 @@
 "%@ com pouco saldo" = "%@ is low on credit";
 "%@ pediu login de novo" = "%@ asks you to sign in again";
 "%@ pediu login" = "%@ signed out";
+"O último número bom é de %@." = "The last good number is from %@.";
 "%d dias atrás" = "%d days ago";
-"%@ acaba %@" = "%@ runs out %@";
-"%@ acabou" = "%@ is used up";
+
+/* Core/ProviderAPIError.swift */
+"Ponha a chave de %@ em Contas." = "Add the %@ key in Accounts.";
+"%@ recusou a credencial — conecte a conta novamente." = "%@ rejected the credential — reconnect the account.";
+"%@ respondeu com erro (código %@)." = "%@ returned an error (code %@).";
+"desconhecido" = "unknown";
+"%@ não retornou dados de uso válidos." = "%@ did not return valid usage data.";
+
+/* Core/Scheduler.swift */
+"Sem login. Entre em Contas." = "Signed out. Sign in from Accounts.";
+
+/* Core/Sentences.swift */
+"Tudo chega até a renovação." = "Everything lasts until it renews.";
+"Lendo suas cotas…" = "Reading your quotas…";
+"%@ acabou." = "%@ ran out.";
+"%@ acaba %@." = "%@ runs out %@.";
+"%@ acaba %@, %@ %@." = "%@ runs out %@, %@ %@.";
+"%@ acaba %@, e mais %d antes de renovar." = "%@ runs out %@, and %d more before renewing.";
+"%@: todas com cota." = "%@: all have quota.";
+"%@: %@ sem cota." = "%@: %@ out of quota.";
+"Todas chegam até a renovação." = "Every account lasts until it renews.";
+"%@ acaba antes de renovar." = "%@ runs out before renewing.";
+"%@ acabam antes de renovar." = "%@ run out before renewing.";
+"%d contas acabam antes de renovar." = "%d accounts run out before renewing.";
+"%@: %@ de saldo." = "%@: %@ balance.";
+"%@: sem leitura agora." = "%@: no reading right now.";
+"%@: a sessão acaba %@ e volta %@." = "%@: the session runs out %@ and is back %@.";
+"%@ acabou e volta %@." = "%@ ran out and is back %@.";
+"%@ acaba %@ e volta %@." = "%@ runs out %@ and is back %@.";
+"%@: restam %d%%." = "%@: %d%% left.";
+"%@: vão sobrar %d%% quando renovar, %@." = "%@: %d%% will be left over when it renews %@.";
+"%@ chega justo até renovar, %@." = "%@ just makes it to its renewal %@.";
+"restam %d%%" = "%d%% left";
+"pediu login" = "signed out";
+"não informa a cota" = "does not report quota";
+"sem previsão ainda" = "no forecast yet";
+
+/* Core/Updates/WhatsNew.swift */
+"O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando." = "OkTally now updates itself: it downloads in the background and restarts when you're not using it.";
+"Avisa quando uma cota vai acabar antes de renovar, e diz quem ainda tem sobra." = "It warns you when a quota will run out before it renews, and says who still has quota left.";
+"O histórico de tokens agora fica guardado para sempre." = "Your token history is now kept for good.";
+"Em Preferências, aba Sistema: idioma, abrir junto com o Mac e cotas para os seus agentes." = "In Preferences, System tab: language, open with your Mac, and quotas for your agents.";
+
+/* Core/UsageWords.swift */
+"na semana de %@" = "in the week of %@";
+"esta semana" = "this week";
+"em 30 dias" = "in 30 days";
+"em 90 dias" = "in 90 days";
+"em 12 meses" = "in 12 months";
+"%@: nada %@." = "%@: nothing %@.";
+"Nenhum token %@." = "No tokens %@.";
+"%@: %@ %@." = "%@: %@ %@.";
+"%@ %@." = "%@ %@.";
+"%@ de tokens %@." = "%@ tokens %@.";
+"%@ tokens %@." = "%@ tokens %@.";
+"Quem você mais usou: %@." = "Who you used most: %@.";
+"%@ desde %@" = "%@ since %@";
+"%@ em %@" = "%@ in %@";
+"%@ até %@" = "%@ until %@";
+"O maior dia do %@ foi %@: %@." = "%@'s biggest day was %@: %@.";
+"Seu maior dia foi %@: %@." = "Your biggest day was %@: %@.";
+"Recorde: %d dias seguidos" = "Record: %d days in a row";
+"%d dias seguidos, o seu recorde" = "%d days in a row, your record";
+"%d dias seguidos" = "%d days in a row";
+"%@ é o dia mais forte do %@." = "%@ is %@'s strongest day.";
+"%@ é o seu dia mais forte." = "%@ is your strongest day.";
+
+/* App/AccountsCenter.swift */
+"Sessão do MiMo removida." = "MiMo session removed.";
+"Desconectado." = "Signed out.";
+"Conclua o login no navegador." = "Complete sign-in in your browser.";
+"Validando código…" = "Validating code…";
+"Nenhum login do Claude Code encontrado." = "No Claude Code login found.";
+"Conclua o login no navegador — o OkTally espera por até 20 minutos." = "Finish signing in in the browser — OkTally waits up to 20 minutes.";
+"Pedindo um código…" = "Asking for a code…";
+"Digite o código no navegador para continuar." = "Enter the code in the browser to continue.";
+"Verificando a conta Kiro…" = "Checking the Kiro account…";
+"Testando a chave…" = "Testing the key…";
+"Não deu para guardar a chave: %@" = "Could not save the key: %@";
+"Chave removida." = "Key removed.";
+"Não deu para remover a chave: %@" = "Could not remove the key: %@";
+"Identificando a conta…" = "Identifying the account…";
+"%@ já está no OkTally. Nada foi adicionado." = "%@ is already in OkTally. Nothing was added.";
+"Esta conta já está no OkTally. Nada foi adicionado." = "This account is already in OkTally. Nothing was added.";
+"Não foi possível adicionar a conta." = "Couldn't add the account.";
+
+/* App/AgentSkill.swift */
 "Já existe outra skill em %@." = "There is already another skill at %@.";
-"Nenhum aviso ligado." = "No warnings on.";
-"Um aviso ligado." = "One warning on.";
-"Todos os avisos ligados." = "All warnings on.";
-"%d avisos ligados." = "%d warnings on.";
-"Quando uma cota não for chegar até a renovação" = "When a quota won't last until it renews";
-"Uma vez por cota, com a hora em que acaba" = "Once per quota, with the time it runs out";
-"Quando restar pouco" = "When little is left";
-"Arraste os dois cortes" = "Drag the two marks";
-"Quando uma cota voltar" = "When a quota is back";
-"Bom para quem está esperando a sessão de 5 h" = "Good when you are waiting for the 5 h session";
-"Quando for sobrar cota sem uso" = "When quota will go unused";
-"12 horas antes de renovar" = "12 hours before it renews";
-"Quando um saldo ficar abaixo de %@" = "When a balance drops below %@";
-"Diminuir" = "Decrease";
-"Aumentar" = "Increase";
-"Quando um login cair" = "When an account signs out";
-"Com o botão para entrar de novo" = "With a button to sign in again";
-"OpenRouter, DeepSeek e Moonshot" = "OpenRouter, DeepSeek and Moonshot";
-"Segundo aviso" = "Second warning";
-"Primeiro aviso" = "First warning";
-"100% cheia" = "100% full";
-"Tema" = "Theme";
-"Igual ao Mac" = "Same as the Mac";
-"Escuro" = "Dark";
-"Claro" = "Light";
-"A cor das barras mostra" = "Bar color shows";
-"De quem é" = "Whose it is";
-"Quanto resta" = "How much is left";
-"Ilha e barra de menu" = "Island and menu bar";
-"Esta cópia não se atualiza" = "This copy does not update itself";
-"Sair do OkTally" = "Quit OkTally";
-"Cor de cada conta" = "Color of each account";
-"Voltar ao padrão" = "Back to default";
-"Cor em cada nível" = "Color at each level";
-"Novo ponto" = "New point";
-"Arraste um ponto para mudar o nível. Clique nele para trocar a cor, ou com o botão direito para tirá-lo." = "Drag a point to change its level. Click it to change the color, or right-click to remove it.";
-"Trocar a cor…" = "Change the color…";
-"Tirar este ponto" = "Remove this point";
-"Nenhum agente encontrado neste Mac. Serve para o Claude Code e o Codex." = "No agent found on this Mac. It works with Claude Code and Codex.";
-"O %@ passa a ver quanto resta em cada conta antes de escolher um modelo. Não precisa copiar nada." = "%@ can see how much is left in each account before choosing a model. Nothing to copy.";
-"Baixa em segundo plano e reinicia quando nenhuma janela dele estiver aberta." = "Downloads in the background and restarts when none of its windows is open.";
-"O que mudou" = "What changed";
-"É assim que chega" = "This is how it arrives";
-"Com tudo desligado, você só descobre abrindo o menu." = "With everything off, you only find out by opening the menu.";
-"%@ passa a ver quanto resta em cada conta antes de escolher um modelo. Não precisa copiar nada." = "%@ gets to see how much is left in each account before choosing a model. Nothing to copy.";
-"%@ passam a ver quanto resta em cada conta antes de escolher um modelo. Não precisa copiar nada." = "%@ get to see how much is left in each account before choosing a model. Nothing to copy.";
-"Cursor, Claude Code, Devin e outros programas que já estão logados aqui." = "Cursor, Claude Code, Devin and other apps already signed in here.";
-"Elas já estão logadas em outros apps. Toque para deixar alguma de fora." = "They are already signed in to other apps. Click one to leave it out.";
-"Claude, Codex e SuperGrok entram pelo navegador. OpenRouter e outros, com uma chave. Dá para fazer depois." = "Claude, Codex and SuperGrok sign in with the browser. OpenRouter and others use a key. You can do it later.";
-"Adicionar outra" = "Add another";
-"Procurando contas neste Mac…" = "Looking for accounts on this Mac…";
-"Nenhuma conta neste Mac ainda." = "No accounts on this Mac yet.";
-"Achei uma conta neste Mac." = "Found one account on this Mac.";
-"Achei %d contas neste Mac." = "Found %d accounts on this Mac.";
-"Continuar sem ligar" = "Continue without any";
-"Ligar uma" = "Connect one";
-"Ligar as %d" = "Connect %d";
-"no app Cursor" = "in the Cursor app";
-"usa o login do Cursor" = "uses the Cursor sign-in";
-"no GitHub CLI" = "in the GitHub CLI";
-"no app Antigravity" = "in the Antigravity app";
-"no Devin CLI" = "in the Devin CLI";
-"no Claude Code" = "in Claude Code";
-"no OpenCode" = "in OpenCode";
-"Uma conta, sem leitura agora." = "One account, no reading right now.";
-"%d contas, uma sem leitura agora." = "%d accounts, one without a reading right now.";
-"%d contas, %d sem leitura agora." = "%d accounts, %d without a reading right now.";
-"A leitura de agora não veio." = "The latest reading didn't come.";
-"Créditos" = "Credits";
+
+/* App/AppModel+Lanes.swift */
+"Mistral Organização" = "Mistral Organization";
+
+/* App/AppModel.swift */
+"Análise" = "Analytics";
+
+/* App/OkTallyApp.swift */
+"Ajustes…" = "Settings…";
+
+/* Auth/DeviceCodeFlow.swift */
+"Falha ao iniciar login por código de dispositivo (código %@)." = "Failed to start device-code login (code %@).";
+"Login negado pelo usuário." = "Login denied by the user.";
+"Código de dispositivo expirou — tente novamente." = "Device code expired — try again.";
+"Resposta inválida do servidor de autenticação." = "Invalid response from the authentication server.";
+
+/* Auth/KiroAccountImport.swift */
+"Esta sessão pertence a outra conta Kiro. Use Adicionar conta → Kiro para acompanhá-la separadamente." = "This session belongs to a different Kiro account. Use Add account → Kiro to track it separately.";
+"O Kiro não informou a identidade desta sessão. Entre novamente no Kiro e tente importar." = "Kiro did not provide this session's identity. Sign in to Kiro again and retry importing.";
+
+/* Auth/OAuthManager.swift */
+"Falha na troca do código OAuth (código %@)." = "OAuth code exchange failed (code %@).";
+"Sessão expirada e sem refresh token — entre novamente." = "Session expired with no refresh token — sign in again.";
+"Falha ao renovar a sessão (código %@) — entre novamente." = "Failed to renew the session (code %@) — sign in again.";
+"Login expirou — tente novamente." = "Login timed out — try again.";
+"A porta %d está em uso — feche o outro app que faz login e tente de novo." = "Port %d is in use — close the other app performing a login and try again.";
+
+/* Auth/SecretStore.swift */
+"Falha ao gravar chave de API no Keychain (status %d)." = "Failed to save the API key to the Keychain (status %d).";
+"Falha ao remover chave de API do Keychain (status %d)." = "Failed to remove the API key from the Keychain (status %d).";
+
+/* Plugins/Antigravity/AntigravityUsageProvider.swift */
+"Antigravity não detectado — instale/entre no IDE Antigravity para acompanhar o uso." = "Antigravity not detected — install/sign in to the Antigravity IDE to track usage.";
+"Login do Antigravity recusado — entre novamente no IDE." = "Antigravity login rejected — sign in to the IDE again.";
+"Antigravity respondeu HTTP %d." = "Antigravity returned HTTP %d.";
+
+/* Plugins/CatalogConnectionProvider.swift */
+"Conexão da API validada. O saldo e o uso por consumo ficam no portal da Z.ai; as cotas do Coding Plan têm conexão separada." = "API connection verified. Balance and pay-as-you-go usage are available in the Z.ai portal; Coding Plan quotas use a separate connection.";
+"Conexão da API validada. Para acompanhar gastos, adicione Mistral Organização com uma chave administrativa." = "API connection verified. To monitor spending, add Mistral Organization with an Admin API key.";
+
+/* Plugins/Claude/ClaudeCredentialProvider.swift */
+"Credenciais do Claude Code não encontradas — faça login com `claude login` no terminal." = "Claude Code credentials not found — sign in with `claude login` in the terminal.";
+"Credenciais do Claude Code em formato inesperado." = "Claude Code credentials are in an unexpected format.";
+
+/* Plugins/Claude/ClaudeUsageAPIClient.swift */
+"Claude respondeu com erro (código %@)." = "Claude returned an error (code %@).";
+
+/* Plugins/Codex/CodexUsageAPIClient.swift */
+"Codex respondeu com erro (código %@)." = "Codex returned an error (code %@).";
+
+/* Plugins/Copilot/CopilotUsageProvider.swift */
+"Copilot não detectado — nenhum login do Copilot ou gh CLI neste Mac." = "Copilot not detected — no Copilot or gh CLI login on this Mac.";
+"Token do GitHub recusado — faça login no Copilot ou gh novamente." = "GitHub token rejected — sign in to Copilot or gh again.";
+"GitHub respondeu HTTP %d." = "GitHub returned HTTP %d.";
+
+/* Plugins/Cursor/CursorTokenReader.swift */
+"Reconectar" = "Reconnect";
+
+/* Plugins/Cursor/CursorUsageAPIClient.swift */
+"Cursor não detectado — instale/entre no Cursor para acompanhar o uso." = "Cursor not detected — install or sign in to Cursor to track usage.";
+"Sessão do Cursor encontrada, mas não pôde ser decifrada — aprove o acesso do OkTally no Keychain ou entre no Cursor novamente." = "Cursor session found, but it could not be decrypted — approve OkTally access in Keychain or sign in to Cursor again.";
+"A sessão do Cursor expirou — abra o Cursor para renová-la, ou rode `cursor-agent login` no Terminal para uma sessão de 60 dias que não depende do Cursor aberto." = "Your Cursor session expired — open Cursor to renew it, or run `cursor-agent login` in Terminal for a 60-day session that doesn't need Cursor open.";
+"Cursor respondeu com erro (código %@)." = "Cursor returned an error (code %@).";
+
+/* Plugins/Cursor/GrokBotUsageProvider.swift */
+"Sessão do Cursor temporariamente indisponível." = "Cursor session temporarily unavailable.";
+
+/* Plugins/Devin/DevinUsageProvider.swift */
+"Devin não detectado — instale/entre no Devin CLI para acompanhar o uso." = "Devin not detected — install/sign in to Devin CLI to track usage.";
+"Login do Devin recusado — execute o login do Devin CLI novamente." = "Devin sign-in rejected — run Devin CLI login again.";
+"Devin respondeu HTTP %d." = "Devin returned HTTP %d.";
+
+/* Plugins/Kimi/KimiOAuth.swift */
+"Falha na autorização Kimi Code (HTTP %@)." = "Kimi Code authorization failed (HTTP %@).";
+"O Kimi Code retornou uma autorização inválida." = "Kimi Code returned an invalid authorization response.";
+"O login no Kimi Code foi recusado." = "Kimi Code login was denied.";
+"A autorização do Kimi Code expirou. Entre novamente." = "Kimi Code authorization expired. Sign in again.";
+"A sessão do Kimi Code não pode ser renovada. Entre novamente." = "The Kimi Code session cannot be renewed. Sign in again.";
+"Falha ao consultar a conta Kimi Code (HTTP %@)." = "Kimi Code account lookup failed (HTTP %@).";
+
+/* Plugins/Kimi/KimiUsageProvider.swift */
+"O Kimi Code não forneceu cotas utilizáveis da assinatura ou carteira para esta conta." = "Kimi Code did not provide usable subscription or wallet quotas for this account.";
+
+/* Plugins/Kiro/KiroSessionReader.swift */
+"Sessão do Kiro CLI não encontrada. Faça login no Kiro CLI e tente importar novamente." = "Kiro CLI session not found. Sign in to Kiro CLI, then retry the import.";
+"Sessão do Kiro IDE não encontrada. Entre no Kiro e tente novamente." = "Kiro IDE session not found. Sign in to Kiro and try again.";
+"Esta sessão do Kiro não expõe o registro OIDC necessário. Logins Social/Builder ID ainda não podem ser importados por esta versão." = "This Kiro session does not expose the required OIDC registration. Social/Builder ID sign-ins cannot be imported by this version.";
+"A sessão do Kiro CLI está incompleta. Faça login novamente no Kiro CLI e tente importar." = "The Kiro CLI session is incomplete. Sign in again in Kiro CLI, then retry the import.";
+
+/* Plugins/Kiro/KiroUsageProvider.swift */
+"A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho." = "Your Kiro session expired — sign in to Kiro (IDE or CLI) and OkTally picks it up automatically.";
+"O IDE Kiro não oferece uma sessão copiável com segurança. Importe a sessão pelo Kiro CLI." = "The Kiro IDE does not expose a safely importable session. Import the session from Kiro CLI.";
+
+/* Plugins/Meta/MetaAPIUsageProvider.swift */
+"Conexão validada. Saldo e uso da Meta API devem ser consultados no portal da Meta." = "Connection verified. Check Meta API balance and usage in the Meta portal.";
+"Conexão validada. Muse Spark não aparece entre os modelos disponíveis nesta chave." = "Connection verified. Muse Spark is not listed among the models available to this key.";
+
+/* Plugins/Meta/MuseUsageProvider.swift */
+"A assinatura Muse está conectada, mas este host ainda não observou uso. Nenhuma chamada de modelo foi feita para preencher as cotas." = "The Muse subscription is connected, but this host has not observed usage yet. No model call has been made to populate the quotas.";
+"Último uso de assinatura observado pelo Muse; não é uma consulta de cota ao vivo." = "Latest subscription usage observed by Muse; not a live quota query.";
+"O monitoramento de assinatura exige login da conta Meta no Muse Code. Chaves da Meta Model API são pay-as-you-go e não expõem esta cota." = "Subscription monitoring requires signing in to the Meta account in Muse Code. Meta Model API keys are pay-as-you-go and do not expose this quota.";
+"O Muse retornou uma observação de uso inválida." = "Muse returned an invalid usage observation.";
+"Não foi possível iniciar o host local do Muse para ler a última observação de uso." = "Could not start the local Muse host to read the latest usage observation.";
+"O host local do Muse recusou a leitura de uso." = "The local Muse host refused the usage read.";
+"O arquivo selecionado não é uma credencial Muse em JSON de texto simples compatível." = "The selected file is not a compatible plaintext JSON Muse credential.";
+
+/* Plugins/MiMo/MiMoWebSession.swift */
+"Sessão do MiMo expirada — entre novamente." = "MiMo session expired — sign in again.";
+"MiMo ainda não retornou o uso — abra o painel do plano e aguarde." = "MiMo hasn't returned usage yet — open the plan dashboard and wait.";
+"Renovando a sessão do MiMo — o próximo ciclo deve voltar." = "Renewing the MiMo session — the next cycle should recover.";
+"Faça login e abra o painel do plano; depois clique em Concluir." = "Sign in and open the plan dashboard, then click Done.";
+"Entrar no MiMo" = "Sign in to MiMo";
+"Atualizar" = "Refresh";
+
+/* Plugins/MiniMax/MiniMaxAPIClient.swift */
+"Ponha a chave do MiniMax em Contas." = "Add the MiniMax key in Accounts.";
+"MiniMax respondeu com erro (código %@)." = "MiniMax returned an error (code %@).";
+
+/* Plugins/Mistral/MistralUsageProvider.swift */
+"Gastos e limite de consumo da organização Mistral. As cotas da assinatura pessoal não são incluídas." = "Mistral organization spending and usage limit. Personal subscription quotas are not included.";
+
+/* Plugins/OpenCode/OpenCodeLocalEstimator.swift */
+"total" = "total";
+
+/* Plugins/OpenCode/OpenCodeUsageProvider.swift */
+"OpenCode não detectado — o banco local de uso (opencode.db) não foi encontrado." = "OpenCode not detected — the local usage database (opencode.db) was not found.";
+
+/* Plugins/OpenRouter/OpenRouterAPIClient.swift */
+"Ponha a chave do OpenRouter em Contas." = "Add the OpenRouter key in Accounts.";
+"OpenRouter respondeu com erro (código %@)." = "OpenRouter returned an error (code %@).";
+
+/* Plugins/Qwen/QwenUsageProvider.swift */
+"Conexão validada. O uso do Coding Plan não é exposto por API key; consulte o console da Alibaba Cloud." = "Connection verified. Coding Plan usage is not exposed through an API key; check the Alibaba Cloud console.";
+"Conexão validada. O catálogo e os limites de taxa não representam gasto ou saldo PAYG; consulte o console da Alibaba Cloud." = "Connection verified. The catalog and rate limits do not represent PAYG spending or balance; check the Alibaba Cloud console.";
+
+/* Plugins/SuperGrok/SuperGrokAPIClient.swift */
+"SuperGrok respondeu com erro (código %@)." = "SuperGrok returned an error (code %@).";
+"Não foi possível confirmar a identidade da conta SuperGrok." = "Could not confirm the SuperGrok account identity.";
+
+/* Plugins/Zai/ZaiUsageProvider.swift */
+"Uso informado pela Z.ai; a API não informou a renovação de algumas cotas." = "Usage reported by Z.ai; the API did not supply renewal times for some quotas.";

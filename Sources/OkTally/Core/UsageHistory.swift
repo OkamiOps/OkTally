@@ -8,17 +8,8 @@ struct UsageHistoryPoint: Equatable {
     var resetAt: Date?
 }
 
-/// Turns persisted snapshots into a plottable series. "Worst" mirrors the popover's card
-/// logic: at each point in time, the window closest to its limit is the one the owner
-/// cares about, so the series tracks max used% across windows.
+/// Turns persisted snapshots into the series one forecast is computed from.
 enum UsageHistory {
-    static func worstUsedSeries(_ snapshots: [ProviderSnapshot]) -> [UsageHistoryPoint] {
-        snapshots.compactMap { snapshot in
-            let worst = snapshot.quotas.compactMap { $0.shape.usedPercent }.max()
-            return worst.map { UsageHistoryPoint(date: snapshot.fetchedAt, usedPercent: $0) }
-        }
-    }
-
     /// Extracts one real quota window from one provider and one renewal cycle. Reset dates
     /// may differ by up to a minute because upstream providers can serialize the same reset
     /// with slightly different precision on successive polls.

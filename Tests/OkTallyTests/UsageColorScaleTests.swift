@@ -261,3 +261,11 @@ final class UsageColorScaleTests: XCTestCase {
 
     // MARK: - O ponto único do app
 }
+
+private extension UsageRGB {
+    /// Contraste da WCAG.
+    func contrastRatio(with other: UsageRGB) -> Double {
+        let a = relativeLuminance, b = other.relativeLuminance
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+}

@@ -111,11 +111,6 @@ extension UsageRGB {
         return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
     }
 
-    func contrastRatio(with other: UsageRGB) -> Double {
-        let a = relativeLuminance, b = other.relativeLuminance
-        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
-    }
-
     /// Escurece (só o brilho) até a luminância cair para `target`, no máximo.
     ///
     /// Existe porque a escala tem tons CLAROS (o amarelo e o verde) que o app precisa

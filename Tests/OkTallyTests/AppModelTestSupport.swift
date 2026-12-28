@@ -78,3 +78,7 @@ extension AccountsCenter.Services {
               device: DeviceCodeFlow(tokenStore: tokens), mimo: FakeMiMoSession(), isReadyHere: { readyHere.contains($0) }, openURL: { _ in })
     }
 }
+
+extension TokenAnalytics {
+    func tokens(onDay day: String) -> Int? { dailyBuckets.first { $0.day == day }?.tokens }
+}

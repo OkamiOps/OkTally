@@ -10,19 +10,8 @@ import Foundation
 extension TokenAnalytics {
     init?(codexProfileJSON data: Data) {
         guard let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-              let stats = json["stats"] as? [String: Any] else { return nil }
-        let lifetime = Self.int(stats["lifetime_tokens"] ?? stats["lifetimeTokens"])
-        let peak = Self.int(stats["peak_daily_tokens"] ?? stats["peakDailyTokens"])
-        let buckets = Self.decodeBuckets(stats["daily_usage_buckets"] ?? stats["dailyUsageBuckets"])
-        if lifetime == nil && peak == nil && buckets.isEmpty { return nil }
-        self.init(
-            lifetimeTokens: lifetime,
-            peakDailyTokens: peak,
-            currentStreakDays: Self.int(stats["current_streak_days"] ?? stats["currentStreakDays"]),
-            longestStreakDays: Self.int(stats["longest_streak_days"] ?? stats["longestStreakDays"]),
-            longestRunningTurnSeconds: Self.int(stats["longest_running_turn_sec"] ?? stats["longestRunningTurnSec"]),
-            dailyBuckets: buckets
-        )
+              let stats = json["stats"] as? [String: Any], !stats.isEmpty else { return nil }
+        self.init(dailyBuckets: Self.decodeBuckets(stats["daily_usage_buckets"] ?? stats["dailyUsageBuckets"]))
     }
 
     private static func decodeBuckets(_ value: Any?) -> [DailyTokens] {

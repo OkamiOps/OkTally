@@ -67,10 +67,6 @@ final class AppModel: ObservableObject {
         orderedProviders.map(\.id).filter { analyticsLoaders[$0] != nil }
     }
 
-    var aggregatedAnalytics: TokenAnalytics? {
-        TokenAnalytics.aggregate(analyticsProviderIds.compactMap { analyticsByProvider[$0] })
-    }
-
     /// Melhor custo disponível para uma conta. O custo do analytics é preferido porque
     /// carrega origem/período (ex.: custo medido do OpenCode ou ciclo do Cursor); a
     /// estimativa antiga por `usageDetail` fica como fallback para fontes ainda sem

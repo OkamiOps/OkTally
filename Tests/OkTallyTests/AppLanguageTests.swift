@@ -25,33 +25,44 @@ final class AppLanguageTests: XCTestCase {
 
     func test_text_comesInTheCurrentLanguage() {
         AppLanguage.current = .portuguese
-        XCTAssertEqual(L("Preferências"), "Preferências")
-        XCTAssertEqual(LF("Reseta em %@", "3h"), "Reseta em 3h")
+        XCTAssertEqual(L("Ajustes"), "Ajustes")
+        XCTAssertEqual(LF("renova em %@", "3 h"), "renova em 3 h")
 
         AppLanguage.current = .english
-        XCTAssertEqual(L("Preferências"), "Preferences")
-        XCTAssertEqual(LF("Reseta em %@", "3h"), "Resets in 3h")
+        XCTAssertEqual(L("Ajustes"), "Settings")
+        XCTAssertEqual(LF("renova em %@", "3 h"), "renews in 3 h")
+    }
+
+    private func sources() throws -> [(name: String, code: String)] {
+        let folder = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appending(path: "Sources/OkTally")
+        let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
+        XCTAssertGreaterThan(files.count, 100)
+        return try files.map { ($0.lastPathComponent, try String(contentsOf: $0, encoding: .utf8)) }
+    }
+
+    /// O texto saiu da tela: a tradução dele sai também.
+    func test_noTranslationOutlivesItsText() throws {
+        let code = try sources().map(\.code).joined(), table = try XCTUnwrap(AppLanguage.englishTable.url(forResource: "Localizable", withExtension: "strings"))
+        let keys = try XCTUnwrap(NSDictionary(contentsOf: table) as? [String: String]).keys
+        XCTAssertGreaterThan(keys.count, 300)
+        XCTAssertEqual(keys.filter { !code.contains("\"" + $0.replacingOccurrences(of: "\"", with: "\\\"").replacingOccurrences(of: "\n", with: "\\n") + "\"") }.sorted(), [])
     }
 
     /// Texto novo sem tradução aparece em português no meio da tela em inglês, e ninguém
     /// percebe até alguém abrir aquela tela. Aqui falha antes.
     func test_everyTextOnScreenHasAnEnglishVersion() throws {
-        let sources = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appending(path: "Sources/OkTally")
         let call = #/\b(?:LF?|text)\(\s*"((?:[^"\\]|\\.)*)"/#
-        let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)?
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
-        XCTAssertGreaterThan(files.count, 100)
-
         let missing = "\u{0}sem tradução"
         var untranslated: [String] = []
-        for file in files {
-            for match in try String(contentsOf: file, encoding: .utf8).matches(of: call) {
+        for file in try sources() {
+            for match in file.code.matches(of: call) {
                 let key = String(match.1).replacingOccurrences(of: "\\\"", with: "\"").replacingOccurrences(of: "\\n", with: "\n")
                 // Só formatação ("%@: %@") não tem o que traduzir.
                 guard key.replacing(#/%[@\d.]*[a-z]?/#, with: "").contains(where: \.isLetter) else { continue }
                 if AppLanguage.englishTable.localizedString(forKey: key, value: missing, table: nil) == missing {
-                    untranslated.append("\(file.lastPathComponent): \(key)")
+                    untranslated.append("\(file.name): \(key)")
                 }
             }
         }
@@ -98,10 +109,10 @@ final class AppLanguageTests: XCTestCase {
     func test_choosingALanguage_changesTheTextsRightAway() {
         let model = AppModel.forTest()
         model.language = .portuguese
-        XCTAssertEqual(L("Preferências"), "Preferências")
+        XCTAssertEqual(L("Ajustes"), "Ajustes")
 
         model.language = .english
-        XCTAssertEqual(L("Preferências"), "Preferences")
+        XCTAssertEqual(L("Ajustes"), "Settings")
 
         model.language = nil
         XCTAssertEqual(AppLanguage.current, .automatic())

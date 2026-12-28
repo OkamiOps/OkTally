@@ -20,14 +20,11 @@ enum AnalyticsCostKind: Equatable {
     case metered
     /// Estimativa de equivalência de API calculada por tabela pública de preços.
     case apiEquivalent
-    /// Agregação misturando origens diferentes.
-    case mixed
 }
 
 enum AnalyticsCostPeriod: Equatable {
     case last30Days
     case billingCycle
-    case mixed
 }
 
 /// Custo associado ao analytics de uma fonte. Não é fatura: quota de assinatura,
@@ -37,30 +34,11 @@ struct AnalyticsCostSummary: Equatable {
     let amountUSD: Decimal
     let kind: AnalyticsCostKind
     let period: AnalyticsCostPeriod
-
-    static func aggregate(_ costs: [AnalyticsCostSummary]) -> AnalyticsCostSummary? {
-        guard !costs.isEmpty else { return nil }
-        let amount = costs.reduce(Decimal(0)) { $0 + $1.amountUSD }
-        let kinds = Set(costs.map { $0.kind })
-        let periods = Set(costs.map { $0.period })
-        return AnalyticsCostSummary(
-            amountUSD: amount,
-            kind: kinds.count == 1 ? costs[0].kind : .mixed,
-            period: periods.count == 1 ? costs[0].period : .mixed
-        )
-    }
 }
 
-/// Estatísticas de uso em tokens de uma fonte qualquer (API do Codex, JSONL local do
-/// Claude Code, banco do OpenCode…). Campos armazenados são opcionais porque só algumas
-/// fontes os fornecem prontos; os `effective*` caem para derivações dos próprios baldes,
-/// então toda fonte ganha streaks/pico/total de graça.
+/// Os tokens de uma fonte, dia a dia: a API do Codex, as conversas do Claude Code, o banco do
+/// OpenCode. O resto (recordes, sequências, totais) sai daqui, em `UsageYear`.
 struct TokenAnalytics: Equatable {
-    let lifetimeTokens: Int?
-    let peakDailyTokens: Int?
-    let currentStreakDays: Int?
-    let longestStreakDays: Int?
-    let longestRunningTurnSeconds: Int?
     /// Custo conhecido da fonte, com origem e período explícitos. Ausente quando o
     /// provedor não expõe custo e não há base honesta para estimá-lo.
     let cost: AnalyticsCostSummary?
@@ -70,175 +48,18 @@ struct TokenAnalytics: Equatable {
     /// Ordenado por dia ascendente.
     let dailyBuckets: [DailyTokens]
 
-    init(
-        lifetimeTokens: Int? = nil,
-        peakDailyTokens: Int? = nil,
-        currentStreakDays: Int? = nil,
-        longestStreakDays: Int? = nil,
-        longestRunningTurnSeconds: Int? = nil,
-        cost: AnalyticsCostSummary? = nil,
-        usageDetails: [UsageDetail]? = nil,
-        dailyBuckets: [DailyTokens]
-    ) {
-        self.lifetimeTokens = lifetimeTokens
-        self.peakDailyTokens = peakDailyTokens
-        self.currentStreakDays = currentStreakDays
-        self.longestStreakDays = longestStreakDays
-        self.longestRunningTurnSeconds = longestRunningTurnSeconds
+    init(cost: AnalyticsCostSummary? = nil, usageDetails: [UsageDetail]? = nil, dailyBuckets: [DailyTokens]) {
         self.cost = cost
         self.usageDetails = usageDetails
         self.dailyBuckets = dailyBuckets.sorted { $0.day < $1.day }
     }
 
-    // MARK: - Valores efetivos (armazenado ou derivado dos baldes)
-
-    /// Total da fonte quando ela sabe o lifetime real (Codex); senão a soma do que foi
-    /// coletado localmente — um piso honesto, não o histórico completo.
-    var effectiveLifetimeTokens: Int? {
-        if let lifetimeTokens { return lifetimeTokens }
-        let sum = dailyBuckets.reduce(0) { $0 + $1.tokens }
-        return sum > 0 ? sum : nil
-    }
-
-    var effectivePeakDailyTokens: Int? {
-        if let peakDailyTokens { return peakDailyTokens }
-        return dailyBuckets.map(\.tokens).max().flatMap { $0 > 0 ? $0 : nil }
-    }
-
-    /// Streak atual: dias consecutivos com uso terminando hoje — ou ontem, se hoje ainda
-    /// não teve uso (semântica GitHub).
-    func effectiveCurrentStreakDays(now: Date = Date()) -> Int? {
-        if let currentStreakDays { return currentStreakDays }
-        let active = activeDaySet()
-        guard !active.isEmpty else { return nil }
-        let calendar = Calendar(identifier: .gregorian)
-        var cursor = calendar.startOfDay(for: now)
-        if !active.contains(Self.dayKey(cursor)) {
-            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: cursor),
-                  active.contains(Self.dayKey(yesterday)) else { return 0 }
-            cursor = yesterday
-        }
-        var streak = 0
-        while active.contains(Self.dayKey(cursor)) {
-            streak += 1
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
-            cursor = previous
-        }
-        return streak
-    }
-
-    var effectiveLongestStreakDays: Int? {
-        if let longestStreakDays { return longestStreakDays }
-        let days = dailyBuckets.filter { $0.tokens > 0 }.compactMap { Self.date(fromDay: $0.day) }.sorted()
-        guard !days.isEmpty else { return nil }
-        let calendar = Calendar(identifier: .gregorian)
-        var longest = 1, current = 1
-        for (previous, next) in zip(days, days.dropFirst()) {
-            let gap = calendar.dateComponents([.day], from: previous, to: next).day ?? .max
-            current = gap == 1 ? current + 1 : 1
-            longest = max(longest, current)
-        }
-        return longest
-    }
-
-    // MARK: - Consultas
-
     func withCost(_ cost: AnalyticsCostSummary) -> TokenAnalytics {
-        copy(cost: cost, days: dailyBuckets)
+        TokenAnalytics(cost: cost, usageDetails: usageDetails, dailyBuckets: dailyBuckets)
     }
 
     func withDays(_ days: [DailyTokens]) -> TokenAnalytics {
-        copy(cost: cost, days: days)
-    }
-
-    private func copy(cost: AnalyticsCostSummary?, days: [DailyTokens]) -> TokenAnalytics {
-        TokenAnalytics(
-            lifetimeTokens: lifetimeTokens,
-            peakDailyTokens: peakDailyTokens,
-            currentStreakDays: currentStreakDays,
-            longestStreakDays: longestStreakDays,
-            longestRunningTurnSeconds: longestRunningTurnSeconds,
-            cost: cost,
-            usageDetails: usageDetails,
-            dailyBuckets: days
-        )
-    }
-
-    func tokens(onDay day: String) -> Int? {
-        dailyBuckets.first { $0.day == day }?.tokens
-    }
-
-    func tokensLast30Days(now: Date = Date()) -> Int {
-        let first = Calendar(identifier: .gregorian).date(byAdding: .day, value: -29, to: now).map(Self.dayKey) ?? ""
-        return dailyBuckets.filter { $0.day >= first }.reduce(0) { $0 + $1.tokens }
-    }
-
-    // MARK: - Agregação
-
-    /// Soma várias fontes num painel só: baldes somados por dia; lifetime = soma dos
-    /// efetivos; pico/streaks recalculados sobre os baldes somados (o pico agregado num
-    /// mesmo dia pode superar o pico individual de qualquer fonte); tarefa mais longa =
-    /// máximo entre as fontes.
-    static func aggregate(_ sources: [TokenAnalytics]) -> TokenAnalytics? {
-        let nonEmpty = sources.filter { !$0.dailyBuckets.isEmpty || $0.effectiveLifetimeTokens != nil }
-        guard !nonEmpty.isEmpty else { return nil }
-        var byDay: [String: Int] = [:]
-        for source in nonEmpty {
-            for bucket in source.dailyBuckets {
-                byDay[bucket.day, default: 0] += bucket.tokens
-            }
-        }
-        let buckets = byDay.map { DailyTokens(day: $0.key, tokens: $0.value) }.sorted { $0.day < $1.day }
-        let lifetimes = nonEmpty.compactMap(\.effectiveLifetimeTokens)
-        let usageDetails = nonEmpty.flatMap { $0.usageDetails ?? [] }
-        return TokenAnalytics(
-            lifetimeTokens: lifetimes.isEmpty ? nil : lifetimes.reduce(0, +),
-            peakDailyTokens: nil,
-            currentStreakDays: nil,
-            longestStreakDays: nil,
-            longestRunningTurnSeconds: nonEmpty.compactMap(\.longestRunningTurnSeconds).max(),
-            cost: AnalyticsCostSummary.aggregate(nonEmpty.compactMap(\.cost)),
-            usageDetails: usageDetails.isEmpty ? nil : usageDetails,
-            dailyBuckets: buckets
-        )
-    }
-
-    // MARK: - Formatação
-
-    /// "1.2K" / "3.4M" / "2.2B" — escala compacta do painel de referência.
-    static func compactTokens(_ value: Int) -> String {
-        let v = Double(value)
-        let absV = abs(v)
-        func trim(_ s: String) -> String {
-            s.replacingOccurrences(of: ".0B", with: "B")
-                .replacingOccurrences(of: ".0M", with: "M")
-                .replacingOccurrences(of: ".0K", with: "K")
-        }
-        if absV >= 1_000_000_000 { return trim(String(format: "%.1fB", v / 1_000_000_000)) }
-        if absV >= 1_000_000 { return trim(String(format: "%.1fM", v / 1_000_000)) }
-        if absV >= 1_000 { return trim(String(format: "%.1fK", v / 1_000)) }
-        return "\(value)"
-    }
-
-    /// Valores de uso medidos pelos provedores podem passar de centenas de dólares;
-    /// compactar a fração evita que o chip domine a linha sem esconder a ordem de grandeza.
-    static func costLabel(_ cost: AnalyticsCostSummary) -> String {
-        let amount = (cost.amountUSD as NSDecimalNumber).doubleValue
-        let digits = abs(amount) >= 100 ? 0 : 2
-        let number = "$" + String(format: "%.\(digits)f", amount)
-        switch cost.kind {
-        case .metered: return number
-        case .apiEquivalent, .mixed: return "≈" + number
-        }
-    }
-
-    static func durationLabel(_ seconds: Int) -> String {
-        let hours = seconds / 3600
-        let minutes = (seconds % 3600) / 60
-        let secs = seconds % 60
-        if hours > 0 { return "\(hours)h \(minutes)m" }
-        if minutes > 0 { return "\(minutes)m \(secs)s" }
-        return "\(secs)s"
+        TokenAnalytics(cost: cost, usageDetails: usageDetails, dailyBuckets: days)
     }
 
     // MARK: - Datas
@@ -255,9 +76,5 @@ struct TokenAnalytics: Equatable {
         fmt.locale = Locale(identifier: "en_US_POSIX")
         fmt.dateFormat = "yyyy-MM-dd"
         return fmt.date(from: day)
-    }
-
-    private func activeDaySet() -> Set<String> {
-        Set(dailyBuckets.filter { $0.tokens > 0 }.map(\.day))
     }
 }

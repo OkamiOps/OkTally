@@ -17,7 +17,7 @@ final class AppModelTokenHistoryTests: XCTestCase {
     }
 
     private func analytics(_ days: [String: Int]) -> TokenAnalytics {
-        TokenAnalytics(longestRunningTurnSeconds: 42, dailyBuckets: days.map { DailyTokens(day: $0.key, tokens: $0.value) })
+        TokenAnalytics(cost: AnalyticsCostSummary(amountUSD: 3, kind: .metered, period: .last30Days), dailyBuckets: days.map { DailyTokens(day: $0.key, tokens: $0.value) })
     }
 
     func test_daysTheSourceForgot_stayOnScreen() async {
@@ -29,7 +29,7 @@ final class AppModelTokenHistoryTests: XCTestCase {
 
         let shown = model.analyticsByProvider["claude"]
         XCTAssertEqual(shown?.dailyBuckets, [DailyTokens(day: "2026-11-01", tokens: 100), DailyTokens(day: "2026-12-01", tokens: 60)])
-        XCTAssertEqual(shown?.longestRunningTurnSeconds, 42, "o resto da leitura continua sendo o da fonte")
+        XCTAssertEqual(shown?.cost?.amountUSD, 3, "o resto da leitura continua sendo o da fonte")
     }
 
     func test_sourceThatDisappeared_stillShowsItsHistory() async throws {

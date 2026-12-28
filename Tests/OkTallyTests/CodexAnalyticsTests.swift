@@ -21,16 +21,10 @@ final class CodexAnalyticsTests: XCTestCase {
         """
         let analytics = try XCTUnwrap(TokenAnalytics(codexProfileJSON: Data(json.utf8)))
 
-        XCTAssertEqual(analytics.lifetimeTokens, 2_200_000_000)
-        XCTAssertEqual(analytics.peakDailyTokens, 385_400_000)
-        XCTAssertEqual(analytics.currentStreakDays, 6)
-        XCTAssertEqual(analytics.longestStreakDays, 8)
-        XCTAssertEqual(analytics.longestRunningTurnSeconds, 2673)
         XCTAssertEqual(analytics.dailyBuckets, [
             DailyTokens(day: "2026-08-10", tokens: 1000),
             DailyTokens(day: "2026-08-11", tokens: 79_900_000),
         ])
-        XCTAssertEqual(analytics.tokens(onDay: "2026-08-11"), 79_900_000)
     }
 
     func test_parse_bucketDictionary_andInputOutputFallback() throws {
@@ -52,29 +46,9 @@ final class CodexAnalyticsTests: XCTestCase {
         XCTAssertNil(TokenAnalytics(codexProfileJSON: Data(#"{"stats": {}}"#.utf8)))
     }
 
-    func test_compactTokens() {
-        XCTAssertEqual(TokenAnalytics.compactTokens(950), "950")
-        XCTAssertEqual(TokenAnalytics.compactTokens(1200), "1.2K")
-        XCTAssertEqual(TokenAnalytics.compactTokens(3_400_000), "3.4M")
-        XCTAssertEqual(TokenAnalytics.compactTokens(2_200_000_000), "2.2B")
-        XCTAssertEqual(TokenAnalytics.compactTokens(2_000_000), "2M")
-    }
-
-    func test_durationLabel() {
-        XCTAssertEqual(TokenAnalytics.durationLabel(2673), "44m 33s")
-        XCTAssertEqual(TokenAnalytics.durationLabel(3700), "1h 1m")
-        XCTAssertEqual(TokenAnalytics.durationLabel(42), "42s")
-    }
-
-    /// Trinta dias do calendário, e não os trinta últimos dias com uso: quem usa duas vezes
-    /// por semana veria quatro meses somados como se fossem um.
-    func test_tokensLast30Days_followsTheCalendar() {
-        let now = TokenAnalytics.date(fromDay: "2026-08-30")!.addingTimeInterval(12 * 3600)
-        let analytics = TokenAnalytics(dailyBuckets: [
-            DailyTokens(day: "2026-07-31", tokens: 1000),
-            DailyTokens(day: "2026-08-01", tokens: 100),
-            DailyTokens(day: "2026-08-30", tokens: 200),
-        ])
-        XCTAssertEqual(analytics.tokensLast30Days(now: now), 300)
+    /// Uma conta sem uso respondeu; não é o mesmo que não ter resposta.
+    func test_parse_withoutBuckets_isAnAccountWithoutUse() throws {
+        let analytics = try XCTUnwrap(TokenAnalytics(codexProfileJSON: Data(#"{"stats": {"lifetime_tokens": 0}}"#.utf8)))
+        XCTAssertEqual(analytics.dailyBuckets, [])
     }
 }
