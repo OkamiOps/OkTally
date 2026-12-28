@@ -82,6 +82,8 @@ struct UsageForecastPresentation: Equatable {
         case .noExhaustion:
             return L("Pode acelerar · sem esgotamento previsto neste ritmo")
         case let .collecting(observedHours, _):
+            // "agora de histórico" não diz nada: no primeiro minuto ainda não há o que contar.
+            guard observedHours * 60 >= 1 else { return L("Coletando ritmo") }
             return LF("Coletando ritmo · %@ de histórico", Self.durationText(max(0, observedHours) * 3_600))
         case .unavailable:
             return L("Previsão indisponível para esta janela")

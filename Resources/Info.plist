@@ -4,6 +4,15 @@
 <dict>
 	<key>CFBundleExecutable</key>
 	<string>OkTally</string>
+	<!-- Só para o que o próprio macOS escreve (título dos Ajustes, menus de texto). Os textos do
+	     app seguem AppLanguage. -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>pt</string>
+	</array>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +24,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.14.0</string>
 	<key>CFBundleVersion</key>
-	<string>17</string>
+	<string>18</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
 	<key>LSUIElement</key>

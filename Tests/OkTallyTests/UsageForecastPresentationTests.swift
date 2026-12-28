@@ -29,6 +29,12 @@ final class UsageForecastPresentationTests: XCTestCase {
         )
     }
 
+    func test_primeiroMinuto_naoContaHistoricoQueAindaNaoExiste() {
+        let start = forecast(state: .collecting(observedHours: 0, sampleCount: 1), exhaustionInHours: nil,
+                             ratePerDay: nil, safeRatePerDay: nil)
+        XCTAssertEqual(UsageForecastPresentation(forecast: start, now: now).headline, L("Coletando ritmo"))
+    }
+
     func test_headlinesLocalizadosExplicamCadaEstadoSemPrometerCerteza() {
         XCTAssertEqual(
             UsageForecastPresentation(

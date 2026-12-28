@@ -10,7 +10,9 @@ enum WhatsNew {
     static var lines: [String] {
         [
             L("O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando."),
-            L("Para desligar, ou verificar na hora: Preferências, aba Sistema.")
+            L("Avisa quando uma cota vai acabar antes de renovar, e diz quem ainda tem sobra."),
+            L("O histórico de tokens agora fica guardado para sempre."),
+            L("Em Preferências, aba Sistema: idioma, abrir junto com o Mac e cotas para os seus agentes.")
         ]
     }
 }

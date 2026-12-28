@@ -542,7 +542,9 @@
 "Instalar a %@ agora" = "Install %@ now";
 "Este é um build de desenvolvimento e não se atualiza sozinho." = "This is a development build and does not update itself.";
 "O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando." = "OkTally now updates itself: it downloads in the background and restarts when you're not using it.";
-"Para desligar, ou verificar na hora: Preferências, aba Sistema." = "To turn it off, or check right away: Preferences, System tab.";
+"Avisa quando uma cota vai acabar antes de renovar, e diz quem ainda tem sobra." = "It warns you when a quota will run out before it renews, and says who still has quota left.";
+"O histórico de tokens agora fica guardado para sempre." = "Your token history is now kept for good.";
+"Em Preferências, aba Sistema: idioma, abrir junto com o Mac e cotas para os seus agentes." = "In Preferences, System tab: language, open with your Mac, and quotas for your agents.";
 "Fechar" = "Close";
 
 /* Language */
