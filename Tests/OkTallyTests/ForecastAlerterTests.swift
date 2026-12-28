@@ -23,11 +23,11 @@ final class ForecastAlerterTests: XCTestCase {
     }
 
     private func forecast(used: Double = 66, endsIn hours: Double? = 20, renewsIn: Double = 100,
-                          state: UsageForecastState = .slowDown, window: String = "weekly") -> UsageForecast {
+                          state: UsageForecastState = .slowDown, window: String = "weekly", readHoursAgo: Double = 0) -> UsageForecast {
         let ends = hours.map { now.addingTimeInterval($0 * 3600) }
         let renews = now.addingTimeInterval(renewsIn * 3600)
         return UsageForecast(id: ForecastWindowID(providerId: "claude", windowLabel: window), cadence: .weekly,
-                             currentUsedPercent: used, samples: [], ratePerDay: nil, safeRatePerDay: nil,
+                             currentUsedPercent: used, samples: [UsageHistoryPoint(date: now.addingTimeInterval(-readHoursAgo * 3600), usedPercent: used)], ratePerDay: nil, safeRatePerDay: nil,
                              exhaustionAt: ends, resetAt: renews, gap: ends.map { renews.timeIntervalSince($0) }, state: state)
     }
 
@@ -50,6 +50,15 @@ final class ForecastAlerterTests: XCTestCase {
         await consider(forecast(endsIn: nil, state: .noExhaustion))
         await consider(forecast(used: 100, endsIn: 0))
         XCTAssertEqual(inbox.messages.map(\.title), [])
+    }
+
+    /// O Mac acordou: a última leitura é de ontem, e a de agora ainda está chegando.
+    func test_staysQuiet_untilThereIsAFreshReading() async {
+        await consider(forecast(readHoursAgo: 8))
+        XCTAssertTrue(inbox.messages.isEmpty)
+
+        await consider(forecast())
+        XCTAssertEqual(inbox.messages.count, 1)
     }
 
     func test_staysQuiet_whenTurnedOff_andWarnsOnceTurnedBackOn() async {

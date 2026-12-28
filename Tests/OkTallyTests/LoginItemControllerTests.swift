@@ -11,8 +11,8 @@ final class LoginItemControllerTests: XCTestCase {
         private(set) var openedSettings = 0
 
         func turnOn() throws {
+            if error == nil || stateAfterTurningOn == .needsApproval { state = stateAfterTurningOn }
             if let error { throw error }
-            state = stateAfterTurningOn
         }
         func turnOff() throws { state = .off }
         func openSystemSettings() { openedSettings += 1 }
@@ -61,11 +61,13 @@ final class LoginItemControllerTests: XCTestCase {
 
     func test_blockedInSystemSettings_takesYouThere() {
         item.stateAfterTurningOn = .needsApproval
+        item.error = NSError(domain: "SMAppServiceErrorDomain", code: 1)
         let controller = makeController()
 
         controller.set(true)
 
         XCTAssertEqual(controller.state, .needsApproval)
+        XCTAssertNil(controller.failure, "a tela já diz o que fazer")
         XCTAssertEqual(item.openedSettings, 1)
     }
 

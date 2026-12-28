@@ -31,8 +31,9 @@ final class TokenHistoryStore: TokenHistoryStoring {
                 t.column("providerId", .text).notNull()
                 t.column("day", .text).notNull()
                 t.column("tokens", .integer).notNull()
-                // Os modelos do dia, quando a fonte os separa. Nenhuma tela os lê ainda: ficam
-                // porque depois que a fonte apaga não há de onde tirar o custo de um mês antigo.
+                // Os modelos do dia em JSON (`[UsageDetail]`), quando a fonte os separa. Nada os
+                // lê ainda: ficam porque depois que a fonte apaga não há de onde tirar o custo
+                // de um mês antigo.
                 t.column("models", .blob)
                 t.primaryKey(["providerId", "day"])
             }
@@ -41,19 +42,18 @@ final class TokenHistoryStore: TokenHistoryStoring {
 
     func merge(_ days: [DailyTokens], providerId: String) throws -> [DailyTokens] {
         try dbQueue.write { db in
-            var known: [String: DailyTokens] = [:]
-            for row in try Row.fetchAll(db, sql: "SELECT day, tokens, models FROM token_days WHERE providerId = ?", arguments: [providerId]) {
-                let models = (row["models"] as Data?).flatMap { try? JSONDecoder().decode([UsageDetail].self, from: $0) }
-                known[row["day"]] = DailyTokens(day: row["day"], tokens: row["tokens"], models: models)
+            var known: [String: Int] = [:]
+            for row in try Row.fetchAll(db, sql: "SELECT day, tokens FROM token_days WHERE providerId = ?", arguments: [providerId]) {
+                known[row["day"]] = row["tokens"]
             }
-            for day in days where day.tokens > known[day.day]?.tokens ?? 0 && Self.isDay(day.day) {
-                known[day.day] = day
+            for day in days where day.tokens > known[day.day] ?? 0 && Self.isDay(day.day) {
+                known[day.day] = day.tokens
                 try db.execute(
                     sql: "INSERT OR REPLACE INTO token_days (providerId, day, tokens, models) VALUES (?, ?, ?, ?)",
                     arguments: [providerId, day.day, day.tokens, try day.models.map { try JSONEncoder().encode($0) }]
                 )
             }
-            return known.values.sorted { $0.day < $1.day }
+            return known.map { DailyTokens(day: $0.key, tokens: $0.value) }.sorted { $0.day < $1.day }
         }
     }
 

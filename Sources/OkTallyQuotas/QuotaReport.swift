@@ -129,7 +129,7 @@ public struct QuotaReport: Codable, Equatable, Sendable {
                 details.append("last read \(Self.about(now.timeIntervalSince(updatedAt))) ago")
             }
             let start = String(repeating: " ", count: leftWidth - left.count) + left + "  "
-                + account.name.padding(toLength: nameWidth, withPad: " ", startingAt: 0) + "  "
+                + account.name + String(repeating: " ", count: nameWidth - account.name.count + 2)
             return (start + details.joined(separator: "\n" + indent)).trimmingCharacters(in: .newlines)
                 .replacing(#/ +$/#, with: "")
         }

@@ -70,6 +70,14 @@ final class QuotaReportTests: XCTestCase {
             """)
     }
 
+    func test_text_keepsWholeNicknames() {
+        let report = QuotaReport(generatedAt: now, accounts: [
+            account("Codex · 👩🏽‍💻 casa", [window("Weekly", 88)]), account("Claude", [window("Weekly", 41)]),
+        ])
+        XCTAssertTrue(report.text(now: now).contains("Codex · 👩🏽‍💻 casa  Weekly 88%"))
+        XCTAssertTrue(report.text(now: now).contains("Claude          Weekly 41%"))
+    }
+
     /// O arquivo fica no disco com o app fechado, e número velho com cara de novo engana.
     func test_text_warnsWhenTheAppStoppedWriting() {
         let report = QuotaReport(generatedAt: now, accounts: [account("Codex", [window("Weekly", 88)])])

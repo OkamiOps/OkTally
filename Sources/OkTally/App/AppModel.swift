@@ -31,13 +31,14 @@ final class AppModel: ObservableObject {
     /// As atualizações do próprio app (injetado pelo app). `nil` num build que não se
     /// atualiza: testes, `swift run` e o `.app` que sai do `build_app.sh`.
     var updates: UpdateController?
+    /// Abrir junto com o Mac. `nil` quando o app roda de um lugar que não vai existir no
+    /// próximo login (ver `SystemLoginItem.canStay`).
+    var loginItem: LoginItemController?
     /// Avisa que uma cota vai acabar antes de renovar (injetado pelo app).
     var forecastAlerter: ForecastAlerter?
     /// Onde agentes e scripts leem as cotas. `nil` = não grava.
     var quotaReportFile: URL?
     var quotaReportTask: Task<Void, Never>?
-    /// Abrir junto com o Mac. `nil` pelo mesmo motivo.
-    var loginItem: LoginItemController?
     var currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 
     /// Estatísticas de uso em tokens por provider (heatmap/streaks), carregadas sob

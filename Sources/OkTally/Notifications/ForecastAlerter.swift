@@ -15,6 +15,9 @@ final class ForecastAlerter {
     private static let warnedKey = "forecastAlerts.warned"
     private static let notice: TimeInterval = 24 * 3600
     private static let minimumUsedPercent = 50.0
+    /// Logo que o app abre, a previsão ainda usa a leitura de antes. A de agora chega em
+    /// segundos e pode dizer outra coisa.
+    private static let freshFor: TimeInterval = 30 * 60
     /// Quem tem menos que isto de sobra não é uma alternativa.
     private static let minimumSparePercent = 25.0
 
@@ -32,6 +35,7 @@ final class ForecastAlerter {
         guard isEnabled() else { return }
         for forecast in forecasts {
             guard case .slowDown = forecast.state,
+                  let lastReading = forecast.samples.last, now.timeIntervalSince(lastReading.date) < Self.freshFor,
                   let endsAt = forecast.exhaustionAt, let renewsAt = forecast.resetAt,
                   endsAt > now, endsAt.timeIntervalSince(now) <= Self.notice,
                   forecast.currentUsedPercent >= Self.minimumUsedPercent,

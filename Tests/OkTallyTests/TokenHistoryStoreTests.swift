@@ -1,3 +1,4 @@
+import GRDB
 import XCTest
 @testable import OkTally
 
@@ -47,10 +48,11 @@ final class TokenHistoryStoreTests: XCTestCase {
         let path = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).sqlite").path
         let opus = UsageDetail(modelId: "claude-opus-5", promptTokens: 1, completionTokens: 2, cacheReadTokens: 3,
                                cacheWriteTokens: 4, cacheWrite1hTokens: 5)
-        let saved = DailyTokens(day: "2026-12-01", tokens: 15, models: [opus])
-        _ = try TokenHistoryStore(path: path).merge([saved], providerId: "claude")
+        _ = try TokenHistoryStore(path: path).merge([DailyTokens(day: "2026-12-01", tokens: 15, models: [opus])], providerId: "claude")
 
-        XCTAssertEqual(try TokenHistoryStore(path: path).merge([], providerId: "claude"), [saved])
+        XCTAssertEqual(try TokenHistoryStore(path: path).merge([], providerId: "claude"), [day("2026-12-01", 15)])
+        let models = try DatabaseQueue(path: path).read { try Data.fetchOne($0, sql: "SELECT models FROM token_days") }
+        XCTAssertEqual(try JSONDecoder().decode([UsageDetail].self, from: try XCTUnwrap(models)), [opus])
     }
 }
 

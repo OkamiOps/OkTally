@@ -59,7 +59,10 @@ final class LoginItemController: ObservableObject {
             failure = error.localizedDescription
         }
         refresh()
-        if on, state == .needsApproval { item.openSystemSettings() }
+        if on, state == .needsApproval {
+            failure = nil
+            item.openSystemSettings()
+        }
     }
 
     func openSystemSettings() { item.openSystemSettings() }
