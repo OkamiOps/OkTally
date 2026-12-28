@@ -83,6 +83,10 @@ spctl --assess --type execute "$CHECK/OkTally.app" || fail "o macOS bloquearia o
 spctl --assess --type open --context context:primary-signature "$OUT/OkTally-$SHORT.dmg" || fail "o macOS bloquearia o .dmg"
 "$CHECK/OkTally.app/Contents/Helpers/oktally" --help > /dev/null || fail "o comando oktally não roda"
 
+# Só esta fica no disco: as anteriores estão no GitHub. Apaga depois das conferências, para uma
+# release que falhe não levar a última boa.
+find .build -maxdepth 1 \( -name 'release-[0-9]*' -o -name 'OkTally-*.dmg' \) ! -name "release-$VERSION" -exec rm -rf {} +
+
 if [ "$MODE" != "--publish" ]; then
   echo "Ensaio ok, nada foi publicado. Arquivos em $OUT"
   exit 0
