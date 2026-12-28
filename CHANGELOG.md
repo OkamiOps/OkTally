@@ -17,24 +17,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   off, a notice in the menu waits for a click. An update is only accepted when both the file
   and the feed that announces it carry OkTally's signature. This replaces the daily check
   that only linked to the GitHub page.
+- **A warning before a quota runs out**: when, at the pace of the last 24 hours, a weekly or
+  monthly quota with half of it already used will end within a day and before it renews, one
+  notification says when it ends, when it renews and which accounts still have quota. Once
+  per renewal. *Preferences → General → Alerts* turns it off.
+- **Quotas for your AI agents**: the app ships an `oktally` command that prints how much each
+  account has left, most left first, when it renews and what is about to run out (`--json`
+  for scripts). *Preferences → General → System* copies the instruction to paste into
+  `CLAUDE.md` or `AGENTS.md`.
+- **Open with your Mac**: the menu asks once, and *Preferences → General → System* changes it.
+  This replaces `Scripts/install_launch_agent.sh`.
+- **Choose the language**: Portuguese, English or the system's, applied right away.
 
 ### Changed
 
-- **Logins survive a change of signing certificate**: macOS ties each Keychain item to the
+- **Token history is kept for good**: daily totals were rebuilt from sources that forget
+  (Claude Code deletes terminal conversations after 30 days by default, Cursor answers for
+  the last 35). They are now saved on every reading, and read every six hours even if nobody
+  opens the menu. Quota readings keep full detail for 30 days, then one a day.
+- **Notarized builds**: the app and the DMG are signed with a Developer ID and checked by
+  Apple, so macOS opens them without a detour through System Settings.
+- **Logins survive the change of signing certificate**: macOS ties each Keychain item to the
   app that saved it, and that tie named one exact certificate. On the first launch of this
   version the items are saved once more under a rule that accepts any certificate of the
-  same team, so moving to notarized builds later will not ask for a password per account.
+  same team. Items that belong to other apps (Cursor's and Antigravity's logins) keep the
+  old tie, so macOS may ask for your password once for each of them.
 - **Releases are cut with `Scripts/release.sh`**, on a Mac that holds the team certificate and
   the update key. The GitHub workflow no longer publishes: without them, its builds would
   sign everyone out. It now runs the tests.
-- **Install instructions**: macOS no longer offers right-click → Open for apps that are not
-  notarized. The READMEs now point to *System Settings → Privacy & Security*.
+- **English is the fallback language**: a Mac set to neither English nor Portuguese used to
+  show Portuguese.
 
 ### Fixed
 
+- **OpenCode 2 usage was missing**: OpenCode moved to new tables that OkTally did not read,
+  so spend and tokens stopped counting. They are now read per answer, which also puts each
+  token on the day it was used instead of the day the conversation was last resumed.
+- **A database that failed to open was deleted**, and 30 days of history with it. A damaged
+  file is now set aside, and one that is only busy is left alone.
+- **"Last 30 days" counted days with usage**, not days of the calendar.
 - **Keychain password dialog at launch**: importing an existing Claude Code login on startup
   was meant to give up silently when macOS wanted a confirmation, but the dialog still
   opened and held the app until it was answered.
+- Alert titles used the provider's raw window name ("semanal" in an English app).
 
 ## [0.13.0-beta] — 2026-12-16
 

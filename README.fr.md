@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-984%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
+[![Tests](https://img.shields.io/badge/tests-1038%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
 [![No telemetry](https://img.shields.io/badge/t%C3%A9l%C3%A9m%C3%A9trie-aucune-success?style=flat)](#confidentialit%C3%A9)
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Português (BR)](README.pt-BR.md)
@@ -46,7 +46,8 @@ OkTally est une **app native de barre de menus macOS** qui garde tous ces quotas
 | 📈 | **Prévisions de rythme sur 24h** | Les limites hebdomadaires et mensuelles comparent le rythme récent au renouvellement et indiquent s'il faut ralentir, maintenir ou accélérer |
 | 🪟 | **Fenêtre Vue d'ensemble** | Sidebar, ligne de KPI (fournisseurs · goulot · coût estimé), barres capsules par fenêtre, tendances 7 jours |
 | 📊 | **Onglet Analyse** | Statistiques de tokens + heatmap façon GitHub, agrégées sur Cursor, Devin, Codex, Claude Code et OpenCode — streaks, pic quotidien, aujourd'hui/hier/30 jours et coût connu |
-| 🔔 | **Alertes configurables** | Notifications macOS à 70/90/100 % (au choix) et seuil de solde bas en USD — une fois par franchissement |
+| 🔔 | **Alertes configurables** | Avertissement jusqu'à un jour avant l'épuisement d'un quota, avec les comptes qui ont encore de la marge ; notifications macOS à 70/90/100 % (au choix) et seuil de solde bas en USD — une fois par franchissement |
+| 🤖 | **Quotas pour vos agents** | La commande fournie `/Applications/OkTally.app/Contents/Helpers/oktally` indique à Claude Code, Codex et aux autres agents quel compte a encore de la marge. L'instruction à coller dans `CLAUDE.md` ou `AGENTS.md` se copie dans **Preferences → General → System** |
 | 💰 | **Coût estimé** | Tokens locaux × table de prix publique d'OpenRouter → « coût est. (30j) » sur la carte |
 | 🧲 | **Détection zéro-config** | Cursor, GrokBot, GitHub Copilot, Antigravity et Devin utilisent les connexions déjà présentes sur votre Mac |
 | 🔐 | **Secrets dans le trousseau** | Tokens OAuth et clés d'API jamais en clair ; tout tourne en local |
@@ -120,7 +121,7 @@ Nécessite macOS 26 (Tahoe) ou ultérieur. Les versions antérieures de macOS ne
 
 1. Téléchargez le `.dmg` de la [dernière version](https://github.com/OkamiOps/OkTally/releases/latest).
 2. Ouvrez-le et glissez **OkTally** dans Applications.
-3. L'app n'est pas encore notariée, macOS bloque donc le premier lancement : ouvrez **Réglages Système → Confidentialité et sécurité**, descendez jusqu'au message sur OkTally et cliquez sur **Ouvrir quand même**.
+3. Ouvrez-la. L'app est notariée par Apple, macOS demande seulement de confirmer qu'elle vient d'Internet. (Jusqu'à la 0.13, il bloque le premier lancement : **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**.)
 
 À partir de la 0.14, c'est la dernière installation à la main : OkTally cherche une nouvelle version toutes les heures, la télécharge en arrière-plan, vérifie la signature et redémarre dès qu'aucune de ses fenêtres n'est ouverte. Pour désactiver : **Preferences → General → System**.
 
@@ -148,7 +149,7 @@ bash Scripts/build_app.sh    # construit .build/OkTally.app
 ## Développement
 
 ```bash
-swift test    # 984 tests unitaires
+swift test    # 1038 tests unitaires
 ```
 
 Chaque fournisseur est un plugin derrière un unique protocole `UsageProvider` et normalise ses données dans un modèle `QuotaShape`, si bien que l'UI n'a jamais à traiter un vendeur comme un cas particulier. Les documents de conception vivent dans `docs/superpowers/`.
@@ -158,7 +159,7 @@ Chaque fournisseur est un plugin derrière un unique protocole `UsageProvider` e
 Tout tourne en local sur votre Mac.
 
 - Tokens OAuth et clés d'API dans le **trousseau macOS**, jamais en clair.
-- Historique d'usage dans une base **SQLite** locale (rétention 30 jours).
+- Historique d'usage dans une base **SQLite** locale (quotas complets sur 30 jours, puis une valeur par jour ; totaux quotidiens de tokens conservés).
 - L'analyse Claude Code / OpenCode lit des fichiers **déjà sur votre machine** — rien n'est envoyé.
 - Le seul identifiant qu'OkTally écrit hors de ses propres entrées du trousseau est la **session du Cursor CLI**, renouvelée sur place (dans les entrées du trousseau du CLI ou dans `~/.cursor/auth.json`) pour qu'elle n'expire pas. Elle n'est jamais supprimée et n'est envoyée qu'à Cursor.
 - Pas de télémétrie, pas d'analytics, pas de serveurs externes.

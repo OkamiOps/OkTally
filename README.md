@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-984%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-1038%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -57,8 +57,9 @@ OkTally is a **native macOS menu bar app** that keeps every one of those quotas 
 | 🎯 | **Bottleneck-first popover** | The highest-risk quota gets one expanded forecast; dense provider/model rows keep their own compact pace bars below |
 | 📈 | **24h pace forecasts** | Weekly and monthly limits compare your recent burn rate with the renewal date and say whether to slow down, hold pace, or use more |
 | 🪟 | **Overview window** | Sidebar navigation, KPI row (providers · bottleneck · estimated cost), capsule bars per window, 7-day trends per provider |
-| 📊 | **Analytics tab** | Token stats + GitHub-style usage heatmap across Cursor, Devin, Codex, Claude Code and OpenCode — streaks, daily peak, today/yesterday/30 days and known cost |
-| 🔔 | **Configurable alerts** | Edge-triggered macOS notifications at 70/90/100% (your pick) and a low-balance USD threshold — once per crossing, not once per poll |
+| 📊 | **Analytics tab** | Token stats + GitHub-style usage heatmap across Cursor, Devin, Codex, Claude Code and OpenCode — streaks, daily peak, today/yesterday/30 days and known cost, kept for good |
+| 🔔 | **Configurable alerts** | A warning up to a day before a quota runs out, naming who still has some left, plus notifications at 70/90/100% (your pick) and a low-balance USD threshold — once per crossing, not once per poll |
+| 🤖 | **Quotas for your agents** | A bundled `oktally` command tells Claude Code, Codex and other agents which account to spend — [see below](#for-ai-agents) |
 | 💰 | **Cost estimates** | Measured provider/local cost where available, plus clearly marked API-equivalent estimates from OpenRouter's public price table |
 | 🧲 | **Zero-config detection** | Cursor, GrokBot, GitHub Copilot, Antigravity and Devin are picked up from the logins already on your Mac — nothing to paste |
 | 🔐 | **Keychain-only secrets** | OAuth tokens and API keys never touch plaintext; everything runs locally |
@@ -90,6 +91,25 @@ One panel that answers *"how much am I actually using?"* across every source tha
 The **Análise** tab sums all token sources into one heatmap + stat chips (lifetime, daily peak, current/longest streak, today, yesterday, last 30 days), with a per-provider breakdown below. Local and provider-reported numbers are measured facts where available; API-equivalent prices are marked as estimates — neither is presented as a subscription invoice.
 
 Provider detail pages do not stay empty when tokens are unavailable. If OkTally only has quota snapshots, it derives an honest consumption trend in percentage-point units from the history already recorded on the machine and renders it as an eight-week heatmap. Quota is never converted into fake token counts.
+
+Daily totals are saved on every reading and never thrown away, so the heatmap keeps the days a source has since forgotten: Claude Code deletes terminal conversations after 30 days by default, and Cursor only answers for the last 35.
+
+## For AI agents
+
+The app ships a small command that prints what the menu shows, for agents and scripts:
+
+```console
+$ /Applications/OkTally.app/Contents/Helpers/oktally
+AI subscription quotas from OkTally, updated 12s ago. Most left first.
+
+   97%  SuperGrok    Weekly 97%, renews in 3d 4h
+   88%  Codex        5h session 100%, renews in 4h 10m | Weekly 88%, renews in 5d 1h
+   41%  Claude Code  Weekly 41%, renews in 1d 3h
+                     warning: Weekly runs out in about 14h at the current pace, before it renews
+$12.40  OpenRouter
+```
+
+**Preferences → General → System → Copy instruction** gives you the paragraph to paste into `CLAUDE.md` or `AGENTS.md`, so your agents check it before picking a model. `--json` prints the same data for scripts. The command only reads a local file that the app refreshes after every reading: it never opens the app, uses the network or touches a credential.
 
 ## Providers
 
@@ -138,7 +158,7 @@ flowchart LR
         P1["Claude · Codex · Copilot · Cursor · GrokBot<br/>Antigravity · Devin · SuperGrok · OpenRouter<br/>MiniMax · OpenCode · MiMo"]
     end
     P1 -->|"ProviderSnapshot<br/>(QuotaShape)"| S[Scheduler]
-    S --> DB[(SQLite history<br/>30-day retention)]
+    S --> DB[(SQLite history<br/>30 days in full, then daily)]
     S --> AE[Alert engine<br/>edge-triggered]
     AE --> N[macOS notifications]
     DB --> FE[24h pace forecast<br/>weekly + monthly]
@@ -157,7 +177,7 @@ Requires macOS 26 (Tahoe) or later. Older macOS versions are no longer supported
 
 1. Download the `.dmg` from the [latest release](https://github.com/OkamiOps/OkTally/releases/latest).
 2. Open it and drag **OkTally** to Applications.
-3. The app is not notarized yet, so macOS blocks the first launch. Open **System Settings → Privacy & Security**, scroll down to the message about OkTally and click **Open Anyway**.
+3. Open it. The app is notarized by Apple, so macOS only asks you to confirm that it came from the internet. (Up to 0.13 it blocks the first launch: **System Settings → Privacy & Security → Open Anyway**.)
 
 From 0.14 on this is the last manual install: OkTally [updates itself](#updates).
 
@@ -171,12 +191,7 @@ cd OkTally
 bash Scripts/build_app.sh    # builds .build/OkTally.app
 ```
 
-Optional extras:
-
-```bash
-bash Scripts/install_launch_agent.sh   # start OkTally at login
-bash Scripts/make_dmg.sh               # package a drag-to-install DMG
-```
+To package it as a drag-to-install DMG: `bash Scripts/make_dmg.sh`.
 
 > **Stable signing:** `build_app.sh` automatically signs with a stable identity — a self-signed `OkTally Dev` certificate if you created one, otherwise any **Apple Development** certificate already on the machine. Only when neither exists does it fall back to an ad-hoc signature, which changes the app's identity on every build and forces you to log in to providers again after each rebuild.
 
@@ -188,7 +203,7 @@ OkTally looks for a new version once an hour, downloads it in the background and
 
 ## Getting started
 
-1. Click the OkTally item in the menu bar — first launch shows a **connect your first provider** call-to-action.
+1. Click the OkTally item in the menu bar — first launch shows a **connect your first provider** call-to-action and asks whether to open with your Mac.
 2. Open **Preferences** and connect each provider you use — OAuth login, API key, or nothing at all for Cursor/GrokBot/Copilot/Devin.
 3. Drag accounts in **Preferences → Contas** into the order you want.
 4. Back in the popover, pin the windows you care about with the pin icon.
@@ -198,13 +213,13 @@ OkTally looks for a new version once an hour, downloads it in the background and
 ## Development
 
 ```bash
-swift test    # 984 unit tests
+swift test    # 1038 unit tests
 ```
 
-Releases are cut on a Mac that has the team certificate and the Sparkle key in its Keychain:
+Releases are cut on a Mac that has the team's Developer ID, a `notarytool` profile and the Sparkle key in its Keychain:
 
 ```bash
-bash Scripts/release.sh 0.14.0-beta             # rehearsal: tests, builds, signs and checks
+bash Scripts/release.sh 0.14.0-beta             # rehearsal: tests, builds, notarizes and checks
 bash Scripts/release.sh 0.14.0-beta --publish   # the same, then publishes
 ```
 
@@ -224,7 +239,8 @@ Publishing is updating: every installed OkTally reads `appcast.xml` from the lat
 Everything runs locally on your Mac.
 
 - OAuth tokens and API keys are stored in the **macOS Keychain**, never in plaintext.
-- Usage history lives in a local **SQLite** database, pruned after 30 days.
+- Usage history lives in local **SQLite** databases: quota readings in full for 30 days and then one a day, and daily token totals until you remove the account.
+- The `oktally` command reads a local file (`~/Library/Application Support/OkTally/quotas.json`) with quotas and account nicknames, never credentials or whole e-mail addresses.
 - Claude Code / OpenCode analytics read files **already on your machine** — nothing is uploaded.
 - The only credential OkTally writes outside its own Keychain items is the **Cursor CLI session**, renewed in place (the CLI's Keychain items or `~/.cursor/auth.json`) so it does not expire. It is never deleted, and it is sent only to Cursor.
 - No telemetry, no analytics, no servers of ours — OkTally talks to the providers' own APIs, to OpenRouter's public price table, and to GitHub to look for new versions.
@@ -233,10 +249,10 @@ Everything runs locally on your Mac.
 
 - [x] Plan badges (Pro/Free/Business) on provider cards
 - [x] Automatic updates (signed, in the background)
-- [x] Localization (English + Portuguese, follows the system language)
+- [x] Localization (English + Portuguese, the system language or your choice)
 - [x] Antigravity as a zero-config provider
+- [x] Notarized builds
 - [ ] More zero-config providers (Gemini CLI)
-- [ ] Notarized builds
 
 ## License
 

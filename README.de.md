@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/Lizenz-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/Tests-984%20bestanden-brightgreen?style=flat)](#entwicklung)
+[![Tests](https://img.shields.io/badge/Tests-1038%20bestanden-brightgreen?style=flat)](#entwicklung)
 [![No telemetry](https://img.shields.io/badge/Telemetrie-keine-success?style=flat)](#datenschutz)
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -46,7 +46,8 @@ OkTally ist eine **native macOS-Menüleisten-App**, die all diese Kontingente au
 | 📈 | **24h-Pace-Prognosen** | Wochen- und Monatslimits vergleichen den jüngsten Verbrauch mit der Erneuerung und empfehlen langsamer, gleich schnell oder schneller zu nutzen |
 | 🪟 | **Übersichtsfenster** | Sidebar, KPI-Zeile (Provider · Engpass · geschätzte Kosten), Kapselbalken pro Fenster, 7-Tage-Trends |
 | 📊 | **Analyse-Tab** | Token-Statistiken + GitHub-artige Heatmap über Cursor, Devin, Codex, Claude Code und OpenCode — Streaks, Tagesspitze, heute/gestern/30 Tage und bekannte Kosten |
-| 🔔 | **Konfigurierbare Alarme** | macOS-Benachrichtigungen bei 70/90/100 % (deine Wahl) plus USD-Schwelle für niedriges Guthaben — einmal pro Überschreitung |
+| 🔔 | **Konfigurierbare Alarme** | Warnung bis zu einen Tag, bevor ein Kontingent ausgeht, samt Konten mit Reserve; dazu macOS-Benachrichtigungen bei 70/90/100 % (deine Wahl) und USD-Schwelle für niedriges Guthaben — einmal pro Überschreitung |
+| 🤖 | **Kontingente für deine Agenten** | Der mitgelieferte Befehl `/Applications/OkTally.app/Contents/Helpers/oktally` zeigt Claude Code, Codex und anderen Agenten, welches Konto noch Reserve hat. Die passende Anweisung für `CLAUDE.md` oder `AGENTS.md` kopierst du unter **Preferences → General → System** |
 | 💰 | **Kostenschätzung** | Lokale Token-Zahlen × öffentliche OpenRouter-Preistabelle → „geschätzte Kosten (30d)" auf der Karte |
 | 🧲 | **Zero-Config-Erkennung** | Cursor, GrokBot, GitHub Copilot, Antigravity und Devin werden aus vorhandenen Logins erkannt |
 | 🔐 | **Geheimnisse nur im Schlüsselbund** | OAuth-Tokens und API-Keys nie im Klartext; alles läuft lokal |
@@ -120,7 +121,7 @@ Erfordert macOS 26 (Tahoe) oder neuer. Ältere macOS-Versionen werden nicht mehr
 
 1. Die `.dmg` der [neuesten Version](https://github.com/OkamiOps/OkTally/releases/latest) laden.
 2. Öffnen und **OkTally** nach Programme ziehen.
-3. Die App ist noch nicht notarisiert, deshalb blockiert macOS den ersten Start: **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, bis zum Hinweis zu OkTally scrollen und **Dennoch öffnen** klicken.
+3. Öffnen. Die App ist von Apple notarisiert, macOS fragt nur nach, ob du die Datei aus dem Internet öffnen möchtest. (Bis 0.13 blockiert macOS den ersten Start: **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen**.)
 
 Ab 0.14 war das die letzte Installation von Hand: OkTally sucht stündlich nach einer neuen Version, lädt sie im Hintergrund, prüft die Signatur und startet neu, sobald keines seiner Fenster offen ist. Abschalten unter **Preferences → General → System**.
 
@@ -148,7 +149,7 @@ bash Scripts/build_app.sh    # baut .build/OkTally.app
 ## Entwicklung
 
 ```bash
-swift test    # 984 Unit-Tests
+swift test    # 1038 Unit-Tests
 ```
 
 Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll und normalisiert in ein `QuotaShape`-Modell, damit die UI nie einen Anbieter als Sonderfall behandeln muss. Designdokumente liegen in `docs/superpowers/`.
@@ -158,7 +159,7 @@ Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll un
 Alles läuft lokal auf deinem Mac.
 
 - OAuth-Tokens und API-Keys liegen im **macOS-Schlüsselbund**, nie im Klartext.
-- Die Nutzungshistorie liegt in einer lokalen **SQLite**-Datenbank (30 Tage Aufbewahrung).
+- Die Nutzungshistorie liegt in einer lokalen **SQLite**-Datenbank (Kontingente 30 Tage vollständig, danach ein Wert pro Tag; Token-Tagessummen dauerhaft).
 - Claude-Code-/OpenCode-Analyse liest Dateien, **die schon auf deinem Rechner sind** — nichts wird hochgeladen.
 - Die einzige Zugangsinformation, die OkTally außerhalb seiner eigenen Schlüsselbund-Einträge schreibt, ist die **Cursor-CLI-Session**: Sie wird an Ort und Stelle erneuert (in den Schlüsselbund-Einträgen der CLI oder in `~/.cursor/auth.json`), damit sie nicht abläuft. Sie wird nie gelöscht und nur an Cursor gesendet.
 - Keine Telemetrie, keine Analytics, keine externen Server.
