@@ -158,6 +158,19 @@ final class MiMoWebSession: NSObject, MiMoUsageFetching {
         DispatchQueue.main.async { onDone() }
     }
 
+    /// A conta saiu: apaga os cookies e tudo mais que o site guardou neste Mac. Só o MiMo usa este
+    /// armazém; os outros logins passam pelo navegador da pessoa.
+    func forget() {
+        onDone = nil
+        loginWindow?.close()
+        loginWindow = nil
+        everLoaded = false
+        webView.stopLoading()
+        webView.load(URLRequest(url: URL(string: "about:blank")!))
+        webView.configuration.websiteDataStore.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
+        MiMoLog.session.notice("login: sessão apagada junto com a conta")
+    }
+
     private func attachToHostWindow() {
         guard loginWindow == nil else { return } // durante o login a view mora na janela visível
         guard let content = hostWindow.contentView else { return }

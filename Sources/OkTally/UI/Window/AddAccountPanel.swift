@@ -82,7 +82,7 @@ struct AddAccountPanel: View {
             group(L("Entrar pelo navegador"), AccountsCenter.browserKinds)
             group(L("Com chave de API"), AccountsCenter.keyKinds)
             group(L("Trazer de um CLI"), AccountsCenter.importKinds.filter { kind in !found.contains { $0.kind == kind } })
-            automatic
+            automatic(besides: found.map(\.kind))
         }
     }
 
@@ -112,8 +112,8 @@ struct AddAccountPanel: View {
 
     /// Estes não se ligam daqui; aparecem quando o programa deles está logado.
     @ViewBuilder
-    private var automatic: some View {
-        let kinds = AccountsCenter.automaticKinds.filter { kind in !query.isEmpty && matches(kind) && !center.connected.contains(kind.rawValue) }
+    private func automatic(besides found: [AccountKind]) -> some View {
+        let kinds = AccountsCenter.automaticKinds.filter { kind in !query.isEmpty && matches(kind) && !center.connected.contains(kind.rawValue) && !found.contains(kind) }
         ForEach(kinds, id: \.self) { kind in
             Text(kind == .copilot ? L("O Copilot aparece sozinho quando o gh CLI está logado neste Mac.") : L("O Devin aparece sozinho quando o Devin CLI está logado neste Mac."))
                 .font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)

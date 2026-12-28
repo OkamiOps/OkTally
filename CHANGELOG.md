@@ -30,6 +30,8 @@ Every screen was drawn again around one question: will this quota last until it 
   model, for today, 30 days, 90 days or 12 months.
 - **Accounts**: paste a key and OkTally tells whose it is. Accounts already signed in on this Mac
   come first, and an account whose key was refused or whose last reading is old says so.
+- **Any account can be removed**, also MiMo, OpenCode and the ones read from an app on this Mac.
+  Your sign-in in that app stays as it is, and *Add account* brings the account back.
 - **Light and dark**, like the Mac or your choice, and a color of your own for any account.
 
 ### Added
@@ -98,6 +100,8 @@ Every screen was drawn again around one question: will this quota last until it 
   was meant to give up silently when macOS wanted a confirmation, but the dialog still
   opened and held the app until it was answered.
 - **A refused OpenRouter or MiniMax key** showed an error code. It now asks for a new key.
+- **A MiMo session that had ended for good** kept saying it would be back on the next reading,
+  and starting the app again reset the wait. After a day without a reading it asks you to sign in.
 - Alert titles used the provider's raw window name ("semanal" in an English app).
 
 ## [0.13.0-beta] — 2026-12-16

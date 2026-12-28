@@ -10,12 +10,14 @@ struct AccountsScreen: View {
     @State private var orderBefore: ([String], AccountSort)?
 
     var body: some View {
-        let rows = appModel.accountRows(now: moment.now), broken = rows.filter(\.needsLogin)
+        let rows = appModel.accountRows(keeping: center.left, now: moment.now), broken = rows.filter(\.needsLogin)
+        // Quem acabou de sair continua à vista, mas não é mais uma conta ligada nem um problema.
+        let counted = rows.filter { !center.left.contains($0.id) }
         let fine = appModel.accountSort.sorted(rows.filter { !$0.needsLogin })
         let selected = rows.first { $0.id == router.account } ?? broken.first ?? fine.first
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                ScreenTitle(Self.title(rows.count, broken: broken.count, quiet: rows.count(where: \.isQuiet)))
+                ScreenTitle(Self.title(counted.count, broken: counted.count(where: \.needsLogin), quiet: counted.count(where: \.isQuiet)))
                 Spacer(minLength: 20)
                 UndoButton(appModel: appModel, height: 32, size: 13)
                 OkButton(title: L("Adicionar conta"), icon: .plus, solid: true, height: 32, padding: 13) { router.add() }

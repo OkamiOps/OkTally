@@ -53,9 +53,10 @@ struct SignInSteps: View {
         }
     }
 
-    private static func action(_ kind: AccountKind) -> String {
+    static func action(_ kind: AccountKind) -> String {
         switch kind {
         case .kiro: return L("Trazer do Kiro CLI")
+        case .mimo: return L("Entrar no MiMo")
         case .antigravity: return L("Entrar com o Google")
         default: return L("Entrar no navegador")
         }

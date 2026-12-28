@@ -20,10 +20,14 @@ enum ProviderErrorPresentation: Equatable {
     /// Something unexpected happened (bad HTTP status, malformed response, timeout, …).
     case error
 
+    /// Depois disto, uma sessão que "deve voltar sozinha" não vai voltar.
+    private static let recoveryLimit: TimeInterval = 24 * 3600
+
     /// Classifies a fetch failure using the error's concrete type — every provider
     /// already throws a typed, `LocalizedError`-conforming error, so we don't need to
     /// pattern-match message strings.
-    static func classify(_ error: Error) -> ProviderErrorPresentation {
+    /// - Parameter lastGood: quando a conta foi lida pela última vez.
+    static func classify(_ error: Error, lastGood: Date? = nil, now: Date = Date()) -> ProviderErrorPresentation {
         if let error = error as? ProviderAPIError {
             switch error {
             case .missingCredential: return .notConfigured
@@ -107,8 +111,9 @@ enum ProviderErrorPresentation: Equatable {
             case .notLoggedIn: return .needsReauth
             // Tick perdido enquanto a cadeia do SSO da Xiaomi se refaz. Não há ação nenhuma
             // para oferecer, e o último snapshot continua valendo — pintar de vermelho a cada
-            // ciclo é justamente o "desconecta toda hora" que queremos parar de encenar.
-            case .sessionRecovering: return .dependencyUnavailable
+            // ciclo é justamente o "desconecta toda hora" que queremos parar de encenar. Mas
+            // depois de um dia ela não volta mais, e o app reiniciar zera a conta de tentativas.
+            case .sessionRecovering: return lastGood.map { now.timeIntervalSince($0) > recoveryLimit } == true ? .needsReauth : .dependencyUnavailable
             case .noData: return .error
             }
         }

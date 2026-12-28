@@ -79,7 +79,7 @@ struct OkTallyApp: App {
         let model = AppModel(registry: registry, scheduler: scheduler, storage: storage, tokenHistory: tokenHistory, pricingEngine: pricingEngine,
                              preferences: preferencesStore)
         model.providerFactory = { account in factory.providers(for: account, all: preferencesStore.accounts) }
-        model.credentialEraser = { account in try Self.eraseCredential(of: account, tokenStore: tokenStore, preferences: preferencesStore) }
+        model.credentialEraser = { account in try Self.eraseCredential(of: account, tokenStore: tokenStore, preferences: preferencesStore, mimo: mimoSessionStore) }
         let emailResolver = AccountEmailResolver(
             tokenStore: tokenStore,
             oauthManager: oauthManager,
@@ -159,7 +159,9 @@ struct OkTallyApp: App {
 
         let center = AccountsCenter(appModel: model, services: .init(
             preferences: preferencesStore, tokens: tokenStore, browser: browserFlow, manual: manualFlow, device: deviceCodeFlow, mimo: mimoSessionStore,
-            importClaudeCode: { claudeProvider?.importLegacyCredentialsIfAvailable() ?? false }
+            importClaudeCode: {
+                (claudeProvider ?? ClaudeUsageProvider(oauthManager: oauthManager, tokenStore: tokenStore)).importLegacyCredentialsIfAvailable()
+            }
         ))
         let windowController = WindowController(appModel: model, center: center)
         self.windowController = windowController
@@ -227,8 +229,14 @@ struct OkTallyApp: App {
 
     /// Apaga a credencial de uma conta removida. Contas OAuth guardam o token no
     /// Keychain sob o próprio id; as de chave de API, no Keychain de segredos.
-    private static func eraseCredential(of account: AccountInstance, tokenStore: TokenStoring, preferences: PreferencesStore) throws {
+    @MainActor
+    private static func eraseCredential(of account: AccountInstance, tokenStore: TokenStoring, preferences: PreferencesStore, mimo: MiMoSessionStoring) throws {
         switch account.kind {
+        case .mimo:
+            mimo.isLoggedIn = false
+            preferences.mimoMonthlyAllowanceCredits = nil
+            preferences.mimoUsedCredits = 0
+            MiMoWebSession.shared.forget()
         case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen:
             try preferences.setAPIKey(nil, instanceId: account.id)
         default:

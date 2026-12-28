@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-919%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-931%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -141,7 +141,7 @@ Qualquer outro agente ou script pode rodar o comando direto, e `--json` imprime 
 | **Mistral API** | Chave de API padrão | Validação de acesso; o gasto exige a conexão Admin | — | — |
 | **Meta Muse / Spark API** | Chave da Meta Model API | Validação de acesso; uso total/saldo no portal do provedor | — | — |
 
-Adicione em **Contas → Adicionar conta**: cole uma chave e o OkTally diz de quem ela é, ou escolha um nome. A chave é testada antes de ser guardada. Chaves e sessões OAuth ficam isoladas por ID de conta no Keychain; chaves/contas duplicadas não são cadastradas de novo. A validação de catálogo nunca produz uma cota sintética.
+Adicione em **Contas → Adicionar conta**: cole uma chave e o OkTally diz de quem ela é, ou escolha um nome. A chave é testada antes de ser guardada. Chaves e sessões OAuth ficam isoladas por ID de conta no Keychain; chaves/contas duplicadas não são cadastradas de novo. A validação de catálogo nunca produz uma cota sintética. Toda conta pode ser removida, e remover uma que é lida de outro programa não mexe no seu login lá.
 
 Para o Kiro, entre com `kiro-cli login` e escolha **Adicionar conta → Kiro → Trazer do Kiro CLI**. Para outra conta, troque a conta do CLI e faça o mesmo. O importador lê o banco do CLI uma vez e não o modifica. O registro OIDC expira mais ou menos a cada 90 dias; quando a cópia guardada não consegue mais renovar, o OkTally adota sozinho uma sessão válida do mesmo usuário e perfil no IDE ou no CLI do Kiro, ainda sem escrever nos arquivos do Kiro.
 
@@ -216,7 +216,7 @@ O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e rei
 ## Desenvolvimento
 
 ```bash
-swift test                        # 919 testes unitários
+swift test                        # 931 testes unitários
 bash Scripts/readme_images.sh     # desenha as imagens acima de novo
 ```
 

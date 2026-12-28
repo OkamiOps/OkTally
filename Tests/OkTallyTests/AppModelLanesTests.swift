@@ -110,6 +110,19 @@ final class AppModelLanesTests: XCTestCase {
         XCTAssertEqual(store.islandSetup.picks, ["devin"], "a escolha nova vale mais que a antiga")
     }
 
+    /// Quem acabou de sair continua à vista, com o botão de entrar de novo.
+    func testAnAccountThatJustLeftStaysInTheTable() async throws {
+        let model = try model(["claude", "codex"])
+        let gone = FakeUsageProvider(id: "mimo", displayName: "MiMo")
+        gone.isAuthenticatedResult = false
+        let other = AppModel.forTest(providers: [gone])
+        await other.refreshNow()
+        for _ in 0..<100 where other.errorKindByProvider["mimo"] == nil { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(other.accountRows().map(\.id), [])
+        XCTAssertEqual(other.accountRows(keeping: ["mimo"]).map(\.state), [.signedOut(since: nil)])
+        XCTAssertEqual(model.accountRows(keeping: ["claude"]).count, 2, "quem está ligado aparece uma vez só")
+    }
+
     // MARK: - O círculo "na ilha"
 
     func testTheCirclePutsAnAccountOnTheIslandAndTakesItOff() throws {

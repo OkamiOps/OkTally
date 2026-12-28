@@ -41,6 +41,7 @@ final class PreferencesStore {
         static let providerOrder = "providerOrder"
         static let popoverHiddenProviders = "popoverHiddenProviders"
         static let accounts = "accounts.v1"
+        static let removedAccounts = "accounts.removed"
         static let language = "language"
         static let theme = "theme"
         static let colorsBy = "colorsBy"
@@ -492,11 +493,12 @@ final class PreferencesStore {
             if let cached = accountsCache, cached.raw == raw { return cached.accounts }
             accountsDecodeCount += 1
             let decoded = raw.flatMap { try? JSONDecoder().decode([AccountInstance].self, from: Data($0.utf8)) }
-            var accounts = (decoded?.isEmpty == false) ? decoded! : AccountsCatalog.defaultAccounts
+            let removed = removedAccounts
+            var accounts = (decoded?.isEmpty == false) ? decoded! : AccountsCatalog.defaultAccounts.filter { !removed.contains($0.id) }
             // Tipos novos presos à máquina precisam entrar em instalações que já tinham
-            // `accounts` persistido. Só eles são mesclados: contas removíveis que o dono
-            // apagou nunca podem ressuscitar numa atualização.
-            for defaultAccount in AccountsCatalog.defaultAccounts where defaultAccount.kind.legacyIsMachineBound {
+            // `accounts` persistido. Só eles são mesclados: quem o dono removeu nunca pode
+            // ressuscitar numa atualização.
+            for defaultAccount in AccountsCatalog.defaultAccounts where defaultAccount.kind.legacyIsMachineBound && !removed.contains(defaultAccount.id) {
                 guard !accounts.contains(where: { $0.id == defaultAccount.id }) else { continue }
                 let defaultIndex = AccountsCatalog.defaultAccounts.firstIndex(where: { $0.id == defaultAccount.id }) ?? 0
                 var insertion = accounts.endIndex
@@ -516,9 +518,16 @@ final class PreferencesStore {
             let raw = String(decoding: data, as: UTF8.self)
             store.set(raw, forKey: Keys.accounts)
             accountsCacheLock.lock()
-            accountsCache = (raw, newValue.isEmpty ? AccountsCatalog.defaultAccounts : newValue)
+            accountsCache = newValue.isEmpty ? nil : (raw, newValue)
             accountsCacheLock.unlock()
         }
+    }
+
+    /// As contas de sempre que a pessoa removeu. Grave antes de `accounts`: é a mudança dela que
+    /// faz a lista ser lida de novo.
+    var removedAccounts: Set<String> {
+        get { json(Keys.removedAccounts, as: Set<String>.self) ?? [] }
+        set { setJSON(newValue.isEmpty ? nil : newValue, Keys.removedAccounts) }
     }
 
     private let accountsCacheLock = NSLock()

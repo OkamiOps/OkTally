@@ -25,13 +25,17 @@ enum AccountKind: String, CaseIterable, Codable {
         }
     }
 
-    /// Tipos cujo legado lê um app de terceiros (IDE/CLI) e por isso não podem ser removidos.
-    var legacyIsMachineBound: Bool {
+    /// O legado lê o login de outro programa deste Mac (IDE ou CLI): um login feito aqui não chegaria
+    /// nele.
+    var readsAnApp: Bool {
         switch self {
-        case .cursor, .grokbot, .antigravity, .devin, .copilot, .mimo: return true
+        case .cursor, .grokbot, .antigravity, .devin, .copilot: return true
         default: return false
         }
     }
+
+    /// Tipos de uma conta só por Mac. Quando são novidade, entram sozinhos em quem já usava o app.
+    var legacyIsMachineBound: Bool { readsAnApp || self == .mimo }
 }
 
 /// Formato do id de instância: `kind` (a conta legada, idêntica ao app de antes) ou
@@ -57,9 +61,10 @@ enum AccountID {
     }
 
     /// Reaproveita o id legado quando ele está livre (o dono removeu a conta original e
-    /// adicionou de novo): assim a conta volta a ser "a de sempre", sem sufixo.
+    /// adicionou de novo): assim a conta volta a ser "a de sempre", sem sufixo. Menos os que leem
+    /// outro programa: ali o login feito aqui ficaria sem uso.
     static func nextId(kind: AccountKind, existing: [String], suffix: String = randomSuffix()) -> String {
-        existing.contains(kind.rawValue) ? make(kind: kind, suffix: suffix) : kind.rawValue
+        kind.readsAnApp || existing.contains(kind.rawValue) ? make(kind: kind, suffix: suffix) : kind.rawValue
     }
 
     /// O GrokBot segue a conta do Cursor que o alimenta: `cursor#abc` → `cursor-grokbot#abc`.

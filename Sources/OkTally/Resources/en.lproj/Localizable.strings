@@ -111,6 +111,7 @@
 "Quando a cota voltar" = "When the quota is back";
 "Avisos desta conta" = "Warnings for this account";
 "Remove a conta, o histórico dela e a credencial guardada neste Mac. Não dá para desfazer." = "Removes the account, its history and the credential kept on this Mac. This can't be undone.";
+"Remove a conta e o histórico dela do OkTally. O seu login no %@ continua como está, e ela volta por Adicionar conta." = "Removes the account and its history from OkTally. Your %@ sign-in stays as it is, and Add account brings it back.";
 "Remover de vez" = "Remove for good";
 "Cancelar" = "Cancel";
 "Outra conta" = "Add another";
@@ -441,7 +442,7 @@
 "Renova antes" = "Renews first";
 
 /* Core/AccountRemoval.swift */
-"Esta conta vem de um app instalado neste Mac e não pode ser removida." = "This account comes from an app installed on this Mac and can't be removed.";
+"Esta conta segue a do Cursor e sai junto com ela." = "This account follows Cursor's and leaves with it.";
 "Conta não encontrada." = "Account not found.";
 
 /* Core/AccountTone.swift */
@@ -583,8 +584,6 @@
 "%@ é o seu dia mais forte." = "%@ is your strongest day.";
 
 /* App/AccountsCenter.swift */
-"Sessão do MiMo removida." = "MiMo session removed.";
-"Desconectado." = "Signed out.";
 "Conclua o login no navegador." = "Complete sign-in in your browser.";
 "Validando código…" = "Validating code…";
 "Nenhum login do Claude Code encontrado." = "No Claude Code login found.";

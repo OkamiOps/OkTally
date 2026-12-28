@@ -21,7 +21,7 @@ struct AccountPanel: View {
             FillingScroll {
                 VStack(alignment: .leading, spacing: 20) {
                     header
-                    if needsStep { SignInSteps(appModel: appModel, center: center, id: lane.id) } else if lane.isQuiet { trouble }
+                    if center.needsStep(lane) { SignInSteps(appModel: appModel, center: center, id: lane.id) } else if lane.isQuiet { trouble }
                     if followsCursor {
                         note(L("Segue a conta do Cursor: login, apelido e remoção ficam nela."), action: L("Ver o Cursor")) { router.open(AccountID.owner(of: lane.id)) }
                     } else {
@@ -29,18 +29,13 @@ struct AccountPanel: View {
                     }
                     AccountColors(appModel: appModel, id: lane.id)
                     warnings
-                    if let kind { AccountExtras(appModel: appModel, center: center, id: lane.id, kind: kind, showsKey: kind.usesAPIKey && !needsStep) }
+                    if let kind { AccountExtras(appModel: appModel, center: center, id: lane.id, kind: kind, showsKey: kind.usesAPIKey && !center.needsStep(lane)) }
                     Spacer(minLength: 0)
                     if !followsCursor { actions }
                 }
             }
         }
         .onAppear { nickname = center.account(lane.id)?.nickname ?? "" }
-    }
-
-    /// Há um login por fazer, ou a meio caminho?
-    private var needsStep: Bool {
-        !followsCursor && (lane.needsLogin || center.isSigningIn(lane.id) || (center.messages[lane.id]?.isProblem == true && kind?.usesAPIKey != true))
     }
 
     private var header: some View {
@@ -59,7 +54,10 @@ struct AccountPanel: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(appModel.errorsByProvider[lane.id] ?? L("A leitura de agora não veio.")).font(OkFont.text(13)).foregroundStyle(ok.ink2)
                 .fixedSize(horizontal: false, vertical: true)
-            OkButton(title: L("Tentar de novo")) { appModel.readNow(lane.id) }
+            FlowRow {
+                OkButton(title: L("Tentar de novo")) { appModel.readNow(lane.id) }
+                if let kind, center.canSignIn(lane.id) { OkButton(title: SignInSteps.action(kind)) { center.signIn(lane.id) } }
+            }
         }
     }
 
@@ -98,12 +96,12 @@ struct AccountPanel: View {
     private var actions: some View {
         if isRemoving {
             VStack(alignment: .leading, spacing: 10) {
-                Text(L("Remove a conta, o histórico dela e a credencial guardada neste Mac. Não dá para desfazer."))
+                Text(farewell)
                     .font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     OkButton(title: L("Remover de vez"), solid: true) {
-                        center.remove(lane.id)
                         isRemoving = false
+                        center.remove(lane.id)
                     }
                     OkButton(title: L("Cancelar")) { isRemoving = false }
                 }
@@ -111,10 +109,24 @@ struct AccountPanel: View {
         } else {
             FlowRow {
                 if let kind, AccountKind.addableKinds.contains(kind) { OkButton(title: L("Outra conta"), icon: .plus) { router.add(kind) } }
-                if center.canSignOut(lane.id) { OkButton(title: L("Sair")) { center.signOut(lane.id) } }
+                if center.canSignOut(lane.id) {
+                    OkButton(title: L("Sair")) {
+                        // Continua aberta, com o botão de entrar de novo.
+                        router.open(lane.id)
+                        center.signOut(lane.id)
+                    }
+                }
                 if AccountRemoval.canRemove(lane.id) { OkButton(title: L("Remover")) { isRemoving = true } }
             }
         }
+    }
+
+    /// O que se perde. O login de outro programa não é nosso para apagar.
+    private var farewell: String {
+        guard let kind, kind.readsAnApp, AccountID.isLegacy(lane.id) else {
+            return L("Remove a conta, o histórico dela e a credencial guardada neste Mac. Não dá para desfazer.")
+        }
+        return LF("Remove a conta e o histórico dela do OkTally. O seu login no %@ continua como está, e ela volta por Adicionar conta.", kind.shortName)
     }
 
     private func note(_ text: String, action: String, perform: @escaping () -> Void) -> some View {

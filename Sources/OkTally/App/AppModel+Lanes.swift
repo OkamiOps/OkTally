@@ -38,11 +38,12 @@ extension AppModel {
     }
 
     /// As contas da tela Contas: as configuradas, e as que foram criadas aqui e estão sem login.
-    func accountRows(now: Date = Date()) -> [AccountLane] {
+    /// - Parameter keeping: as que acabaram de sair, que continuam à vista para poder voltar.
+    func accountRows(keeping left: Set<String> = [], now: Date = Date()) -> [AccountLane] {
         let known = Dictionary(lanes(now: now).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         return orderedProviders.compactMap { provider in
             if let lane = known[provider.id] { return lane }
-            guard !AccountID.isLegacy(provider.id), AccountID.kind(of: provider.id) != .grokbot else { return nil }
+            guard left.contains(provider.id) || (!AccountID.isLegacy(provider.id) && AccountID.kind(of: provider.id) != .grokbot) else { return nil }
             return AccountLane(id: provider.id, name: accountName(provider.id), kind: AccountID.kind(of: provider.id), state: .signedOut(since: nil))
         }
     }

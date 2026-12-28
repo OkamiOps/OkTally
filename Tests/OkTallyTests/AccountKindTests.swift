@@ -34,6 +34,12 @@ final class AccountKindTests: XCTestCase {
         XCTAssertEqual(AccountID.nextId(kind: .claude, existing: ["claude"], suffix: "aaaaaa"), "claude#aaaaaa")
     }
 
+    /// O id de sempre do Cursor lê o login do Cursor: um login feito aqui não chegaria nele.
+    func test_nextId_neverHandsOutAnIdThatReadsAnApp() {
+        for kind in [AccountKind.cursor, .antigravity] { XCTAssertEqual(AccountID.nextId(kind: kind, existing: [], suffix: "aaaaaa"), kind.rawValue + "#aaaaaa") }
+        XCTAssertEqual(AccountID.nextId(kind: .mimo, existing: [], suffix: "aaaaaa"), "mimo")
+    }
+
     func test_grokBotTwin() {
         XCTAssertEqual(AccountID.grokBotId(forCursor: "cursor"), "cursor-grokbot")
         XCTAssertEqual(AccountID.grokBotId(forCursor: "cursor#abc123"), "cursor-grokbot#abc123")

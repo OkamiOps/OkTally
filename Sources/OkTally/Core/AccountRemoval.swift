@@ -1,16 +1,14 @@
-// Sources/OkTally/Core/AccountRemoval.swift
 import Foundation
 
 enum AccountError: LocalizedError, Equatable {
-    /// Conta que lê um app de terceiros (Cursor, Antigravity, Copilot, MiMo) ou o
-    /// GrokBot, que segue o Cursor dele.
+    /// O GrokBot segue o Cursor dele.
     case cannotRemove(String)
     case unknownAccount(String)
 
     var errorDescription: String? {
         switch self {
         case .cannotRemove:
-            return L("Esta conta vem de um app instalado neste Mac e não pode ser removida.")
+            return L("Esta conta segue a do Cursor e sai junto com ela.")
         case .unknownAccount:
             return L("Conta não encontrada.")
         }
@@ -18,16 +16,9 @@ enum AccountError: LocalizedError, Equatable {
 }
 
 enum AccountRemoval {
-    /// Contas legadas que leem um IDE/app instalado não podem sair (voltariam no próximo
-    /// launch de qualquer jeito); o GrokBot sai junto do Cursor dele, nunca sozinho. E a
-    /// legada de um tipo que não aceita conta nova (OpenCode) também fica: removida, não
-    /// haveria como adicioná-la de volta.
-    static func canRemove(_ id: String) -> Bool {
-        guard let kind = AccountID.kind(of: id) else { return false }
-        if kind == .grokbot { return false }
-        guard AccountID.isLegacy(id) else { return true }
-        return !kind.legacyIsMachineBound && AccountKind.addableKinds.contains(kind)
-    }
+    /// Toda conta pode sair, também as que leem um programa deste Mac. O GrokBot sai junto do Cursor
+    /// dele, nunca sozinho.
+    static func canRemove(_ id: String) -> Bool { AccountID.kind(of: id).map { $0 != .grokbot } ?? false }
 
     /// Ids que saem junto: a conta do Cursor leva o GrokBot gêmeo.
     static func cascadeIds(for id: String) -> [String] {

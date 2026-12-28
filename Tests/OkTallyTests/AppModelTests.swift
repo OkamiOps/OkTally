@@ -510,11 +510,18 @@ final class AppModelTests: XCTestCase {
         XCTAssertFalse(model.orderedProviders.contains { $0.id == "cursor-grokbot#abc123" })
     }
 
-    func test_removeAccount_refusesMachineBoundLegacy() {
+    /// O login do Cursor é do Cursor: a conta sai daqui, com o GrokBot dela, e não volta sozinha.
+    func test_removeAccount_ofAnAppOnThisMac_staysOut() throws {
         let model = makeAccountsModel()
-        XCTAssertThrowsError(try model.removeAccount(id: "cursor"))
-        XCTAssertThrowsError(try model.removeAccount(id: "cursor-grokbot"))
-        XCTAssertTrue(model.accounts.contains { $0.id == "cursor" })
+        XCTAssertThrowsError(try model.removeAccount(id: "cursor-grokbot"), "sai junto com o Cursor")
+        for id in ["cursor", "mimo"] { try model.removeAccount(id: id) }
+        XCTAssertFalse(model.orderedProviders.contains { ["cursor", "cursor-grokbot", "mimo"].contains($0.id) })
+        XCTAssertEqual(model.preferencesForTesting.removedAccounts, ["cursor", "mimo"])
+        XCTAssertFalse(model.persistedAccounts.contains { ["cursor", "mimo"].contains($0.id) })
+
+        model.commitAccount(AccountInstance(id: "mimo", kind: .mimo))
+        XCTAssertEqual(model.preferencesForTesting.removedAccounts, ["cursor"], "quem volta deixa de estar removido")
+        XCTAssertTrue(model.persistedAccounts.contains { $0.id == "mimo" })
     }
 
     func test_removeLegacyOAuthAccount_isAllowed() throws {

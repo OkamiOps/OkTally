@@ -45,7 +45,7 @@ final class AccountsCenter: ObservableObject {
         var kiro: KiroSessionImporting = KiroSessionImporter()
         var localLogins: @Sendable () -> [LocalLogin] = LocalLogin.find
         /// O app ou CLI deste provedor já está logado neste Mac?
-        var isReadyHere: (AccountKind) -> Bool = AccountsCenter.isReadyHere
+        var isReadyHere: @Sendable (AccountKind) -> Bool = AccountsCenter.isReadyHere
         var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     }
 
@@ -60,6 +60,8 @@ final class AccountsCenter: ObservableObject {
 
     /// Contas com credencial guardada, ou achadas prontas neste Mac.
     @Published private(set) var connected: Set<String> = []
+    /// Quem saiu nesta sessão do app: continua à vista em Contas, para poder voltar.
+    @Published private(set) var left: Set<String> = []
     /// O que dizer sobre a última ação em cada conta.
     @Published private(set) var messages: [String: Message] = [:]
     /// Contas com algo em andamento: navegador aberto, chave sendo testada.
@@ -121,11 +123,12 @@ final class AccountsCenter: ObservableObject {
         mimoUsed = PreferencesFieldCommit.credits(services.preferences.mimoUsedCredits)
     }
 
-    nonisolated private static func isReadyHere(_ kind: AccountKind) -> Bool {
+    @Sendable nonisolated private static func isReadyHere(_ kind: AccountKind) -> Bool {
         switch kind {
         case .antigravity: return AntigravityTokenReader().readTokens() != nil
         case .copilot: return CopilotTokenReader().firstToken() != nil
         case .devin: return DevinCredentialReader().readCredentials() != nil
+        case .cursor: return CursorSessionSource().hasCredential()
         default: return false
         }
     }
@@ -134,10 +137,18 @@ final class AccountsCenter: ObservableObject {
     func isBusy(_ id: String) -> Bool { busy.contains(id) }
     /// Há um login a meio caminho?
     func isSigningIn(_ id: String) -> Bool { claudeSessions[id] != nil || deviceCodes[id] != nil || kimiCodes[id] != nil || (busy.contains(id) && AccountID.kind(of: id)?.usesAPIKey != true) }
-    /// Sair só existe onde o login é do OkTally. A chave tem o seu próprio botão.
-    func canSignOut(_ id: String) -> Bool {
-        guard let kind = AccountID.kind(of: id), connected.contains(id), !kind.usesAPIKey else { return false }
-        return kind == .mimo || !(kind.legacyIsMachineBound && AccountID.isLegacy(id))
+    /// O login desta conta se faz daqui? As que leem outro programa deste Mac se refazem nele, e a
+    /// chave tem o seu próprio campo.
+    func canSignIn(_ id: String) -> Bool {
+        guard let kind = AccountID.kind(of: id), kind != .grokbot, !kind.usesAPIKey else { return false }
+        return !(kind.readsAnApp && AccountID.isLegacy(id))
+    }
+    func canSignOut(_ id: String) -> Bool { connected.contains(id) && canSignIn(id) }
+    /// Há um login por fazer, ou a meio caminho?
+    func needsStep(_ lane: AccountLane) -> Bool {
+        guard lane.kind != .grokbot else { return false }
+        return lane.needsLogin || isSigningIn(lane.id) || (canSignIn(lane.id) && !connected.contains(lane.id))
+            || (messages[lane.id]?.isProblem == true && lane.kind?.usesAPIKey != true)
     }
     /// O que está no campo é diferente do que está guardado?
     func hasNewKey(_ id: String) -> Bool {
@@ -161,6 +172,8 @@ final class AccountsCenter: ObservableObject {
 
     /// Os tipos que se podem ligar daqui. Os que leem um app deste Mac aparecem sozinhos.
     static let browserKinds: [AccountKind] = [.claude, .codex, .cursor, .supergrok, .kimi, .antigravity, .mimo]
+    /// Leem o login de um programa deste Mac.
+    static let appKinds: [AccountKind] = [.cursor, .antigravity, .devin, .copilot]
     /// Entram copiando a sessão de um CLI.
     static let importKinds: [AccountKind] = [.kiro]
     /// Aparecem quando o app ou o CLI deles está logado.
@@ -170,12 +183,12 @@ final class AccountsCenter: ObservableObject {
     /// Começa a ligar uma conta deste tipo e devolve o id dela. Se já existe uma vazia, é ela. A que
     /// lê o Cursor ou o Antigravity deste Mac não serve: um login feito aqui não chegaria nela.
     func add(_ kind: AccountKind) -> String {
-        let readsAnApp = kind.legacyIsMachineBound && kind != .mimo
-        if let empty = appModel.accounts.first(where: { $0.kind == kind && !connected.contains($0.id) && !(readsAnApp && AccountID.isLegacy($0.id)) }) {
+        if let empty = appModel.accounts.first(where: { $0.kind == kind && !connected.contains($0.id) && !(kind.readsAnApp && AccountID.isLegacy($0.id)) }) {
             cancelDraft()
             return empty.id
         }
-        guard AccountKind.addableKinds.contains(kind) else { return kind.rawValue }
+        // As de uma conta só voltam quando não há nenhuma.
+        guard AccountKind.addableKinds.contains(kind) || !appModel.accounts.contains(where: { $0.kind == kind }) else { return kind.rawValue }
         cancelDraft()
         let id = enrollment.beginDraft(kind: kind)
         draft = AccountDraft(id: id, kind: kind, generation: appModel.activeDraftGeneration)
@@ -211,9 +224,13 @@ final class AccountsCenter: ObservableObject {
     /// Logins de outros programas deste Mac que o OkTally ainda não usa.
     func findLocalLogins() {
         let hasClaude = connected.contains(AccountKind.claude.rawValue), profiles = appModel.accounts.filter { $0.kind == .kiro }.compactMap(\.identityKey)
-        let find = services.localLogins
+        let find = services.localLogins, isReady = services.isReadyHere
+        // Os programas deste Mac entram sozinhos; só falta aqui quem foi removido.
+        let removed = Self.appKinds.filter { kind in !appModel.accounts.contains { $0.id == kind.rawValue } }
         Task { [weak self] in
-            let found = await Task.detached(priority: .userInitiated) { find() }.value
+            let found = await Task.detached(priority: .userInitiated) {
+                removed.filter(isReady).map { LocalLogin(kind: $0, source: $0 == .devin ? "Devin CLI" : $0 == .copilot ? "gh CLI" : $0.shortName) } + find()
+            }.value
             self?.localLogins = found.filter { login in
                 switch login.kind {
                 case .claude: return !hasClaude
@@ -226,12 +243,16 @@ final class AccountsCenter: ObservableObject {
 
     /// Liga uma conta que já está logada neste Mac.
     func link(_ login: LocalLogin) -> String {
-        guard login.kind != .claude else {
-            importClaudeCode()
-            return AccountKind.claude.rawValue
+        if login.kind.readsAnApp {
+            let id = login.kind.rawValue
+            appModel.commitAccount(AccountInstance(id: id, kind: login.kind))
+            reload()
+            finished = Finished(id: id)
+            appModel.readNow(id)
+            return id
         }
         let id = add(login.kind)
-        signIn(id)
+        if login.kind == .claude { importClaudeCode() } else { signIn(id) }
         return id
     }
 
@@ -256,16 +277,17 @@ final class AccountsCenter: ObservableObject {
 
     func signOut(_ id: String) {
         cancel(id)
-        if id == AccountKind.mimo.rawValue {
-            services.mimo.isLoggedIn = false
-            connected.remove(id)
-            return say(id, L("Sessão do MiMo removida."))
-        }
         do {
-            try services.tokens.delete(providerId: id)
-            connected.remove(id)
-            say(id, L("Desconectado."))
+            if id == AccountKind.mimo.rawValue { services.mimo.isLoggedIn = false } else { try services.tokens.delete(providerId: id) }
+            hasLeft(id)
         } catch { fail(id, error.localizedDescription) }
+    }
+
+    /// A conta ficou sem credencial. Ler agora faz as outras telas saberem sem esperar a vez dela.
+    private func hasLeft(_ id: String) {
+        connected.remove(id)
+        left.insert(id)
+        appModel.readNow(id)
     }
 
     /// Desiste do que estiver em andamento nesta conta.
@@ -293,6 +315,7 @@ final class AccountsCenter: ObservableObject {
         verified[id] = nil
         usesMiniMaxChina.remove(id)
         connected.remove(id)
+        left.remove(id)
     }
 
     private func openBrowser(_ config: OAuthConfig, _ id: String) {
@@ -461,7 +484,7 @@ final class AccountsCenter: ObservableObject {
         do {
             try services.preferences.setAPIKey(nil, instanceId: id)
             keys[id] = ""
-            connected.remove(id)
+            hasLeft(id)
             say(id, L("Chave removida."))
         } catch { fail(id, LF("Não deu para remover a chave: %@", error.localizedDescription)) }
     }
@@ -476,6 +499,7 @@ final class AccountsCenter: ObservableObject {
     private func complete(_ id: String) {
         guard enrollment.loginCompleted(id: id) != .orphaned else { return }
         connected.insert(id)
+        left.remove(id)
         guard let current = draft, current.id == id else {
             say(id, nil)
             finished = Finished(id: id)

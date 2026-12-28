@@ -335,6 +335,7 @@ final class AppModel: ObservableObject {
         guard !accounts.contains(where: { $0.id == account.id }) else { return }
         var currentOrder = orderedProviders.map(\.id)
         accounts.append(account)
+        preferences.removedAccounts.remove(account.id)
         preferences.accounts = accounts
 
         let providers = providerFactory?(account) ?? []
@@ -356,7 +357,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Remove uma conta e tudo o que é dela: loop, provedores, credencial, histórico,
-    /// ordem, aparência e estado publicado. Contas presas a um app instalado recusam.
+    /// ordem, aparência e estado publicado. O login de outro programa fica como está.
     func removeAccount(id: String) throws {
         guard AccountRemoval.canRemove(id) else { throw AccountError.cannotRemove(id) }
         guard let account = accounts.first(where: { $0.id == id }) else { throw AccountError.unknownAccount(id) }
@@ -406,6 +407,7 @@ final class AppModel: ObservableObject {
         }
 
         accounts.removeAll { $0.id == id }
+        if AccountID.isLegacy(id) { preferences.removedAccounts.insert(id) }
         preferences.accounts = accounts
     }
 
@@ -583,7 +585,7 @@ final class AppModel: ObservableObject {
         case .failure(let error):
             lastErrors[result.providerId] = error
             errorsByProvider[result.providerId] = error.localizedDescription
-            let kind = ProviderErrorPresentation.classify(error)
+            let kind = ProviderErrorPresentation.classify(error, lastGood: snapshotsByProvider[result.providerId]?.fetchedAt)
             errorKindByProvider[result.providerId] = kind
             if let accountWatch {
                 let lastGood = snapshotsByProvider[result.providerId]?.fetchedAt

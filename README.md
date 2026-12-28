@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-919%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-931%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -141,7 +141,7 @@ Any other agent or script can run the command itself, and `--json` prints the sa
 | **Mistral API** | Standard API key | Access validation; spending requires the Admin connection | — | — |
 | **Meta Muse / Spark API** | Meta Model API key | Access validation; total usage/balance in provider portal | — | — |
 
-Add them in **Accounts → Add account**: paste a key and OkTally tells whose it is, or pick a name. A key is tested before it is saved. Keys and OAuth sessions are isolated by account ID in Keychain; duplicate keys/accounts are not enrolled again. Catalog validation never produces a synthetic quota.
+Add them in **Accounts → Add account**: paste a key and OkTally tells whose it is, or pick a name. A key is tested before it is saved. Keys and OAuth sessions are isolated by account ID in Keychain; duplicate keys/accounts are not enrolled again. Catalog validation never produces a synthetic quota. Any account can be removed, and removing one that is read from another app leaves your sign-in there alone.
 
 For Kiro, sign in with `kiro-cli login`, then choose **Add account → Kiro → Bring from the Kiro CLI**. For another account, switch the CLI to it and do the same. The importer reads the CLI database once and does not modify it. Account identity includes the authenticated user and quota profile, so users sharing an organization profile remain separate. IDE Secret Storage and Social/Builder ID sessions without the required OIDC registration are not supported by this importer. The OIDC registration expires roughly every 90 days; when the stored copy can no longer refresh, OkTally adopts a working session of the same user and profile from the Kiro IDE or the Kiro CLI on its own, still without writing to Kiro's files.
 
@@ -218,7 +218,7 @@ OkTally looks for a new version once an hour, downloads it in the background and
 ## Development
 
 ```bash
-swift test                        # 919 unit tests
+swift test                        # 931 unit tests
 bash Scripts/readme_images.sh     # draws the images above again
 ```
 

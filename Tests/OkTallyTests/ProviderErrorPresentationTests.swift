@@ -65,6 +65,14 @@ final class ProviderErrorPresentationTests: XCTestCase {
         XCTAssertEqual(kind, .dependencyUnavailable)
     }
 
+    /// "O próximo ciclo deve voltar" vale por algumas horas, e não por vinte dias.
+    func test_mimoThatStaysDownForADay_asksForALogin() {
+        let now = Date(), error = MiMoConsoleError.sessionRecovering
+        XCTAssertEqual(ProviderErrorPresentation.classify(error, lastGood: now.addingTimeInterval(-6 * 3600), now: now), .dependencyUnavailable)
+        XCTAssertEqual(ProviderErrorPresentation.classify(error, lastGood: now.addingTimeInterval(-25 * 3600), now: now), .needsReauth)
+        XCTAssertEqual(ProviderErrorPresentation.classify(error, lastGood: nil, now: now), .dependencyUnavailable, "a primeira leitura pode demorar")
+    }
+
     func test_grokBotCursorDependencyFailure_isQuiet() {
         let kind = ProviderErrorPresentation.classify(GrokBotUsageError.cursorSessionUnavailable)
 

@@ -88,6 +88,72 @@ final class AccountsCenterTests: XCTestCase {
         XCTAssertFalse(center.canSignOut("claude"))
     }
 
+    /// Sair, com a tela ainda na conta: o caminho de volta está ali.
+    func testWhoSignsOutIsOfferedTheWayBack() throws {
+        let center = try bench(signedIn: ["claude"]).center
+        var lane = AccountLane(id: "claude", name: "Claude", kind: .claude)
+        XCTAssertFalse(center.needsStep(lane))
+        center.signOut("claude")
+        XCTAssertTrue(center.needsStep(lane), "antes mesmo da próxima leitura")
+        XCTAssertEqual(center.left, ["claude"])
+        lane.state = .stale(since: Date())
+        XCTAssertTrue(center.needsStep(lane))
+        center.importClaudeCode()
+        XCTAssertEqual(center.left, ["claude"], "não havia login para trazer")
+    }
+
+    /// O MiMo entra por uma janela do próprio app, e fica 20 dias parado se ninguém oferecer o login.
+    func testEveryLoginMadeHereCanBeMadeAgain() throws {
+        let center = try bench(readyHere: [.antigravity, .devin]).center
+        for id in ["claude", "codex", "supergrok", "mimo", "kiro", "cursor#abc123", "antigravity#abc123"] { XCTAssertTrue(center.canSignIn(id), id) }
+        for id in ["cursor", "cursor-grokbot", "cursor-grokbot#abc123", "antigravity", "devin", "copilot", "openrouter", "opencode"] { XCTAssertFalse(center.canSignIn(id), id) }
+        XCTAssertTrue(center.needsStep(AccountLane(id: "mimo", name: "MiMo", kind: .mimo, state: .stale(since: Date()))))
+        XCTAssertFalse(center.needsStep(AccountLane(id: "cursor-grokbot", name: "GrokBot", kind: .grokbot, state: .signedOut(since: nil))), "o login é do Cursor")
+        XCTAssertFalse(center.needsStep(AccountLane(id: "devin", name: "Devin", kind: .devin)))
+    }
+
+    // MARK: - Remover e voltar
+
+    func testARemovedMiMoCanBeAddedAgain() async throws {
+        let bench = try bench(), center = bench.center
+        center.remove("mimo")
+        XCTAssertFalse(center.appModel.accounts.contains { $0.id == "mimo" })
+        XCTAssertFalse(center.isTaken(.mimo))
+        XCTAssertEqual(center.add(.mimo), "mimo")
+        XCTAssertEqual(center.draft?.id, "mimo", "só entra na lista depois do login")
+        center.cancelDraft()
+        XCTAssertFalse(center.appModel.accounts.contains { $0.id == "mimo" })
+    }
+
+    func testAnAppThatWasRemovedIsOfferedAgain() async throws {
+        let center = try bench(readyHere: [.cursor, .antigravity]).center
+        func offered() async -> [AccountKind] {
+            center.findLocalLogins()
+            try? await Task.sleep(for: .milliseconds(60))
+            return center.localLogins.map(\.kind)
+        }
+        var found = await offered()
+        XCTAssertEqual(found, [], "quem já está na lista não é novidade")
+        center.remove("cursor")
+        found = await offered()
+        XCTAssertEqual(found, [.cursor])
+        XCTAssertEqual(center.link(center.localLogins[0]), "cursor")
+        XCTAssertTrue(center.appModel.accounts.contains { $0.id == "cursor" })
+        XCTAssertEqual(center.finished?.id, "cursor", "a tela abre a conta")
+    }
+
+    func testARemovedClaudeComesBackFromClaudeCode() async throws {
+        let env = AccountEnrollmentTests.EnrollmentEnv(existing: []), token = token
+        var services = AccountsCenter.Services.forTest(tokens: env.tokens)
+        services.importClaudeCode = { (try? env.tokens.save(token, providerId: "claude")) != nil }
+        let center = AccountsCenter(appModel: env.model, services: services)
+        center.remove("claude")
+        XCTAssertEqual(center.link(LocalLogin(kind: .claude, source: "Claude Code")), "claude")
+        for _ in 0..<100 where center.finished == nil { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertTrue(center.appModel.accounts.contains { $0.id == "claude" })
+        XCTAssertNotNil(env.tokens.load(providerId: "claude"))
+    }
+
     func testTheCursorSpeaksForItsGrokBot() throws {
         let center = try bench().center
         XCTAssertTrue(center.isConnected("cursor-grokbot"))

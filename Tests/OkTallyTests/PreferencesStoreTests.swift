@@ -47,6 +47,25 @@ final class PreferencesStoreTests: XCTestCase {
                           accounts.firstIndex(where: { $0.id == "opencode" }) ?? 0)
     }
 
+    /// O MiMo e os que leem um app entram sozinhos quando são novidade. Quem foi removido não volta.
+    func test_accounts_whoWasRemovedStaysOut() {
+        let kv = FakeKeyValueStore(), store = makeStore(kv: kv)
+        store.removedAccounts = ["mimo", "cursor"]
+        store.accounts = AccountsCatalog.defaultAccounts.filter { !["mimo", "cursor"].contains($0.id) }
+        let reopened = makeStore(kv: kv).accounts.map(\.id)
+        XCTAssertFalse(reopened.contains("mimo"))
+        XCTAssertFalse(reopened.contains("cursor"))
+        XCTAssertTrue(reopened.contains("devin"))
+    }
+
+    func test_accounts_withEveryoneRemoved_nobodyComesBack() {
+        let kv = FakeKeyValueStore(), store = makeStore(kv: kv)
+        store.removedAccounts = Set(AccountsCatalog.defaultAccounts.map(\.id))
+        store.accounts = []
+        XCTAssertEqual(store.accounts, [])
+        XCTAssertEqual(makeStore(kv: kv).accounts, [])
+    }
+
     func test_accounts_doesNotResurrectRemovableDefaultAccounts() throws {
         let kv = FakeKeyValueStore()
         let persisted = AccountsCatalog.defaultAccounts.filter { $0.kind != .openrouter }
