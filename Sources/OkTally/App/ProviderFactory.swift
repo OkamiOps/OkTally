@@ -58,6 +58,10 @@ struct ProviderFactory {
             raw = [QwenUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
         case .deepseek:
             raw = [DeepSeekUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
+        case .elevenlabs:
+            raw = [ElevenLabsUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
+        case .higgsfield:
+            raw = [HiggsfieldUsageProvider(instanceId: id, oauthManager: deps.oauthManager, tokenStore: deps.tokenStore)]
         case .metaAPI:
             raw = [MetaAPIUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
         case .openrouter:

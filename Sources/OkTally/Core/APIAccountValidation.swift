@@ -13,6 +13,7 @@ enum APIAccountValidation {
         case .mistral: return MistralUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
         case .mistralAPI: return CatalogConnectionProvider(instanceId: instanceId, service: .mistral, apiKeyProvider: { key }, session: session)
         case .qwen: return QwenUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
+        case .elevenlabs: return ElevenLabsUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
         default: return nil
         }
     }

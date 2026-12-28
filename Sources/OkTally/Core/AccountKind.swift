@@ -12,15 +12,16 @@ enum AccountKind: String, CaseIterable, Codable {
     case kimiAPI = "kimi-api"
     case zaiAPI = "zai-api"
     case mistralAPI = "mistral-api"
+    case elevenlabs, higgsfield
 
     /// Tipos que aceitam segunda conta. OpenCode e MiMo ficam de fora por decisão do dono
     /// (a estimativa do OpenCode e a sessão web do MiMo são da máquina, não da conta);
     /// Copilot não foi pedido; o GrokBot nasce junto de cada conta do Cursor.
-    static var addableKinds: [AccountKind] { [.claude, .codex, .kiro, .kimi, .kimiAPI, .zai, .zaiAPI, .qwen, .deepseek, .mistral, .mistralAPI, .metaAPI, .supergrok, .openrouter, .minimax, .antigravity, .cursor] }
+    static var addableKinds: [AccountKind] { [.claude, .codex, .kiro, .kimi, .kimiAPI, .zai, .zaiAPI, .qwen, .deepseek, .mistral, .mistralAPI, .metaAPI, .supergrok, .openrouter, .minimax, .antigravity, .cursor, .elevenlabs, .higgsfield] }
 
     var usesAPIKey: Bool {
         switch self {
-        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen: return true
+        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs: return true
         default: return false
         }
     }

@@ -54,7 +54,7 @@ final class AccountKindTests: XCTestCase {
     }
 
     func test_addableKinds_matchTheOwnersDecisions() {
-        for kind in [AccountKind.claude, .codex, .kiro, .kimi, .kimiAPI, .zai, .zaiAPI, .deepseek, .mistral, .mistralAPI, .qwen, .metaAPI, .supergrok, .openrouter, .minimax, .antigravity, .cursor] {
+        for kind in [AccountKind.claude, .codex, .kiro, .kimi, .kimiAPI, .zai, .zaiAPI, .deepseek, .mistral, .mistralAPI, .qwen, .metaAPI, .supergrok, .openrouter, .minimax, .antigravity, .cursor, .elevenlabs, .higgsfield] {
             XCTAssertTrue(AccountKind.addableKinds.contains(kind), "\(kind)")
         }
         // Decisão do dono: OpenCode e MiMo ficam com uma conta só.

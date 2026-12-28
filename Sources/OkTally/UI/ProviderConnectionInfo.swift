@@ -32,6 +32,8 @@ enum ProviderConnectionInfo {
         case .mistralAPI: return L("Use a chave comum da Mistral API. Para acompanhar gastos da organização, adicione Mistral Organização com a chave Admin API.")
         case .metaAPI: return L("Esta chave conecta a Meta Model API. O saldo e o uso total são consultados no portal. O acompanhamento da assinatura Muse Code ainda não está disponível.")
         case .qwen: return L("Use uma chave Global: sk-sp- para Coding Plan ou sk-/sk-ws- para API por consumo. A conexão valida o acesso; as cotas e os gastos exigem o console da Alibaba Cloud.")
+        case .elevenlabs: return L("Use uma chave de API da ElevenLabs. Se ela for restrita, libere a permissão User → Read, que dá acesso aos créditos do plano.")
+        case .higgsfield: return L("O login usa o servidor MCP oficial do Higgsfield e só lê o saldo e o extrato — nenhum crédito é gasto. O total do ciclo e a renovação vêm da última recarga do plano.")
         default: return nil
         }
     }
@@ -43,6 +45,7 @@ enum ProviderConnectionInfo {
         case .kimiAPI: url = "https://platform.kimi.ai/console/info"
         case .zai, .zaiAPI: url = "https://z.ai/manage-apikey/apikey-list"
         case .mistral, .mistralAPI: url = "https://console.mistral.ai/"
+        case .elevenlabs: url = "https://elevenlabs.io/app/settings/api-keys"
         case .metaAPI: url = "https://dev.meta.ai/"
         case .qwen: url = "https://bailian.console.alibabacloud.com/"
         default: return nil

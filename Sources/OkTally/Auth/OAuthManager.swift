@@ -81,6 +81,7 @@ actor OAuthManager: OAuthManaging {
             "code_verifier": verifier
         ]
         if let secret = config.clientSecret { form["client_secret"] = secret }
+        if let resource = config.resource { form["resource"] = resource }
         let response = try await postForm(form, to: config.tokenURL, failure: OAuthError.tokenExchangeFailed)
         let token = makeToken(from: response, previousRefresh: nil, previousExtra: extraClaims(from: response))
         try store.save(token, providerId: config.providerId)
@@ -130,6 +131,7 @@ actor OAuthManager: OAuthManaging {
             "client_id": config.clientId
         ]
         if let secret = config.clientSecret { form["client_secret"] = secret }
+        if let resource = config.resource { form["resource"] = resource }
         let response = try await postForm(form, to: config.tokenURL, failure: OAuthError.refreshFailed)
         var extra = existing.extra
         extra.merge(extraClaims(from: response)) { _, new in new }

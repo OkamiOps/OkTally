@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-952%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-976%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -141,6 +141,8 @@ Any other agent or script can run the command itself, and `--json` prints the sa
 | **Mistral Organization** | Admin API key from Backoffice | Organization monthly spending and limit (USD) | — | — |
 | **Mistral API** | Standard API key | Access validation; spending requires the Admin connection | — | — |
 | **Meta Muse / Spark API** | Meta Model API key | Access validation; total usage/balance in provider portal | — | — |
+| **ElevenLabs** | API key (restricted keys need User → Read) | Plan credits + renewal | — | — |
+| **Higgsfield** | Browser OAuth on the official MCP server | Monthly plan credits + renewal, from the balance and the latest plan refill | — | — |
 
 Add them in **Accounts → Add account**: paste a key and OkTally tells whose it is, or pick a name. A key is tested before it is saved. Keys and OAuth sessions are isolated by account ID in Keychain; duplicate keys/accounts are not enrolled again. Catalog validation never produces a synthetic quota. Any account can be removed, and removing one that is read from another app leaves your sign-in there alone.
 
@@ -219,15 +221,15 @@ OkTally looks for a new version once an hour, downloads it in the background and
 ## Development
 
 ```bash
-swift test                        # 952 unit tests
+swift test                        # 976 unit tests
 bash Scripts/readme_images.sh     # draws the images above again
 ```
 
 Releases are cut on a Mac that has the team's Developer ID, a `notarytool` profile and the Sparkle key in its Keychain:
 
 ```bash
-bash Scripts/release.sh 0.14.0-beta             # rehearsal: tests, builds, notarizes and checks
-bash Scripts/release.sh 0.14.0-beta --publish   # the same, then publishes
+bash Scripts/release.sh 0.15.0-beta             # rehearsal: tests, builds, notarizes and checks
+bash Scripts/release.sh 0.15.0-beta --publish   # the same, then publishes
 ```
 
 Publishing is updating: every installed OkTally reads `appcast.xml` from the latest GitHub release and moves to it within the hour. A release made any other way has no feed, and nobody updates until the next one.

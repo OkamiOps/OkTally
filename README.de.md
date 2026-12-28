@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/Lizenz-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/Tests-952%20bestanden-brightgreen?style=flat)](#entwicklung)
+[![Tests](https://img.shields.io/badge/Tests-976%20bestanden-brightgreen?style=flat)](#entwicklung)
 [![No telemetry](https://img.shields.io/badge/Telemetrie-keine-success?style=flat)](#datenschutz)
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -120,6 +120,8 @@ Tagessummen werden bei jeder Messung gespeichert und nie verworfen. So behält d
 | **Mistral Organization** | Admin-API-Key aus dem Backoffice | Monatliche Ausgaben und Limit der Organisation (USD) | — | — |
 | **Mistral API** | Standard-API-Key | Zugangsprüfung; Ausgaben erfordern die Admin-Verbindung | — | — |
 | **Meta Muse / Spark API** | Meta-Model-API-Key | Zugangsprüfung; Gesamtnutzung/Guthaben im Anbieterportal | — | — |
+| **ElevenLabs** | API-Key (eingeschränkte Keys brauchen User → Read) | Plan-Credits + Erneuerung | — | — |
+| **Higgsfield** | Browser-OAuth beim offiziellen MCP-Server | Monatliche Plan-Credits + Erneuerung, aus Guthaben und letzter Plan-Aufladung | — | — |
 
 Konten unter **Accounts → Add account** anlegen: einen Key einfügen, und OkTally erkennt, wem er gehört, oder einen Namen wählen. Der Key wird vor dem Speichern geprüft. Keys und OAuth-Sessions liegen pro Konto-ID isoliert im Schlüsselbund; doppelte Keys/Konten werden nicht erneut angelegt. Die Katalogprüfung erzeugt nie ein künstliches Kontingent.
 
@@ -164,7 +166,7 @@ bash Scripts/build_app.sh    # baut .build/OkTally.app
 ## Entwicklung
 
 ```bash
-swift test    # 952 Unit-Tests
+swift test    # 976 Unit-Tests
 ```
 
 Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll und normalisiert in ein `QuotaShape`-Modell, damit die UI nie einen Anbieter als Sonderfall behandeln muss. Designdokumente liegen in `docs/superpowers/`.

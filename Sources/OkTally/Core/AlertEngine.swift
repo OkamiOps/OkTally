@@ -72,6 +72,8 @@ struct AlertEngine {
             )
         case .lowBalance(let limit):
             guard allows(.balance, providerId), case .creditBalance(let remaining, let currency) = window.shape else { return nil }
+            // O limite é em dinheiro; créditos de plano não se comparam com ele.
+            guard currency != "credits" else { return nil }
             var previousRemaining: Decimal?
             if case .creditBalance(let r, _) = previousWindow?.shape { previousRemaining = r }
             let wasAboveOrFirstObservation = previousRemaining == nil || previousRemaining! >= limit

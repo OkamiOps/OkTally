@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-952%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-976%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -141,6 +141,8 @@ Qualquer outro agente ou script pode rodar o comando direto, e `--json` imprime 
 | **Mistral Organization** | Chave Admin do Backoffice | Gasto mensal e limite da organização (USD) | — | — |
 | **Mistral API** | Chave de API padrão | Validação de acesso; o gasto exige a conexão Admin | — | — |
 | **Meta Muse / Spark API** | Chave da Meta Model API | Validação de acesso; uso total/saldo no portal do provedor | — | — |
+| **ElevenLabs** | Chave de API (chaves restritas precisam de User → Read) | Créditos do plano + renovação | — | — |
+| **Higgsfield** | OAuth no navegador, no servidor MCP oficial | Créditos mensais do plano + renovação, pelo saldo e pela última recarga | — | — |
 
 Adicione em **Contas → Adicionar conta**: cole uma chave e o OkTally diz de quem ela é, ou escolha um nome. A chave é testada antes de ser guardada. Chaves e sessões OAuth ficam isoladas por ID de conta no Keychain; chaves/contas duplicadas não são cadastradas de novo. A validação de catálogo nunca produz uma cota sintética. Toda conta pode ser removida, e remover uma que é lida de outro programa não mexe no seu login lá.
 
@@ -217,15 +219,15 @@ O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e rei
 ## Desenvolvimento
 
 ```bash
-swift test                        # 952 testes unitários
+swift test                        # 976 testes unitários
 bash Scripts/readme_images.sh     # desenha as imagens acima de novo
 ```
 
 As releases saem de um Mac com o Developer ID do time, um perfil do `notarytool` e a chave do Sparkle no Keychain:
 
 ```bash
-bash Scripts/release.sh 0.14.0-beta             # ensaio: testa, constrói, notariza e confere
-bash Scripts/release.sh 0.14.0-beta --publish   # o mesmo, e publica
+bash Scripts/release.sh 0.15.0-beta             # ensaio: testa, constrói, notariza e confere
+bash Scripts/release.sh 0.15.0-beta --publish   # o mesmo, e publica
 ```
 
 Publicar é atualizar: todo OkTally instalado lê o `appcast.xml` da release mais recente do GitHub e passa para ela em até uma hora. Uma release feita de outro jeito sai sem o feed, e ninguém se atualiza até a próxima.

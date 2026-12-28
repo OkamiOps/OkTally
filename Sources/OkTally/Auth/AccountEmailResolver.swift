@@ -32,7 +32,7 @@ struct AccountEmailResolver {
         case .kimi:
             guard let token = tokenStore.load(providerId: account.id) else { return AccountIdentity() }
             return AccountIdentity(email: token.extra["email"], identityKey: token.extra["userId"], autoLabel: token.extra["nickname"])
-        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen:
+        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
             // Contas de chave não têm e-mail: a identidade é a impressão digital da chave.
             guard let key = apiKey(account.id), !key.isEmpty else { return AccountIdentity() }
             let label = account.kind == .openrouter ? await openRouterKeyLabel(key) : nil
@@ -58,7 +58,7 @@ struct AccountEmailResolver {
             email = tokenStore.load(providerId: account.id).flatMap {
                 Self.codexEmail(accessToken: $0.accessToken, extra: $0.extra)
             }
-        case .supergrok, .kiro, .kimi:
+        case .supergrok, .kiro, .kimi, .higgsfield:
             email = tokenStore.load(providerId: account.id)?.extra["email"]
         case .cursor:
             if AccountID.isLegacy(account.id) {
@@ -80,7 +80,7 @@ struct AccountEmailResolver {
             } else {
                 email = nil
             }
-        case .grokbot, .copilot, .devin, .mimo, .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen:
+        case .grokbot, .copilot, .devin, .mimo, .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
             email = nil
         }
         return email

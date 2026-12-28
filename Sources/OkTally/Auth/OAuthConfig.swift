@@ -26,6 +26,10 @@ struct OAuthConfig {
     /// Google, sem os quais não vem refresh token).
     var additionalAuthorizeParameters: [String: String] = [:]
 
+    /// Recurso a que o token se destina (RFC 8707), exigido pelos servidores MCP no
+    /// authorize, na troca do código e na renovação. `nil` = não enviado.
+    var resource: String? = nil
+
     /// A mesma config com outra chave de armazenamento: o `providerId` aqui é onde o
     /// token mora no Keychain (e a chave do single-flight de refresh), então cada conta
     /// extra usa o próprio id. Client, escopos e redirect continuam os do tipo.
@@ -43,6 +47,7 @@ struct OAuthConfig {
         copy.redirectPort = redirectPort
         copy.clientSecret = clientSecret
         copy.additionalAuthorizeParameters = additionalAuthorizeParameters
+        copy.resource = resource
         return copy
     }
 }

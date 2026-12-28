@@ -346,6 +346,10 @@ enum MoneyText {
 
     private static func number(_ value: Double, digits: Int, currency: String, language: AppLanguage) -> String {
         let text = NumberText.fixed(value, digits: digits, language: language)
+        // Créditos de plano não são dinheiro.
+        if currency == "credits" {
+            return NumberText.fixed(value.rounded(.down), digits: 0, language: language) + "\u{00a0}" + (language == .portuguese ? "créditos" : "credits")
+        }
         switch (currency.uppercased(), language) {
         case ("USD", .english): return "$" + text
         case ("USD", .portuguese): return "US$\u{00a0}" + text

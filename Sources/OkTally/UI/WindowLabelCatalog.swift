@@ -15,6 +15,7 @@ enum WindowLabelCatalog {
         "semanal": "Semanal",
         "uso": "Uso",
         "balance": "Saldo",
+        "credits": "Créditos",
         "percent": "Ciclo",
         "mensal": "Mensal",
         "monthly": "Mensal",

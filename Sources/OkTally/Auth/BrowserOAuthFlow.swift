@@ -63,7 +63,8 @@ final class BrowserOAuthFlow {
             .init(name: "code_challenge", value: challenge),
             .init(name: "code_challenge_method", value: "S256"),
             .init(name: "state", value: state)
-        ] + config.additionalAuthorizeParameters.sorted { $0.key < $1.key }.map { .init(name: $0.key, value: $0.value) }
+        ] + (config.resource.map { [URLQueryItem(name: "resource", value: $0)] } ?? [])
+          + config.additionalAuthorizeParameters.sorted { $0.key < $1.key }.map { .init(name: $0.key, value: $0.value) }
         return comps.url!
     }
 

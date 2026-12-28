@@ -237,7 +237,7 @@ struct OkTallyApp: App {
             preferences.mimoMonthlyAllowanceCredits = nil
             preferences.mimoUsedCredits = 0
             MiMoWebSession.shared.forget()
-        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen:
+        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
             try preferences.setAPIKey(nil, instanceId: account.id)
         default:
             try tokenStore.delete(providerId: account.id)

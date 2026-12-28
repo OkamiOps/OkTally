@@ -31,7 +31,7 @@ enum ProviderErrorPresentation: Equatable {
         if let error = error as? ProviderAPIError {
             switch error {
             case .missingCredential: return .notConfigured
-            case .rejectedCredential: return .needsReauth
+            case .rejectedCredential, .missingPermission: return .needsReauth
             case .response, .malformedResponse: return .error
             }
         }

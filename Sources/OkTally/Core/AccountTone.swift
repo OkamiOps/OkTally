@@ -141,6 +141,8 @@ enum AccountPalette {
         case .zai, .zaiAPI: return AccountSwatch.make(187, (0.82, 0.105), (0.44, 0.07), (0.70, 0.115), (0.91, 0.045), (0.54, 0.09))
         case .mistral, .mistralAPI: return AccountSwatch.make(71, (0.86, 0.11), (0.48, 0.08), (0.78, 0.14), (0.93, 0.055), (0.58, 0.115))
         case .qwen: return AccountSwatch.make(303, (0.81, 0.11), (0.45, 0.09), (0.67, 0.15), (0.90, 0.05), (0.54, 0.16))
+        case .elevenlabs: return AccountSwatch.make(80, (0.84, 0.05), (0.47, 0.035), (0.68, 0.065), (0.91, 0.025), (0.56, 0.06))
+        case .higgsfield: return AccountSwatch.make(122, (0.88, 0.17), (0.49, 0.10), (0.77, 0.17), (0.93, 0.075), (0.57, 0.13))
         case .metaAPI: return AccountSwatch.make(256, (0.71, 0.115), (0.42, 0.09), (0.62, 0.15), (0.89, 0.045), (0.53, 0.14))
         }
     }

@@ -215,6 +215,8 @@ extension AccountKind {
         case .minimax: return "MiniMax"
         case .opencode: return "OpenCode"
         case .mimo: return "MiMo"
+        case .elevenlabs: return "ElevenLabs"
+        case .higgsfield: return "Higgsfield"
         }
     }
 }

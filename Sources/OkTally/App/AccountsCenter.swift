@@ -108,10 +108,10 @@ final class AccountsCenter: ObservableObject {
             switch account.kind {
             case .cursor where AccountID.isLegacy(id): found.insert(id)
             case .antigravity where AccountID.isLegacy(id), .copilot, .devin: if services.isReadyHere(account.kind) { found.insert(id) }
-            case .claude, .codex, .supergrok, .cursor, .antigravity, .kiro, .kimi: if services.tokens.load(providerId: id) != nil { found.insert(id) }
+            case .claude, .codex, .supergrok, .cursor, .antigravity, .kiro, .kimi, .higgsfield: if services.tokens.load(providerId: id) != nil { found.insert(id) }
             case .mimo: if services.mimo.isLoggedIn { found.insert(id) }
             case .grokbot: break
-            case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen:
+            case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
                 let key = services.preferences.apiKey(instanceId: id) ?? ""
                 if keys[id] == nil { keys[id] = key }
                 if !key.isEmpty { found.insert(id) }
@@ -171,14 +171,14 @@ final class AccountsCenter: ObservableObject {
     // MARK: - Adicionar
 
     /// Os tipos que se podem ligar daqui. Os que leem um app deste Mac aparecem sozinhos.
-    static let browserKinds: [AccountKind] = [.claude, .codex, .cursor, .supergrok, .kimi, .antigravity, .mimo]
+    static let browserKinds: [AccountKind] = [.claude, .codex, .cursor, .supergrok, .kimi, .higgsfield, .antigravity, .mimo]
     /// Leem o login de um programa deste Mac.
     static let appKinds: [AccountKind] = [.cursor, .antigravity, .devin, .copilot]
     /// Entram copiando a sessão de um CLI.
     static let importKinds: [AccountKind] = [.kiro]
     /// Aparecem quando o app ou o CLI deles está logado.
     static let automaticKinds: [AccountKind] = [.devin, .copilot]
-    static let keyKinds: [AccountKind] = [.openrouter, .minimax, .deepseek, .kimiAPI, .zai, .zaiAPI, .qwen, .mistralAPI, .mistral, .metaAPI, .opencode]
+    static let keyKinds: [AccountKind] = [.openrouter, .minimax, .deepseek, .kimiAPI, .zai, .zaiAPI, .qwen, .mistralAPI, .mistral, .metaAPI, .elevenlabs, .opencode]
 
     /// Começa a ligar uma conta deste tipo e devolve o id dela. Se já existe uma vazia, é ela. A que
     /// lê o Cursor ou o Antigravity deste Mac não serve: um login feito aqui não chegaria nela.
@@ -269,6 +269,7 @@ final class AccountsCenter: ObservableObject {
         case .supergrok: signInSuperGrok(id)
         case .cursor: if !AccountID.isLegacy(id) { signInCursor(id) }
         case .kimi: signInKimi(id)
+        case .higgsfield: signInHiggsfield(id)
         case .kiro: importKiro(id)
         case .mimo: signInMiMo()
         default: break
@@ -321,6 +322,14 @@ final class AccountsCenter: ObservableObject {
     private func openBrowser(_ config: OAuthConfig, _ id: String) {
         say(id, L("Conclua o login no navegador."))
         run(id) { [services] in _ = try await services.browser.login(config: config) }
+    }
+
+    /// O servidor MCP do Higgsfield pede que o app se registre antes de cada login.
+    private func signInHiggsfield(_ id: String) {
+        say(id, L("Conclua o login no navegador."))
+        run(id) { [services] in
+            try await HiggsfieldOAuth.login(instanceId: id, browserFlow: services.browser, tokenStore: services.tokens)
+        }
     }
 
     private func beginClaude(_ id: String) {

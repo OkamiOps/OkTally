@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.15.0-beta] — 2026-12-28
+
+### Added
+
+- **ElevenLabs**: plan credits used, limit and renewal date, with an API key. A restricted
+  key without the User → Read permission says so instead of reading as an invalid key.
+- **Higgsfield**: monthly plan credits, through a browser login on Higgsfield's official MCP
+  server. The balance tool only reports what is left, so the cycle total and the renewal
+  date come from the latest plan refill in the transaction history. Reading spends no
+  credits.
+
 ## [0.14.0-beta] — 2026-12-28
 
 ### A new design

@@ -564,12 +564,8 @@
 "sem previsão ainda" = "no forecast yet";
 
 /* Core/Updates/WhatsNew.swift */
-"Visual novo: uma cor por conta, e de longe você vê o que sobra e o que falta." = "New look: one color per account, and what is left over or short shows from afar.";
-"Arraste as contas para a sua ordem: a ilha, a barra e o menu acompanham." = "Drag the accounts into your order: the island, the bar and the menu follow.";
-"Avisa antes de uma cota acabar, e diz quem ainda tem sobra." = "Warns you before a quota runs out, and says who still has room.";
-"Consumo por dia e um calendário do ano, guardados para sempre." = "Usage per day and a calendar of the year, kept for good.";
-"Atualiza sozinho, quando você não está usando." = "Updates itself, when you are not using it.";
-"Em Ajustes: tema, tamanho do texto, idioma e cotas para os seus agentes." = "In Settings: theme, text size, language and quotas for your agents.";
+"Higgsfield: créditos do mês e quando renovam. Entre em Contas → Adicionar conta." = "Higgsfield: monthly credits and when they renew. Sign in from Accounts → Add account.";
+"ElevenLabs: créditos do plano e quando renovam, com uma chave de API." = "ElevenLabs: plan credits and when they renew, with an API key.";
 
 /* Core/UsageWords.swift */
 "na semana de %@" = "in the week of %@";
@@ -755,3 +751,9 @@
 
 /* Plugins/Zai/ZaiUsageProvider.swift */
 "Uso informado pela Z.ai; a API não informou a renovação de algumas cotas." = "Usage reported by Z.ai; the API did not supply renewal times for some quotas.";
+
+/* ElevenLabs, Higgsfield */
+"Use uma chave de API da ElevenLabs. Se ela for restrita, libere a permissão User → Read, que dá acesso aos créditos do plano." = "Use an ElevenLabs API key. If it is restricted, allow the User → Read permission, which gives access to the plan credits.";
+"O login usa o servidor MCP oficial do Higgsfield e só lê o saldo e o extrato — nenhum crédito é gasto. O total do ciclo e a renovação vêm da última recarga do plano." = "Sign-in uses Higgsfield's official MCP server and only reads the balance and the transaction history — no credits are spent. The cycle total and renewal come from the latest plan refill.";
+"A chave de %@ não tem a permissão %@ — libere no portal do provedor." = "The %@ key lacks the %@ permission — allow it in the provider portal.";
+"Créditos" = "Credits";
