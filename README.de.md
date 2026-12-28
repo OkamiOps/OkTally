@@ -49,8 +49,8 @@ Zieh den Griff **now**, um jeden Moment der nächsten Tage zu sehen.
 | | Funktion | Was sie tut |
 | :-: | --- | --- |
 | 🌅 | **Horizon** | Alle Konten auf einer Zeitachse von 3, 7 oder 30 Tagen. Ein Klick zeigt, wie viel du pro Tag verbrauchst, wie viel drin ist, wann es ausgeht und wie lange du ohne wärst |
-| 🏝️ | **Insel** | Bis zu vier Konten immer sichtbar am oberen Bildschirmrand: um den Notch des MacBooks herum, auf jedem anderen Display schwebend. Beim Hover zeigt sie alle |
-| 📌 | **Eintrag in der Menüleiste** | Die gewählten Konten als Balken, Zahlen oder Linie, oder einfach das knappste. Die Uhrzeit erscheint nur, wenn es nicht reicht |
+| 🏝️ | **Insel** | Bis zu vier Konten immer sichtbar am oberen Bildschirmrand: um den Notch des MacBooks herum, auf jedem anderen Display schwebend. Als Balken, Zahlen oder Linie. Beim Hover zeigt sie alle |
+| 📌 | **Eintrag in der Menüleiste** | Die gewählten Konten als Zahlen oder Balken, oder einfach das knappste. Die Uhrzeit erscheint nur, wenn es nicht reicht |
 | 📋 | **Menü** | Einen Klick entfernt: das Diagramm eines Kontos und eine Säule für jedes, mit der 5-Stunden-Session, wenn sie dich bremst |
 | ↕️ | **Eine Reihenfolge überall** | Ein Konto auf der Insel, im Menü oder im Fenster ziehen, und alle Orte folgen |
 | 🎨 | **Farbe mit Bedeutung** | Wem das Kontingent gehört, in einer Farbe deiner Wahl, oder wie viel übrig ist, auf einer Skala, die du festlegst |

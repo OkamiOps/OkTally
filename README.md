@@ -49,8 +49,8 @@ Drag the **now** handle to see any moment ahead.
 | | Feature | What it does |
 | :-: | --- | --- |
 | 🌅 | **Horizon** | Every account on one timeline of 3, 7 or 30 days. Click one to see how much you use a day, how much you can use, when it runs out and for how long you would be without it |
-| 🏝️ | **Island** | Up to four accounts always in sight at the top of the screen: around the notch of a MacBook, floating on any other display. Hover it for all of them |
-| 📌 | **Menu bar item** | The accounts you pick as bars, numbers or a line, or simply whoever is worst off. The time it runs out appears only when it won't last |
+| 🏝️ | **Island** | Up to four accounts always in sight at the top of the screen: around the notch of a MacBook, floating on any other display. As bars, numbers or a line. Hover it for all of them |
+| 📌 | **Menu bar item** | The accounts you pick, as numbers or bars, or simply whoever is worst off. The time it runs out appears only when it won't last |
 | 📋 | **Menu** | One click away: the chart of one account and a column for each, with its 5-hour session when that is what holds you back |
 | ↕️ | **One order everywhere** | Drag an account on the island, in the menu or in the window and every place follows. Or sort by what ends, renews or has least left |
 | 🎨 | **Color that says something** | Whose quota it is, in a color you can change, or how much is left, on a scale you define |

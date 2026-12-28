@@ -142,6 +142,13 @@ final class AccountsScreenTests: XCTestCase {
         XCTAssertEqual(AccountsScreen.title(5, broken: 1, quiet: 3), LF("%d contas, uma precisa de você.", 5), "o que depende da pessoa vem antes")
     }
 
+    func testAnAccountThatSignedOutIsNotCalledConnected() {
+        var lane = AccountLane(id: "devin", name: "Devin", kind: .devin)
+        XCTAssertEqual(AccountConnection.sentence(lane), LF("Conectada: %@.", L("lida do Devin CLI")))
+        lane.state = .signedOut(since: Date())
+        XCTAssertEqual(AccountConnection.sentence(lane), L("Sem login") + ".")
+    }
+
     func testAnOldReadingIsNotAllGood() {
         var lane = AccountLane(id: "mimo", name: "MiMo", kind: .mimo)
         for (state, quiet) in [(AccountLane.State.fine, false), (.waiting, false), (.silent, false), (.failed, true), (.stale(since: Date()), true), (.signedOut(since: nil), false)] {

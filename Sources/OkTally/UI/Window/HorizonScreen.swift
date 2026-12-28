@@ -158,7 +158,7 @@ struct HorizonPanel: View {
                     }
                     Spacer(minLength: 0)
                     HStack(spacing: 4) {
-                        Text(LF("Conectada: %@.", AccountConnection.text(lane.id)))
+                        Text(AccountConnection.sentence(lane))
                         Button(L("Ver a conta")) { router.open(lane.id) }
                         .buttonStyle(.plain).underline().foregroundStyle(ok.ink2)
                     }
@@ -299,6 +299,9 @@ struct HorizonPanel: View {
 
 /// De onde vem a leitura de cada conta, no meio de uma frase.
 enum AccountConnection {
+    /// "Conectada: lida do Devin CLI."
+    static func sentence(_ lane: AccountLane) -> String { lane.needsLogin ? L("Sem login") + "." : LF("Conectada: %@.", text(lane.id)) }
+
     static func text(_ id: String) -> String {
         let isExtra = !AccountID.isLegacy(id)
         switch AccountID.kind(of: id) {

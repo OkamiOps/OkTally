@@ -49,8 +49,8 @@ Faites glisser **now** pour voir n'importe quel moment à venir.
 | | Fonctionnalité | Ce qu'elle fait |
 | :-: | --- | --- |
 | 🌅 | **Horizon** | Tous les comptes sur une frise de 3, 7 ou 30 jours. Cliquez sur l'un d'eux pour voir ce que vous utilisez par jour, ce que vous pouvez utiliser, quand il s'épuise et combien de temps vous seriez sans |
-| 🏝️ | **Île** | Jusqu'à quatre comptes toujours visibles en haut de l'écran : autour de l'encoche du MacBook, flottants sur tout autre écran. Au survol, elle les montre tous |
-| 📌 | **Élément de barre de menus** | Les comptes choisis en barres, en chiffres ou en ligne, ou simplement le plus tendu. L'heure n'apparaît que si le quota ne suffira pas |
+| 🏝️ | **Île** | Jusqu'à quatre comptes toujours visibles en haut de l'écran : autour de l'encoche du MacBook, flottants sur tout autre écran. En barres, en chiffres ou en ligne. Au survol, elle les montre tous |
+| 📌 | **Élément de barre de menus** | Les comptes choisis, en chiffres ou en barres, ou simplement le plus tendu. L'heure n'apparaît que si le quota ne suffira pas |
 | 📋 | **Menu** | À un clic : le graphique d'un compte et une colonne pour chacun, avec la session de 5 heures quand c'est elle qui vous freine |
 | ↕️ | **Un seul ordre partout** | Faites glisser un compte sur l'île, dans le menu ou dans la fenêtre, et tout suit |
 | 🎨 | **Une couleur qui a un sens** | À qui est le quota, dans une couleur que vous pouvez changer, ou ce qu'il reste, sur une échelle que vous définissez |

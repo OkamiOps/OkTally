@@ -49,8 +49,8 @@ Arraste o **agora** para ver qualquer momento à frente.
 | | Recurso | O que faz |
 | :-: | --- | --- |
 | 🌅 | **Horizonte** | Todas as contas numa linha do tempo de 3, 7 ou 30 dias. Clique numa para ver quanto você gasta por dia, quanto dá para gastar, quando acaba e quanto tempo ficaria sem |
-| 🏝️ | **Ilha** | Até quatro contas sempre à vista no topo da tela: em volta do notch do MacBook, ou flutuando em qualquer outro monitor. Passe o mouse para ver todas |
-| 📌 | **Item na barra de menu** | As contas que você escolher em barras, números ou linha, ou só quem estiver pior. A hora em que acaba só aparece quando vai faltar |
+| 🏝️ | **Ilha** | Até quatro contas sempre à vista no topo da tela: em volta do notch do MacBook, ou flutuando em qualquer outro monitor. Em barras, números ou linha. Passe o mouse para ver todas |
+| 📌 | **Item na barra de menu** | As contas que você escolher, em números ou barras, ou só quem estiver pior. A hora em que acaba só aparece quando vai faltar |
 | 📋 | **Menu** | A um clique: o gráfico de uma conta e uma coluna para cada, com a sessão de 5 horas quando é ela que te segura |
 | ↕️ | **Uma ordem só** | Arraste uma conta na ilha, no menu ou na janela, e todos os lugares acompanham. Ou ordene por quem acaba, renova ou tem menos |
 | 🎨 | **Cor que diz alguma coisa** | De quem é a cota, numa cor que você pode trocar, ou quanto resta, numa escala que você define |
