@@ -142,6 +142,16 @@ final class TextSizeTests: XCTestCase {
         XCTAssertEqual(window.minSize.width, 833)
     }
 
+    /// Uma cota cheia tem um algarismo a mais do que a coluna comporta, e saía como "10" em cima de "0".
+    func test_aFullQuota_staysOnOneLine() {
+        for size in TextSize.allCases {
+            for (points, width) in [(15.5, 27), (13.5, 23)] as [(CGFloat, CGFloat)] {
+                func column(_ text: String) -> CGSize { fitting(ColumnNumber(text: text, size: points, width: width).environment(\.zoom, zoom(size))) }
+                XCTAssertEqual(column("100"), column("99"), "\(size) \(points)")
+            }
+        }
+    }
+
     // MARK: - A escolha nos Ajustes
 
     /// Cliques de verdade, de ponta a ponta da linha.

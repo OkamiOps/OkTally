@@ -128,6 +128,8 @@ struct HorizonScreen: View {
 
 /// A conta escolhida, em números: quanto se gasta, quanto dá para gastar e o que acontece.
 struct HorizonPanel: View {
+    static let width: CGFloat = 320
+
     @ObservedObject var appModel: AppModel
     @ObservedObject var router: WindowRouter
     let lane: AccountLane
@@ -140,7 +142,7 @@ struct HorizonPanel: View {
 
     var body: some View {
         let tone = appModel.tone(lane.id, left: quota?.course.left, ok)
-        SidePanel(width: 320) {
+        SidePanel(width: Self.width) {
             FillingScroll {
                 VStack(alignment: .leading, spacing: zoom(18)) {
                     header(tone)
@@ -151,15 +153,7 @@ struct HorizonPanel: View {
                         Text(Sentences(moment).about(lane)).font(OkFont.text(13.5)).foregroundStyle(ok.ink2)
                     }
                     facts
-                    HStack(spacing: zoom(8)) {
-                        let isOn = appModel.isOn(.island, lane.id), full = appModel.display.island.isFull
-                        OkButton(title: isOn ? L("Tirar da ilha") : L("Pôr na ilha"), icon: .island, solid: true) { appModel.toggle(lane.id, on: .island) }
-                            .disabled(full && !isOn)
-                            .help(full && !isOn ? L("Cabem quatro. Tire uma para pôr outra.") : "")
-                        let warns = appModel.alerts.allows(.pace, lane.id)
-                        OkButton(title: warns ? L("Avisando") : L("Avisar antes"), icon: warns ? .bell : .bellOff) { appModel.alerts.toggle(.pace, for: lane.id) }
-                            .help(L("Avisa quando esta conta for acabar antes de renovar."))
-                    }
+                    HorizonActions(appModel: appModel, id: lane.id)
                     Spacer(minLength: 0)
                     HStack(spacing: zoom(4)) {
                         Text(AccountConnection.sentence(lane))
@@ -299,6 +293,25 @@ struct HorizonPanel: View {
         }
         if let balance = lane.balance { add(L("Saldo"), balance) }
         return list
+    }
+}
+
+/// O que se faz com a conta sem sair do Horizonte. Em inglês os dois nem sempre cabem lado a lado.
+struct HorizonActions: View {
+    @ObservedObject var appModel: AppModel
+    let id: String
+
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        let isOn = appModel.isOn(.island, id), full = appModel.display.island.isFull, warns = appModel.alerts.allows(.pace, id)
+        FlowRow(spacing: zoom(8), lineSpacing: zoom(8)) {
+            OkButton(title: isOn ? L("Tirar da ilha") : L("Pôr na ilha"), icon: .island, solid: true) { appModel.toggle(id, on: .island) }
+                .disabled(full && !isOn)
+                .help(full && !isOn ? L("Cabem quatro. Tire uma para pôr outra.") : "")
+            OkButton(title: warns ? L("Avisando") : L("Avisar antes"), icon: warns ? .bell : .bellOff) { appModel.alerts.toggle(.pace, for: id) }
+                .help(L("Avisa quando esta conta for acabar antes de renovar."))
+        }
     }
 }
 

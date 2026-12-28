@@ -329,10 +329,11 @@ struct TimeStrip: View {
             let width = proxy.size.width, now = domain.fraction(time) * width
             let pill = min(width - pillWidth / 2 - zoom(6), max(pillWidth / 2 + zoom(6), now)), edge = zoom(14)
             ForEach(ticks) { tick in
-                let x = domain.fraction(tick.middle) * width
+                // Um nome comprido some antes de encostar na etiqueta.
+                let x = domain.fraction(tick.middle) * width, near = pillWidth / 2 + max(zoom(16), OkFont.width(of: tick.label, size, zoom) / 2 + zoom(6))
                 Text(tick.label).font(OkFont.text(size)).foregroundStyle(ok.ink2).fixedSize()
                     .position(x: x, y: proxy.size.height / 2)
-                    .opacity(abs(x - pill) < pillWidth / 2 + zoom(16) || x < edge || x > width - edge ? 0 : 1)
+                    .opacity(abs(x - pill) < near || x < edge || x > width - edge ? 0 : 1)
             }
             HStack(spacing: zoom(6)) {
                 arrow(pointsLeft: true)

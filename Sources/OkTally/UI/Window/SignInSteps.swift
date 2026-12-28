@@ -43,7 +43,8 @@ struct SignInSteps: View {
                 }
             }
             if kind == .kiro { text(L("Entre no Kiro CLI com a conta que você quer acompanhar e traga a sessão dela para cá.")) }
-            HStack(spacing: zoom(8)) {
+            // Os dois do Claude não cabem lado a lado no painel.
+            FlowRow(spacing: zoom(8), lineSpacing: zoom(8)) {
                 OkButton(title: Self.action(kind), solid: true, height: 32, padding: 14) { center.signIn(id) }
                 if id == AccountKind.claude.rawValue { OkButton(title: L("Usar o login do Claude Code"), height: 32) { center.importClaudeCode() } }
             }

@@ -288,19 +288,31 @@ struct IslandOpen: View {
     private func gauges(_ lane: AccountLane, _ tone: ToneInk) -> some View {
         if let main = lane.main {
             GaugeBar(reading: GaugeReading(main.course.at(0)), tone: tone, height: 6, track: IslandInk.track).frame(width: zoom(96)).opacity(lane.isReliable ? 1 : 0.45)
-            Text(lane.isReliable || main.isAssumed ? "\(Int(main.course.left.rounded()))" : "?")
-                .okNumber(15.5, 580).foregroundStyle(lane.runsOut ? ok.bad : ok.ink).frame(width: zoom(27), alignment: .trailing)
+            ColumnNumber(text: lane.isReliable || main.isAssumed ? "\(Int(main.course.left.rounded()))" : "?", size: 15.5, width: 27)
+                .foregroundStyle(lane.runsOut ? ok.bad : ok.ink)
         } else {
             Text(lane.balance ?? "").okNumber(15.5, 580).frame(width: zoom(132), alignment: .leading)
         }
         if let other = lane.prefersShort ? lane.long : lane.short, lane.main != nil {
             GaugeBar(reading: GaugeReading(other.course.at(0)), tone: tone, height: 4, track: IslandInk.track).frame(width: zoom(44)).padding(.leading, zoom(11)).opacity(lane.isReliable ? 1 : 0.45)
-            Text(verbatim: "\(Int(other.course.left.rounded()))").okNumber(13.5, 580)
-                .foregroundStyle(lane.isReliable && other.course.endsAt != nil ? ok.bad : ok.ink2).frame(width: zoom(23), alignment: .trailing)
+            ColumnNumber(text: "\(Int(other.course.left.rounded()))", size: 13.5, width: 23)
+                .foregroundStyle(lane.isReliable && other.course.endsAt != nil ? ok.bad : ok.ink2)
         } else {
             Color.clear.frame(width: zoom(11) + zoom(44) + gap + zoom(23), height: 1)
         }
     }
+}
+
+/// Um número numa coluna estreita, encostado à direita. "100" não cabe por um tico: passa para a
+/// esquerda, onde há respiro, em vez de quebrar em duas linhas.
+struct ColumnNumber: View {
+    let text: String
+    let size: CGFloat
+    let width: CGFloat
+
+    @Environment(\.zoom) private var zoom
+
+    var body: some View { Text(verbatim: text).okNumber(size, 580).fixedSize().frame(width: zoom(width), alignment: .trailing) }
 }
 
 /// Os próximos sete dias numa linha: vermelho é o tempo sem cota, o poste é a renovação.

@@ -229,16 +229,21 @@ struct FillingScroll<Content: View>: View {
     }
 }
 
+enum SidePanelWidth {
+    static let usual: CGFloat = 330
+    static let edge: CGFloat = 20
+}
+
 /// O painel à direita das telas.
 struct SidePanel<Content: View>: View {
-    var width: CGFloat = 330
+    var width: CGFloat = SidePanelWidth.usual
     @ViewBuilder let content: Content
     @Environment(\.ok) private var ok
     @Environment(\.zoom) private var zoom
 
     var body: some View {
         content
-            .padding(.horizontal, zoom(20))
+            .padding(.horizontal, zoom(SidePanelWidth.edge))
             .padding(.vertical, zoom(20))
             .frame(width: zoom(width))
             .frame(maxHeight: .infinity, alignment: .top)
