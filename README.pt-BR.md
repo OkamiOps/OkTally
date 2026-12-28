@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-931%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-934%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -216,7 +216,7 @@ O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e rei
 ## Desenvolvimento
 
 ```bash
-swift test                        # 931 testes unitários
+swift test                        # 934 testes unitários
 bash Scripts/readme_images.sh     # desenha as imagens acima de novo
 ```
 

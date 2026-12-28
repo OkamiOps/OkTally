@@ -198,21 +198,28 @@ final class UpdateControllerTests: XCTestCase {
 
     // MARK: - Falhas
 
-    func test_noNetworkInTheBackground_staysSilent() {
-        let updates = makeController()
-        updates.start()
-        engine.onEvent?(.failed(.network))
-        XCTAssertEqual(updates.phase, .idle)
+    /// Sem internet, ou com o servidor fora do ar: os dois passam sozinhos.
+    private let passing: [UpdateFailure] = [.network, .server]
+
+    func test_whatPassesByItself_staysSilentInTheBackground() {
+        for failure in passing {
+            let updates = makeController()
+            updates.start()
+            engine.onEvent?(.failed(failure))
+            XCTAssertEqual(updates.phase, .idle, "\(failure)")
+        }
     }
 
-    func test_noNetworkAfterCheckNow_saysSo() {
-        let updates = makeController()
-        updates.start()
-        updates.checkNow()
-        engine.onEvent?(.failed(.network))
-        XCTAssertEqual(updates.phase, .failed(.network))
-        engine.onEvent?(.failed(.network))
-        XCTAssertEqual(updates.phase, .idle, "a próxima falha é de fundo e não repete o aviso")
+    func test_whatPassesByItself_saysSoAfterCheckNow() {
+        for failure in passing {
+            let updates = makeController()
+            updates.start()
+            updates.checkNow()
+            engine.onEvent?(.failed(failure))
+            XCTAssertEqual(updates.phase, .failed(failure))
+            engine.onEvent?(.failed(failure))
+            XCTAssertEqual(updates.phase, .idle, "a próxima falha é de fundo e não repete o aviso")
+        }
     }
 
     func test_badSignatureAndReadOnlyPlace_alwaysShow() {

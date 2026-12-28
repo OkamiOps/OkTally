@@ -11,6 +11,7 @@ final class UpdateViewsTests: XCTestCase {
         XCTAssertNil(UpdateBadge(.idle))
         XCTAssertNil(UpdateBadge(.checking))
         XCTAssertNil(UpdateBadge(.failed(.network)), "sem internet não é assunto do menu")
+        XCTAssertNil(UpdateBadge(.failed(.server)), "nem o servidor fora do ar")
         XCTAssertNil(UpdateBadge(.failed(.other("relaunch failed"))))
     }
 
@@ -30,6 +31,20 @@ final class UpdateViewsTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(UpdateBadge(.ready(v15))).text.contains("0.15.0"))
         XCTAssertTrue(try XCTUnwrap(UpdateBadge(.downloading(v15, progress: 0.404))).text.contains("40%"))
         XCTAssertFalse(try XCTUnwrap(UpdateBadge(.downloading(v15, progress: nil))).text.contains("%"))
+    }
+
+    // MARK: - O motivo da falha
+
+    /// Com a internet boa, "confira a conexão" manda procurar o defeito no lugar errado.
+    func test_onlyNoConnectionAsksToCheckTheConnection() {
+        defer { AppLanguage.current = .automatic() }
+        for (language, word) in [(AppLanguage.portuguese, "conexão"), (.english, "connection")] {
+            AppLanguage.current = language
+            XCTAssertTrue(UpdateFailure.network.message.contains(word))
+            for failure in [UpdateFailure.server, .invalidSignature, .notWritable] {
+                XCTAssertFalse(failure.message.contains(word), failure.message)
+            }
+        }
     }
 
     // MARK: - O que sai junto com a versão

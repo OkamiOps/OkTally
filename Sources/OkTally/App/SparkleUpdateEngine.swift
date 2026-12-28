@@ -97,6 +97,8 @@ final class SparkleUpdateEngine: NSObject, UpdateEngine {
         while let inner = chain.last?.userInfo[NSUnderlyingErrorKey] as? NSError { chain.append(inner) }
 
         for error in chain.reversed() {
+            // Só a falta de conexão traz a causa do sistema. Um 404 chega com o mesmo código do
+            // Sparkle, e sem ela.
             if error.domain == NSURLErrorDomain { return .network }
             guard error.domain == SUSparkleErrorDomain else { continue }
             switch SUError(rawValue: OSStatus(error.code)) {
@@ -107,8 +109,10 @@ final class SparkleUpdateEngine: NSObject, UpdateEngine {
             case .runningFromDiskImageError, .runningTranslocated, .installationWriteNoPermissionError,
                  .authenticationFailure:
                 return .notWritable
-            case .downloadError, .appcastError, .appcastParseError, .resumeAppcastError, .temporaryDirectoryError:
-                return .network
+            case .temporaryDirectoryError:
+                return .other(error.localizedDescription)
+            case .downloadError, .appcastError, .appcastParseError, .resumeAppcastError:
+                return .server
             default:
                 continue
             }

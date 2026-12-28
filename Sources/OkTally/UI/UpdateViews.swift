@@ -5,6 +5,7 @@ extension UpdateFailure {
     var message: String {
         switch self {
         case .network: return L("Não deu para verificar agora. Confira a conexão e tente de novo.")
+        case .server: return L("Não deu para verificar agora: o servidor das atualizações respondeu com erro. Tente mais tarde.")
         case .invalidSignature: return L("A versão baixada não tem a assinatura do OkTally e não foi instalada.")
         case .notWritable: return L("Mova o OkTally para a pasta Aplicativos para ele poder se atualizar.")
         case .other(let detail): return detail
@@ -25,7 +26,7 @@ struct UpdateBadge: Equatable {
 
     init?(_ phase: UpdateController.Phase) {
         switch phase {
-        case .idle, .checking, .failed(.network), .failed(.other):
+        case .idle, .checking, .failed(.network), .failed(.server), .failed(.other):
             return nil
         case .available(let release):
             text = LF("Atualizar para a %@", release.version)

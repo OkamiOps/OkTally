@@ -12,13 +12,19 @@ struct UpdateRelease: Equatable {
 /// O que pode dar errado, só nas categorias que mudam o que a tela faz. O motor traduz os
 /// códigos do Sparkle para cá.
 enum UpdateFailure: Equatable {
-    /// Sem rede ou feed fora do ar. Numa busca de fundo não vira aviso nenhum.
+    /// Este Mac não alcançou o servidor.
     case network
+    /// O servidor respondeu, mas com erro ou com uma lista que não se lê. A internet de quem
+    /// está usando não tem nada com isso.
+    case server
     /// O arquivo baixado não tem a assinatura certa: nunca é instalado.
     case invalidSignature
     /// O app está num lugar onde não se escreve (dentro do .dmg, ou em quarentena).
     case notWritable
     case other(String)
+
+    /// Passa sozinho: numa busca de fundo não vira aviso nenhum.
+    var isPassing: Bool { self == .network || self == .server }
 }
 
 enum UpdateEngineEvent: Equatable {

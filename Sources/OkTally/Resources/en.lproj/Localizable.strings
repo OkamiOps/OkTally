@@ -401,6 +401,7 @@
 
 /* UI/UpdateViews.swift */
 "Não deu para verificar agora. Confira a conexão e tente de novo." = "Couldn't check right now. Check your connection and try again.";
+"Não deu para verificar agora: o servidor das atualizações respondeu com erro. Tente mais tarde." = "Couldn't check right now: the update server answered with an error. Try again later.";
 "A versão baixada não tem a assinatura do OkTally e não foi instalada." = "The downloaded version isn't signed by OkTally, so it was not installed.";
 "Mova o OkTally para a pasta Aplicativos para ele poder se atualizar." = "Move OkTally to the Applications folder so it can update itself.";
 "Baixa, confere a assinatura e reinicia o OkTally." = "Downloads it, checks the signature and restarts OkTally.";

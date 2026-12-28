@@ -11,16 +11,30 @@ final class SparkleUpdateEngineTests: XCTestCase {
         SparkleUpdateEngine.failure(for: NSError(domain: SUSparkleErrorDomain, code: Int(code.rawValue)))
     }
 
+    private func wrap(_ code: SUError, _ cause: NSError) -> NSError {
+        NSError(domain: SUSparkleErrorDomain, code: Int(code.rawValue), userInfo: [NSUnderlyingErrorKey: cause])
+    }
+
     func test_answersThatAreNotFailures() {
         XCTAssertNil(failure(.noUpdateError))
         XCTAssertNil(failure(.installationCanceledError))
         XCTAssertNil(failure(.installationAuthorizeLaterError))
     }
 
-    func test_networkAndFeedProblems_areNetwork() {
-        XCTAssertEqual(failure(.downloadError), .network)
-        XCTAssertEqual(failure(.appcastError), .network)
+    /// Como chega de verdade: a causa vem do sistema, embrulhada duas vezes pelo Sparkle.
+    func test_noConnection_isNetwork() {
         XCTAssertEqual(SparkleUpdateEngine.failure(for: URLError(.notConnectedToInternet)), .network)
+        let wrapped = wrap(.downloadError, wrap(.downloadError, URLError(.timedOut) as NSError))
+        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrapped), .network)
+    }
+
+    /// Um 404 ou um 500 não traz causa do sistema. Lido como falta de internet, a tela mandava
+    /// conferir uma conexão que estava boa.
+    func test_serverThatAnswersWithAnError_isNotMistakenForNoConnection() {
+        let notFound = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.downloadError.rawValue),
+                               userInfo: [NSLocalizedDescriptionKey: "A network error occurred while downloading. not found (404)"])
+        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrap(.downloadError, notFound)), .server)
+        XCTAssertEqual(failure(.appcastError), .server)
     }
 
     func test_anythingAboutTheSignature_isInvalidSignature() {
@@ -37,18 +51,21 @@ final class SparkleUpdateEngineTests: XCTestCase {
     /// O Sparkle embrulha: a instalação falha "por fora" e a causa vem dentro.
     func test_theCauseInsideAnInstallationError_wins() {
         let cause = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.signatureError.rawValue))
-        let wrapped = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.installationError.rawValue),
-                              userInfo: [NSUnderlyingErrorKey: cause])
-        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrapped), .invalidSignature)
+        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrap(.installationError, cause)), .invalidSignature)
     }
 
     /// Um feed adulterado chega como "não consegui ler o feed", com a assinatura por dentro.
-    func test_feedWithABadSignature_isNotMistakenForNoNetwork() {
+    func test_feedWithABadSignature_isNotMistakenForABrokenFeed() {
         let cause = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.validationError.rawValue))
-        let wrapped = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.appcastParseError.rawValue),
-                              userInfo: [NSUnderlyingErrorKey: cause])
-        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrapped), .invalidSignature)
-        XCTAssertEqual(failure(.appcastParseError), .network)
+        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrap(.appcastParseError, cause)), .invalidSignature)
+        XCTAssertEqual(failure(.appcastParseError), .server)
+    }
+
+    /// Falta de espaço também chega como "o download falhou", e o servidor não tem culpa.
+    func test_problemOnThisDisk_saysWhatItIs() {
+        let disk = NSError(domain: SUSparkleErrorDomain, code: Int(SUError.temporaryDirectoryError.rawValue),
+                           userInfo: [NSLocalizedDescriptionKey: "Can't make a temporary directory"])
+        XCTAssertEqual(SparkleUpdateEngine.failure(for: wrap(.downloadError, disk)), .other("Can't make a temporary directory"))
     }
 
     func test_unknownProblem_keepsSparklesOwnWords() {

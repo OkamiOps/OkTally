@@ -159,7 +159,7 @@ final class UpdateController: ObservableObject {
             let someoneIsWatching = isAnswering || installWhenReady
             isAnswering = false
             installWhenReady = false
-            phase = failure == .network && !someoneIsWatching ? .idle : .failed(failure)
+            phase = failure.isPassing && !someoneIsWatching ? .idle : .failed(failure)
         }
     }
 }
