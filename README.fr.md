@@ -2,28 +2,23 @@
 
 # OkTally
 
-**Tous les quotas de vos abonnements IA dans la barre de menus macOS — avant de heurter le mur.**
+**Tous les quotas de vos abonnements IA dans la barre de menus macOS, avant de heurter le mur.**
 
 [![Platform](https://img.shields.io/badge/plateforme-macOS%2026%2B-black?style=flat&logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-5.9-F05138?style=flat&logo=swift&logoColor=white)](https://swift.org)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-1039%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
+[![Tests](https://img.shields.io/badge/tests-918%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
 [![No telemetry](https://img.shields.io/badge/t%C3%A9l%C3%A9m%C3%A9trie-aucune-success?style=flat)](#confidentialit%C3%A9)
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Português (BR)](README.pt-BR.md)
 
 <br />
 
-<img src="docs/assets/menubar.png" width="260" alt="Barre de menus OkTally avec plusieurs fenêtres de quota épinglées" />
+<img src="docs/assets/desktop.webp" alt="OkTally sur un Mac : l'île en haut de l'écran, l'élément de la barre de menus, le menu ouvert et la fenêtre avec une bande de couleur par compte" />
 
-<br />
-<br />
-
-<img src="docs/assets/popover.png" width="410" alt="Popover OkTally avec une prévision détaillée et des barres de rythme compactes pour chaque quota renouvelable par fournisseur et modèle" />
-
-<sub>Toutes les captures utilisent des données de démonstration.</sub>
+<sub>Toutes les images utilisent des données de démonstration. L'app parle anglais et portugais.</sub>
 
 </div>
 
@@ -33,54 +28,74 @@
 
 Les outils IA par abonnement ne préviennent pas. La fenêtre de 5 heures de Claude Code se ferme en plein refactoring, le plafond hebdomadaire tombe un jeudi, et le premier signe est le message *« vous avez atteint votre limite »*. Pendant ce temps, le quota disponible sur un autre abonnement dort, parce que rien ne vous dit qu'il est là.
 
-OkTally est une **app native de barre de menus macOS** qui garde tous ces quotas visibles d'un coup d'œil — une bande colorée dans la barre, un popover avec la vue complète, une fenêtre d'ensemble avec analyse d'usage, et une notification **avant** l'épuisement, pas après.
+OkTally est une **app native de barre de menus macOS** qui garde tous ces quotas sous les yeux : ce qu'il reste, quand il s'épuise à votre rythme et quand il se renouvelle. Elle prévient **avant** l'épuisement, pas après.
+
+## Lire une bande
+
+Chaque compte a sa couleur et sa bande, avec les prochains jours devant lui.
+
+| Vous voyez | Cela veut dire |
+| --- | --- |
+| **Couleur forte** | Ce qui restera au moment du renouvellement |
+| **Couleur pâle** | Ce que vous utiliserez encore d'ici là |
+| **Rayures rouges** | Le temps que vous passerez sans quota |
+| **Ligne pointillée** | La prévision, à votre rythme des dernières 24 heures |
+| **Poteau blanc** | Le moment du renouvellement |
+
+Faites glisser **now** pour voir n'importe quel moment à venir.
 
 ## Fonctionnalités en un coup d'œil
 
 | | Fonctionnalité | Ce qu'elle fait |
 | :-: | --- | --- |
-| 📌 | **Un seul chiffre dans la barre** | Épinglez autant de fenêtres que voulu ; la barre affiche le symbole de la marque et la fenêtre la *plus tendue*, colorée seulement quand ça serre |
-| ↕️ | **Ordre des comptes** | Glissez la liste Contas dans Préférences ; Vue d'ensemble, popover, encoche et Analyse suivent |
-| 🕳️ | **Panneau dans l'encoche** | Sur l'écran intégré du MacBook, un panneau noir collé à l'encoche : petits traits au repos, quotas complets au survol, popover au clic |
-| 🎯 | **Popover goulot-d'abord** | Le quota le plus risqué reçoit une prévision détaillée ; les lignes fournisseur/modèle gardent chacune leurs barres de rythme compactes |
-| 📈 | **Prévisions de rythme sur 24h** | Les limites hebdomadaires et mensuelles comparent le rythme récent au renouvellement et indiquent s'il faut ralentir, maintenir ou accélérer |
-| 🪟 | **Fenêtre Vue d'ensemble** | Sidebar, ligne de KPI (fournisseurs · goulot · coût estimé), barres capsules par fenêtre, tendances 7 jours |
-| 📊 | **Onglet Analyse** | Statistiques de tokens + heatmap façon GitHub, agrégées sur Cursor, Devin, Codex, Claude Code et OpenCode — streaks, pic quotidien, aujourd'hui/hier/30 jours et coût connu |
-| 🔔 | **Alertes configurables** | Avertissement jusqu'à un jour avant l'épuisement d'un quota, avec les comptes qui ont encore de la marge ; notifications macOS à 70/90/100 % (au choix) et seuil de solde bas en USD — une fois par franchissement |
-| 🤖 | **Quotas pour vos agents** | La commande fournie `/Applications/OkTally.app/Contents/Helpers/oktally` indique à Claude Code, Codex et aux autres agents quel compte a encore de la marge. L'instruction à coller dans `CLAUDE.md` ou `AGENTS.md` se copie dans **Preferences → General → System** |
-| 💰 | **Coût estimé** | Tokens locaux × table de prix publique d'OpenRouter → « coût est. (30j) » sur la carte |
-| 🧲 | **Détection zéro-config** | Cursor, GrokBot, GitHub Copilot, Antigravity et Devin utilisent les connexions déjà présentes sur votre Mac |
+| 🌅 | **Horizon** | Tous les comptes sur une frise de 3, 7 ou 30 jours. Cliquez sur l'un d'eux pour voir ce que vous utilisez par jour, ce que vous pouvez utiliser, quand il s'épuise et combien de temps vous seriez sans |
+| 🏝️ | **Île** | Jusqu'à quatre comptes toujours visibles en haut de l'écran : autour de l'encoche du MacBook, flottants sur tout autre écran. Au survol, elle les montre tous |
+| 📌 | **Élément de barre de menus** | Les comptes choisis en barres, en chiffres ou en ligne, ou simplement le plus tendu. L'heure n'apparaît que si le quota ne suffira pas |
+| 📋 | **Menu** | À un clic : le graphique d'un compte et une colonne pour chacun, avec la session de 5 heures quand c'est elle qui vous freine |
+| ↕️ | **Un seul ordre partout** | Faites glisser un compte sur l'île, dans le menu ou dans la fenêtre, et tout suit |
+| 🎨 | **Une couleur qui a un sens** | À qui est le quota, dans une couleur que vous pouvez changer, ou ce qu'il reste, sur une échelle que vous définissez |
+| 📊 | **Usage** | Tokens par jour de Claude Code, Codex, Cursor, Devin et OpenCode, un calendrier de l'année, vos plus gros jours et le prix au tarif API, conservés pour de bon |
+| 🔔 | **Six alertes** | Ne tiendra pas jusqu'au renouvellement, presque épuisé, de retour, bientôt perdu, solde bas, session expirée. Chacune a son interrupteur, et un compte peut être mis en sourdine |
+| 🤖 | **Quotas pour vos agents** | **Settings → Show quotas to agents** installe un petit skill pour Claude Code et Codex, qui vérifient alors ce qu'il reste avant de choisir un modèle. Rien à copier, `CLAUDE.md` et `AGENTS.md` ne sont pas touchés. Les autres agents et scripts lancent `/Applications/OkTally.app/Contents/Helpers/oktally` |
+| 🧲 | **Rien à coller** | Les comptes déjà connectés sur votre Mac sont trouvés au premier lancement : Cursor, GrokBot, Claude Code, GitHub Copilot, Antigravity, Devin et OpenCode |
+| 🔄 | **Se met à jour toute seule** | Télécharge en arrière-plan, vérifie la signature et redémarre quand vous ne l'utilisez pas |
 | 🔐 | **Secrets dans le trousseau** | Tokens OAuth et clés d'API jamais en clair ; tout tourne en local |
 
-## La fenêtre Vue d'ensemble
+## L'île et la barre de menus
 
 <div align="center">
-<img src="docs/assets/overview.png" width="640" alt="Fenêtre Vue d'ensemble avec KPI et cartes goulot-d'abord" />
+<img src="docs/assets/island.webp" width="720" alt="L'île ouverte : chaque compte avec ce qu'il reste, la session de 5 heures, le renouvellement et un cercle pour le mettre sur l'île" />
 </div>
 
-Ouvrez-la depuis le popover (« Visão geral »). La sidebar liste chaque fournisseur avec un point de statut en direct ; la zone principale commence par le goulot actuel et la santé de la flotte, puis transforme chaque fenêtre de quota en carte colorée selon la pression, groupée entre surveillance, confortables et soldes. En fenêtre large, cela devient une grille compacte de cartes plutôt qu'un long tableau.
-
-## L'onglet Analyse
+Survolez l'île et tous les comptes sont là. Cliquez sur un cercle pour mettre un compte sur l'île ou l'en retirer, et faites glisser une ligne pour changer l'ordre.
 
 <div align="center">
-<img src="docs/assets/analytics.png" width="560" alt="Onglet Analyse avec chips de statistiques et heatmap d'usage" />
+<img src="docs/assets/surfaces.webp" width="820" alt="L'écran Island and bar : aperçu en direct, une carte par compte, puis le style, les écrans et la place de l'île" />
+</div>
+
+**Island and bar** a le reste, avec un aperçu en direct : quel quota de chaque compte montrer, le style, quand écrire l'heure d'épuisement, ouverture au survol ou au clic, sur quels écrans et à quel endroit.
+
+## Consommation
+
+<div align="center">
+<img src="docs/assets/usage.webp" width="820" alt="L'écran Usage : tokens des 30 derniers jours par compte et par jour, un calendrier de l'année avec les cinq plus gros jours et le prix au tarif API" />
 </div>
 
 | Source | D'où viennent les chiffres | Notes |
 | --- | --- | --- |
-| **Codex** | API de statistiques du compte (ChatGPT) | Vrais tokens lifetime, tâche la plus longue, streaks |
-| **Claude Code** | Transcriptions locales (`~/.claude/projects`) | Cache incrémental par fichier — premier scan un peu long, ensuite <0,1s |
+| **Codex** | API de statistiques du compte (ChatGPT) | Tokens par jour pour tout le compte |
+| **Claude Code** | Transcriptions locales (`~/.claude/projects`) | Chaque fichier est lu une fois ; la répartition par modèle et cache donne le prix au tarif API |
 | **OpenCode** | Base de sessions locale | Tokens par jour, cache/reasoning inclus, plus le coût enregistré localement |
-| **Cursor** | API du dashboard Cursor | Tokens quotidiens de la fenêtre détaillée récente (catégories GrokBot incluses) et coût d'usage du cycle |
-| **Devin** | Métriques de génération du `sessions.db` local | Tokens input/output/cache mesurés sans double comptage du contexte |
+| **Cursor** | API du dashboard Cursor | Tokens par jour (GrokBot inclus) et coût d'usage du cycle |
+| **Devin** | Métriques de génération du `sessions.db` local | Tokens input, output et cache mesurés, sans compter le contexte deux fois |
 
-L'onglet **Análise** somme toutes les sources de tokens dans une heatmap + chips (total, pic quotidien, streak actuel/record, aujourd'hui, hier, 30 jours), avec la ventilation par fournisseur en dessous. Les chiffres locaux et rapportés sont des faits mesurés lorsqu'ils existent ; l'équivalence API est marquée comme estimation — rien n'est présenté comme une facture d'abonnement.
+Dans le calendrier, la couleur dit quel compte vous avez le plus utilisé ce jour-là et son intensité dit combien ; vos cinq plus gros jours sont numérotés. Les coûts sont le prix des mêmes tokens au tarif API, jamais une facture d'abonnement. Les comptes qui ne donnent qu'un quota sont nommés comme tels : OkTally n'invente pas de tokens à partir de pourcentages.
 
-Les pages de détail ne restent pas vides quand les tokens sont indisponibles. Si OkTally n'a que des snapshots de quota, il en dérive une tendance de consommation honnête en points de pourcentage à partir de l'historique enregistré sur la machine et l'affiche en heatmap sur huit semaines. Le quota n'est jamais converti en faux tokens.
+Les totaux du jour sont enregistrés à chaque lecture et jamais jetés. Le calendrier garde donc les jours qu'une source a oubliés : Claude Code supprime les conversations de terminal après 30 jours par défaut, et Cursor ne répond que pour les 35 derniers.
 
 ## Fournisseurs
 
-| Fournisseur | Auth | Fenêtres de quota | Analyse | Coût |
+| Fournisseur | Connexion | Quotas | Tokens | Coût |
 | --- | --- | --- | :-: | :-: |
 | **Claude Code** | OAuth, ou import en un clic de la session CLI | Session 5h + hebdo (+ Opus) | ✅ local | ✅ équivalent API |
 | **Codex** | OAuth | Hebdo + fenêtres par fonctionnalité (ex. Spark) | ✅ compte | — |
@@ -105,13 +120,13 @@ Les pages de détail ne restent pas vides quand les tokens sont indisponibles. S
 | **Mistral API** | Clé d'API standard | Validation d'accès ; les dépenses exigent la connexion Admin | — | — |
 | **Meta Muse / Spark API** | Clé Meta Model API | Validation d'accès ; usage total/solde dans le portail du fournisseur | — | — |
 
-Ajoutez ces comptes via **Preferences → Add account…**. Les nouvelles connexions par API valident la clé avant de l'enregistrer. Clés et sessions OAuth sont isolées par identifiant de compte dans le trousseau ; une clé ou un compte en double n'est pas réinscrit. La validation du catalogue ne produit jamais de quota synthétique.
+Ajoutez-les dans **Accounts → Add account** : collez une clé et OkTally dit à qui elle est, ou choisissez un nom. La clé est testée avant d'être enregistrée. Clés et sessions OAuth sont isolées par identifiant de compte dans le trousseau ; une clé ou un compte en double n'est pas réinscrit. La validation du catalogue ne produit jamais de quota synthétique.
 
-Pour Kiro, connectez-vous avec `kiro-cli login`, puis choisissez **Kiro → Import from Kiro CLI**. L'import lit la base du CLI une fois et ne la modifie pas. L'enregistrement OIDC expire environ tous les 90 jours ; quand la copie enregistrée ne peut plus se renouveler, OkTally adopte de lui-même une session valide du même utilisateur et du même profil depuis l'IDE ou le CLI Kiro, toujours sans écrire dans les fichiers de Kiro.
+Pour Kiro, connectez-vous avec `kiro-cli login`, puis choisissez **Add account → Kiro → Bring from the Kiro CLI**. L'import lit la base du CLI une fois et ne la modifie pas. L'enregistrement OIDC expire environ tous les 90 jours ; quand la copie enregistrée ne peut plus se renouveler, OkTally adopte de lui-même une session valide du même utilisateur et du même profil depuis l'IDE ou le CLI Kiro, toujours sans écrire dans les fichiers de Kiro.
 
 **Cursor et GrokBot avec l'IDE fermé.** Depuis Cursor 3.34, l'IDE vous connecte pour environ 25 heures à la fois, et seul l'IDE ouvert peut renouveler cette session. Pour que Cursor et GrokBot continuent à se mettre à jour IDE fermé, lancez une fois `cursor-agent login` dans le Terminal. OkTally bascule alors sur la session de 60 jours du Cursor CLI — seulement si elle appartient au même compte que l'IDE — et la renouvelle sur place avant son expiration, comme le fait le CLI lui-même (sessions liées à DPoP comprises). La session de l'IDE n'est jamais touchée.
 
-**Tolérant au drift de schéma.** Des API majoritairement non documentées : OkTally ne décode que les champs consommés, les traite comme optionnels dès que le trafic réel a montré `null`, et conserve les **dernières bonnes données** à l'écran (« mis à jour il y a X ») quand un poll échoue.
+**Tolérant au drift de schéma.** Des API majoritairement non documentées : OkTally ne décode que les champs consommés, les traite comme optionnels dès que le trafic réel a montré `null`, et garde la **dernière bonne lecture** à l'écran, avec son âge, quand une nouvelle échoue.
 
 ## Installation
 
@@ -123,7 +138,7 @@ Nécessite macOS 26 (Tahoe) ou ultérieur. Les versions antérieures de macOS ne
 2. Ouvrez-le et glissez **OkTally** dans Applications.
 3. Ouvrez-la. L'app est notariée par Apple, macOS demande seulement de confirmer qu'elle vient d'Internet. (Jusqu'à la 0.13, il bloque le premier lancement : **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**.)
 
-À partir de la 0.14, c'est la dernière installation à la main : OkTally cherche une nouvelle version toutes les heures, la télécharge en arrière-plan, vérifie la signature et redémarre dès qu'aucune de ses fenêtres n'est ouverte. Pour désactiver : **Preferences → General → System**.
+À partir de la 0.14, c'est la dernière installation à la main : OkTally cherche une nouvelle version toutes les heures, la télécharge en arrière-plan, vérifie la signature et redémarre dès qu'aucune de ses fenêtres n'est ouverte. Pour désactiver : **Settings → Update automatically**.
 
 ### Compiler depuis les sources
 
@@ -139,17 +154,16 @@ bash Scripts/build_app.sh    # construit .build/OkTally.app
 
 ## Premiers pas
 
-1. Cliquez sur OkTally dans la barre de menus — le premier lancement affiche l'appel **connectez votre premier fournisseur**.
-2. Ouvrez les **Préférences** et connectez chaque fournisseur — OAuth, clé d'API, ou rien du tout (Cursor/GrokBot/Copilot/Devin).
-3. Glissez les comptes dans **Préférences → Contas** dans l'ordre voulu.
-4. Dans le popover, épinglez les fenêtres importantes avec l'icône d'épingle.
-5. Réglez les seuils d'alerte (70/90/100 % + solde bas) dans **Préférences → Général**.
-6. Ouvrez **Visão geral** pour le tableau de bord complet et l'onglet **Análise**.
+1. Cliquez sur OkTally dans la barre de menus. Il liste les comptes déjà connectés sur votre Mac : un clic les relie.
+2. Ajoutez les autres dans **Accounts → Add account**, par le navigateur ou avec une clé d'API.
+3. Faites glisser les comptes dans votre ordre, partout où ils apparaissent.
+4. Choisissez ce qui reste visible dans **Island and bar**.
+5. Choisissez les alertes dans **Settings**, et faites glisser les deux repères qui disent ce que « peu » veut dire.
 
 ## Développement
 
 ```bash
-swift test    # 1039 tests unitaires
+swift test    # 918 tests unitaires
 ```
 
 Chaque fournisseur est un plugin derrière un unique protocole `UsageProvider` et normalise ses données dans un modèle `QuotaShape`, si bien que l'UI n'a jamais à traiter un vendeur comme un cas particulier. Les documents de conception vivent dans `docs/superpowers/`.
@@ -160,10 +174,13 @@ Tout tourne en local sur votre Mac.
 
 - Tokens OAuth et clés d'API dans le **trousseau macOS**, jamais en clair.
 - Historique d'usage dans une base **SQLite** locale (quotas complets sur 30 jours, puis une valeur par jour ; totaux quotidiens de tokens conservés).
-- L'analyse Claude Code / OpenCode lit des fichiers **déjà sur votre machine** — rien n'est envoyé.
+- Avec **Show quotas to agents**, OkTally écrit un fichier de skill pour Claude Code et un pour Codex. Désactiver les supprime.
+- Les tokens de Claude Code, OpenCode et Devin sont lus dans des fichiers **déjà sur votre machine**. Rien n'est envoyé.
 - Le seul identifiant qu'OkTally écrit hors de ses propres entrées du trousseau est la **session du Cursor CLI**, renouvelée sur place (dans les entrées du trousseau du CLI ou dans `~/.cursor/auth.json`) pour qu'elle n'expire pas. Elle n'est jamais supprimée et n'est envoyée qu'à Cursor.
 - Pas de télémétrie, pas d'analytics, pas de serveurs externes.
 
 ## Licence
 
 [MIT](LICENSE) © OkamiOps
+
+Les logos des fournisseurs viennent de [lobe-icons](https://github.com/lobehub/lobe-icons) (MIT). Les marques appartiennent à leurs propriétaires et ne sont là que pour dire à qui est le quota. Les licences de tout ce qui est livré avec OkTally sont dans [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

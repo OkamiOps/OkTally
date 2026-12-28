@@ -96,7 +96,11 @@ enum DemoData {
     static func model(_ accounts: [Account]? = nil, defaults: UserDefaults = .forTest(), tokens: Bool = false, broken: Set<String> = []) async throws -> AppModel {
         let accounts = accounts ?? DemoData.accounts, storage = try SQLiteStorage(path: ":memory:"), store = PreferencesStore(store: defaults)
         store.language = AppLanguage(rawValue: ProcessInfo.processInfo.environment["OKT_LANG"] ?? "pt") ?? .portuguese
-        store.accounts = accounts.filter { $0.kind != .grokbot }.map { AccountInstance(id: $0.id, kind: $0.kind, nickname: $0.nickname, email: $0.email) }
+        let english = store.language == .english ? ["Pessoal": "Personal", "Trabalho": "Work"] : [:]
+        store.accounts = accounts.filter { $0.kind != .grokbot }.map { account in
+            AccountInstance(id: account.id, kind: account.kind, nickname: account.nickname.map { english[$0] ?? $0 },
+                            email: english.isEmpty ? account.email : account.email?.replacingOccurrences(of: "pessoal@exemplo", with: "me@example").replacingOccurrences(of: "time@exemplo", with: "team@example"))
+        }
         store.providerOrder = accounts.map(\.id)
         store.islandSetup = SurfaceSetup(picks: accounts.prefix(2).map(\.id), look: .bars)
         for account in accounts {

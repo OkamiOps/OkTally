@@ -2,28 +2,23 @@
 
 # OkTally
 
-**Jedes KI-Abo-Kontingent in der macOS-Menüleiste — bevor du gegen die Wand läufst.**
+**Jedes KI-Abo-Kontingent in der macOS-Menüleiste, bevor du gegen die Wand läufst.**
 
 [![Platform](https://img.shields.io/badge/Plattform-macOS%2026%2B-black?style=flat&logo=apple)](https://www.apple.com/macos/)
 [![Swift](https://img.shields.io/badge/Swift-5.9-F05138?style=flat&logo=swift&logoColor=white)](https://swift.org)
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/Lizenz-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/Tests-1039%20bestanden-brightgreen?style=flat)](#entwicklung)
+[![Tests](https://img.shields.io/badge/Tests-918%20bestanden-brightgreen?style=flat)](#entwicklung)
 [![No telemetry](https://img.shields.io/badge/Telemetrie-keine-success?style=flat)](#datenschutz)
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
 
 <br />
 
-<img src="docs/assets/menubar.png" width="260" alt="OkTally-Menüleiste mit mehreren angehefteten Kontingentfenstern" />
+<img src="docs/assets/desktop.webp" alt="OkTally auf einem Mac: die Insel oben am Bildschirm, der Eintrag in der Menüleiste, das offene Menü und das Fenster mit einer farbigen Bahn pro Konto" />
 
-<br />
-<br />
-
-<img src="docs/assets/popover.png" width="410" alt="OkTally-Popover mit erweiterter Kontingentprognose und kompakten Pace-Balken für jedes erneuerbare Provider- und Modelllimit" />
-
-<sub>Alle Screenshots zeigen Demo-Daten.</sub>
+<sub>Alle Bilder zeigen Demo-Daten. Die App spricht Englisch und Portugiesisch.</sub>
 
 </div>
 
@@ -33,54 +28,74 @@
 
 Abo-basierte KI-Tools warnen nicht. Das 5-Stunden-Fenster von Claude Code schließt mitten im Refactoring, das Wochenlimit fällt auf einen Donnerstag, und das erste Anzeichen ist die Meldung *„Limit erreicht"*. Währenddessen liegt Kontingent auf einem anderen Abo ungenutzt herum, weil nichts dir sagt, dass es da ist.
 
-OkTally ist eine **native macOS-Menüleisten-App**, die all diese Kontingente auf einen Blick sichtbar hält — ein farbiger Streifen in der Menüleiste, ein Popover mit dem Gesamtbild, ein Übersichtsfenster mit Nutzungsanalyse und eine Benachrichtigung, **bevor** es leer ist statt danach.
+OkTally ist eine **native macOS-Menüleisten-App**, die alle Kontingente im Blick behält: wie viel übrig ist, wann es bei deinem Tempo ausgeht und wann es sich erneuert. Sie warnt dich, **bevor** es leer ist, statt danach.
+
+## Eine Bahn lesen
+
+Jedes Konto hat seine eigene Farbe und seine eigene Bahn, mit den nächsten Tagen vor sich.
+
+| Du siehst | Es bedeutet |
+| --- | --- |
+| **Kräftige Farbe** | Was bei der Erneuerung übrig bleibt |
+| **Blasse Farbe** | Was du bis dahin noch verbrauchst |
+| **Rote Streifen** | Wie lange du ohne Kontingent bist |
+| **Gestrichelte Linie** | Die Prognose, mit deinem Tempo der letzten 24 Stunden |
+| **Weißer Pfosten** | Wann es sich erneuert |
+
+Zieh den Griff **now**, um jeden Moment der nächsten Tage zu sehen.
 
 ## Funktionen auf einen Blick
 
 | | Funktion | Was sie tut |
 | :-: | --- | --- |
-| 📌 | **Eine Zahl in der Leiste** | Beliebig viele Fenster anheften; die Menüleiste zeigt das Markensymbol und das *knappste* Fenster, gefärbt nur wenn es eng wird |
-| ↕️ | **Eigene Konto-Reihenfolge** | Konten in Einstellungen ▸ Contas per Drag-and-drop sortieren; Übersicht, Popover, Notch und Analyse folgen |
-| 🕳️ | **Notch-Panel** | Auf dem eingebauten MacBook-Display: ein schwarzes Panel am Notch — schmale Striche im Ruhezustand, volle Kontingentzeilen beim Hover, Popover per Klick |
-| 🎯 | **Engpass-zuerst-Popover** | Das riskanteste Limit erhält eine erweiterte Prognose; dichte Provider-/Modellzeilen behalten darunter ihre eigenen kompakten Pace-Balken |
-| 📈 | **24h-Pace-Prognosen** | Wochen- und Monatslimits vergleichen den jüngsten Verbrauch mit der Erneuerung und empfehlen langsamer, gleich schnell oder schneller zu nutzen |
-| 🪟 | **Übersichtsfenster** | Sidebar, KPI-Zeile (Provider · Engpass · geschätzte Kosten), Kapselbalken pro Fenster, 7-Tage-Trends |
-| 📊 | **Analyse-Tab** | Token-Statistiken + GitHub-artige Heatmap über Cursor, Devin, Codex, Claude Code und OpenCode — Streaks, Tagesspitze, heute/gestern/30 Tage und bekannte Kosten |
-| 🔔 | **Konfigurierbare Alarme** | Warnung bis zu einen Tag, bevor ein Kontingent ausgeht, samt Konten mit Reserve; dazu macOS-Benachrichtigungen bei 70/90/100 % (deine Wahl) und USD-Schwelle für niedriges Guthaben — einmal pro Überschreitung |
-| 🤖 | **Kontingente für deine Agenten** | Der mitgelieferte Befehl `/Applications/OkTally.app/Contents/Helpers/oktally` zeigt Claude Code, Codex und anderen Agenten, welches Konto noch Reserve hat. Die passende Anweisung für `CLAUDE.md` oder `AGENTS.md` kopierst du unter **Preferences → General → System** |
-| 💰 | **Kostenschätzung** | Lokale Token-Zahlen × öffentliche OpenRouter-Preistabelle → „geschätzte Kosten (30d)" auf der Karte |
-| 🧲 | **Zero-Config-Erkennung** | Cursor, GrokBot, GitHub Copilot, Antigravity und Devin werden aus vorhandenen Logins erkannt |
+| 🌅 | **Horizon** | Alle Konten auf einer Zeitachse von 3, 7 oder 30 Tagen. Ein Klick zeigt, wie viel du pro Tag verbrauchst, wie viel drin ist, wann es ausgeht und wie lange du ohne wärst |
+| 🏝️ | **Insel** | Bis zu vier Konten immer sichtbar am oberen Bildschirmrand: um den Notch des MacBooks herum, auf jedem anderen Display schwebend. Beim Hover zeigt sie alle |
+| 📌 | **Eintrag in der Menüleiste** | Die gewählten Konten als Balken, Zahlen oder Linie, oder einfach das knappste. Die Uhrzeit erscheint nur, wenn es nicht reicht |
+| 📋 | **Menü** | Einen Klick entfernt: das Diagramm eines Kontos und eine Säule für jedes, mit der 5-Stunden-Session, wenn sie dich bremst |
+| ↕️ | **Eine Reihenfolge überall** | Ein Konto auf der Insel, im Menü oder im Fenster ziehen, und alle Orte folgen |
+| 🎨 | **Farbe mit Bedeutung** | Wem das Kontingent gehört, in einer Farbe deiner Wahl, oder wie viel übrig ist, auf einer Skala, die du festlegst |
+| 📊 | **Usage** | Tokens pro Tag für Claude Code, Codex, Cursor, Devin und OpenCode, ein Jahreskalender, deine größten Tage und der Preis nach API-Tarif, dauerhaft gespeichert |
+| 🔔 | **Sechs Warnungen** | Reicht nicht bis zur Erneuerung, wenig übrig, wieder da, bleibt ungenutzt, niedriges Guthaben, abgemeldet. Jede hat ihren Schalter, einzelne Konten lassen sich stummschalten |
+| 🤖 | **Kontingente für deine Agenten** | **Settings → Show quotas to agents** installiert einen kleinen Skill für Claude Code und Codex; sie sehen dann vor der Modellwahl nach. Nichts zu kopieren, `CLAUDE.md` und `AGENTS.md` bleiben unberührt. Andere Agenten und Skripte rufen `/Applications/OkTally.app/Contents/Helpers/oktally` auf |
+| 🧲 | **Nichts einzufügen** | Bereits angemeldete Konten werden beim ersten Start gefunden: Cursor, GrokBot, Claude Code, GitHub Copilot, Antigravity, Devin und OpenCode |
+| 🔄 | **Aktualisiert sich selbst** | Lädt im Hintergrund, prüft die Signatur und startet neu, wenn du es nicht benutzt |
 | 🔐 | **Geheimnisse nur im Schlüsselbund** | OAuth-Tokens und API-Keys nie im Klartext; alles läuft lokal |
 
-## Das Übersichtsfenster
+## Die Insel und die Menüleiste
 
 <div align="center">
-<img src="docs/assets/overview.png" width="640" alt="Übersichtsfenster mit KPI-Karten und Engpass-zuerst-Provider-Karten" />
+<img src="docs/assets/island.webp" width="720" alt="Die offene Insel: jedes Konto mit Rest, 5-Stunden-Session, Erneuerung und einem Kreis, um es auf die Insel zu setzen" />
 </div>
 
-Über das Popover öffnen („Visão geral"). Die Sidebar listet jeden Provider mit Live-Status-Punkt; der Hauptbereich beginnt mit aktuellem Engpass und Flottenzustand und verwandelt dann jedes Kontingentfenster in eine druckfarben codierte Karte, gruppiert nach Beobachtung, komfortabel und Guthaben. In breiten Fenstern entsteht so ein kompaktes Kartenraster statt einer langen Tabelle.
-
-## Der Analyse-Tab
+Fahr mit der Maus über die Insel, und alle Konten sind da. Ein Klick auf einen Kreis setzt ein Konto auf die Insel oder nimmt es herunter; eine Zeile ziehen ändert die Reihenfolge.
 
 <div align="center">
-<img src="docs/assets/analytics.png" width="560" alt="Analyse-Tab mit Statistik-Chips und Nutzungs-Heatmap" />
+<img src="docs/assets/surfaces.webp" width="820" alt="Der Bildschirm Island and bar: Live-Vorschau, eine Karte pro Konto sowie Stil, Displays und Platz der Insel" />
+</div>
+
+**Island and bar** hat den Rest, mit Live-Vorschau: welches Kontingent jedes Kontos, Stil, wann die Uhrzeit erscheint, Öffnen per Hover oder Klick, auf welchen Displays und an welcher Stelle.
+
+## Verbrauch
+
+<div align="center">
+<img src="docs/assets/usage.webp" width="820" alt="Der Bildschirm Usage: Tokens der letzten 30 Tage pro Konto und Tag, ein Jahreskalender mit den fünf größten Tagen und der Preis nach API-Tarif" />
 </div>
 
 | Quelle | Woher die Zahlen kommen | Hinweise |
 | --- | --- | --- |
-| **Codex** | Konto-Statistik-API (ChatGPT) | Echte Lifetime-Tokens, längste Aufgabe, Streaks |
-| **Claude Code** | Lokale Transkripte (`~/.claude/projects`) | Inkrementeller Datei-Cache — erster Scan dauert etwas, danach <0,1s |
+| **Codex** | Konto-Statistik-API (ChatGPT) | Tokens pro Tag für das ganze Konto |
+| **Claude Code** | Lokale Transkripte (`~/.claude/projects`) | Jede Datei wird einmal gelesen; die Aufteilung nach Modell und Cache ergibt den API-Preis |
 | **OpenCode** | Lokale Sitzungsdatenbank | Tokens pro Tag inkl. Cache/Reasoning plus lokal gespeicherte Kosten |
-| **Cursor** | Cursor-Dashboard-API | Tägliche Tokens des aktuellen Detailfensters (inkl. GrokBot-Kategorien) plus Nutzungskosten des Billing-Zyklus |
-| **Devin** | Generierungsmetriken der lokalen `sessions.db` | Gemessene Input/Output/Cache-Tokens ohne doppelte Kontextsumme |
+| **Cursor** | Cursor-Dashboard-API | Tokens pro Tag (inkl. GrokBot) plus Nutzungskosten des Abrechnungszyklus |
+| **Devin** | Generierungsmetriken der lokalen `sessions.db` | Gemessene Input-, Output- und Cache-Tokens ohne doppelten Kontext |
 
-Der **Analyse**-Tab summiert alle Tokenquellen in eine Heatmap + Chips (Gesamt, Tagesspitze, aktueller/längster Streak, heute, gestern, 30 Tage), mit Aufschlüsselung pro Provider. Lokale und provider-gemeldete Zahlen sind gemessene Fakten, wo verfügbar; API-äquivalente Preise sind als Schätzung markiert — nichts wird als Abo-Rechnung dargestellt.
+Im Kalender sagt die Farbe, welches Konto du an dem Tag am meisten genutzt hast, und ihre Stärke, wie viel; deine fünf größten Tage sind nummeriert. Kosten sind der Preis derselben Tokens nach API-Tarif, nie eine Abo-Rechnung. Konten, die nur ein Kontingent melden, werden so genannt: OkTally erfindet keine Tokens aus Prozentwerten.
 
-Provider-Detailseiten bleiben nicht leer, wenn keine Tokens verfügbar sind. Hat OkTally nur Kontingent-Snapshots, leitet es daraus einen ehrlichen Verbrauchstrend in Prozentpunkten ab und zeigt ihn als Heatmap über acht Wochen. Kontingent wird nie in falsche Tokenzahlen umgerechnet.
+Tagessummen werden bei jeder Messung gespeichert und nie verworfen. So behält der Kalender auch Tage, die eine Quelle vergessen hat: Claude Code löscht Terminal-Unterhaltungen standardmäßig nach 30 Tagen, Cursor antwortet nur für die letzten 35.
 
 ## Provider
 
-| Provider | Auth | Kontingentfenster | Analyse | Kosten |
+| Provider | Anmeldung | Kontingente | Tokens | Kosten |
 | --- | --- | --- | :-: | :-: |
 | **Claude Code** | OAuth oder Ein-Klick-Import des CLI-Logins | 5h-Session + wöchentlich (+ Opus) | ✅ lokal | ✅ API-äquivalent |
 | **Codex** | OAuth | Wöchentlich + Feature-Fenster (z. B. Spark) | ✅ Konto | — |
@@ -105,13 +120,13 @@ Provider-Detailseiten bleiben nicht leer, wenn keine Tokens verfügbar sind. Hat
 | **Mistral API** | Standard-API-Key | Zugangsprüfung; Ausgaben erfordern die Admin-Verbindung | — | — |
 | **Meta Muse / Spark API** | Meta-Model-API-Key | Zugangsprüfung; Gesamtnutzung/Guthaben im Anbieterportal | — | — |
 
-Diese Konten über **Preferences → Add account…** anlegen. Neue API-Verbindungen prüfen den Key vor dem Speichern. Keys und OAuth-Sessions liegen pro Konto-ID isoliert im Schlüsselbund; doppelte Keys/Konten werden nicht erneut angelegt. Die Katalogprüfung erzeugt nie ein künstliches Kontingent.
+Konten unter **Accounts → Add account** anlegen: einen Key einfügen, und OkTally erkennt, wem er gehört, oder einen Namen wählen. Der Key wird vor dem Speichern geprüft. Keys und OAuth-Sessions liegen pro Konto-ID isoliert im Schlüsselbund; doppelte Keys/Konten werden nicht erneut angelegt. Die Katalogprüfung erzeugt nie ein künstliches Kontingent.
 
-Für Kiro mit `kiro-cli login` anmelden und **Kiro → Import from Kiro CLI** wählen. Der Importer liest die CLI-Datenbank einmal und verändert sie nicht. Die OIDC-Registrierung läuft etwa alle 90 Tage ab; kann die gespeicherte Kopie nicht mehr erneuern, übernimmt OkTally selbstständig eine gültige Session desselben Nutzers und Profils aus der Kiro-IDE oder der Kiro-CLI — weiterhin ohne in Kiros Dateien zu schreiben.
+Für Kiro mit `kiro-cli login` anmelden und **Add account → Kiro → Bring from the Kiro CLI** wählen. Der Importer liest die CLI-Datenbank einmal und verändert sie nicht. Die OIDC-Registrierung läuft etwa alle 90 Tage ab; kann die gespeicherte Kopie nicht mehr erneuern, übernimmt OkTally selbstständig eine gültige Session desselben Nutzers und Profils aus der Kiro-IDE oder der Kiro-CLI — weiterhin ohne in Kiros Dateien zu schreiben.
 
 **Cursor und GrokBot bei geschlossener IDE.** Seit Cursor 3.34 meldet die IDE dich jeweils für rund 25 Stunden an, und nur die laufende IDE kann diese Session erneuern. Damit Cursor und GrokBot auch bei geschlossener IDE aktuell bleiben, einmal `cursor-agent login` im Terminal ausführen. OkTally nutzt dann die eigene 60-Tage-Session der Cursor-CLI — nur wenn sie zum selben Konto wie die IDE gehört — und erneuert sie vor dem Ablauf an Ort und Stelle, so wie die CLI selbst (auch DPoP-gebundene Sessions). Die Session der IDE wird nie angefasst.
 
-**Schema-Drift-tolerant.** Größtenteils undokumentierte APIs: OkTally dekodiert nur konsumierte Felder, behandelt sie als optional, wo Live-Traffic `null` gezeigt hat, und zeigt bei fehlgeschlagenem Poll die **letzten guten Daten** (mit „aktualisiert vor X").
+**Schema-Drift-tolerant.** Größtenteils undokumentierte APIs: OkTally dekodiert nur konsumierte Felder, behandelt sie als optional, wo Live-Traffic `null` gezeigt hat, und zeigt die **letzte gute Messung** mit ihrem Alter, wenn eine neue fehlschlägt.
 
 ## Installation
 
@@ -123,7 +138,7 @@ Erfordert macOS 26 (Tahoe) oder neuer. Ältere macOS-Versionen werden nicht mehr
 2. Öffnen und **OkTally** nach Programme ziehen.
 3. Öffnen. Die App ist von Apple notarisiert, macOS fragt nur nach, ob du die Datei aus dem Internet öffnen möchtest. (Bis 0.13 blockiert macOS den ersten Start: **Systemeinstellungen → Datenschutz & Sicherheit → Dennoch öffnen**.)
 
-Ab 0.14 war das die letzte Installation von Hand: OkTally sucht stündlich nach einer neuen Version, lädt sie im Hintergrund, prüft die Signatur und startet neu, sobald keines seiner Fenster offen ist. Abschalten unter **Preferences → General → System**.
+Ab 0.14 war das die letzte Installation von Hand: OkTally sucht stündlich nach einer neuen Version, lädt sie im Hintergrund, prüft die Signatur und startet neu, sobald keines seiner Fenster offen ist. Abschalten unter **Settings → Update automatically**.
 
 ### Aus dem Quellcode
 
@@ -139,17 +154,16 @@ bash Scripts/build_app.sh    # baut .build/OkTally.app
 
 ## Erste Schritte
 
-1. OkTally in der Menüleiste anklicken — der erste Start zeigt einen **Provider-verbinden**-Aufruf.
-2. In den **Einstellungen** jeden genutzten Provider verbinden — OAuth, API-Key oder gar nichts (Cursor/GrokBot/Copilot/Devin).
-3. Konten unter **Einstellungen → Contas** in die gewünschte Reihenfolge ziehen.
-4. Im Popover die wichtigen Fenster mit dem Pin-Symbol anheften.
-5. Alarmschwellen (70/90/100 % + Guthaben) unter **Einstellungen → Allgemein** anpassen.
-6. **Visão geral** für das volle Dashboard und den **Análise**-Tab öffnen.
+1. OkTally in der Menüleiste anklicken. Es listet die Konten, die auf deinem Mac schon angemeldet sind: Ein Klick verbindet sie.
+2. Die anderen unter **Accounts → Add account** hinzufügen, per Browser-Anmeldung oder API-Key.
+3. Konten in deine Reihenfolge ziehen, wo immer sie erscheinen.
+4. In **Island and bar** wählen, was sichtbar bleibt.
+5. In **Settings** die Warnungen wählen und die zwei Marken ziehen, die sagen, was „wenig" heißt.
 
 ## Entwicklung
 
 ```bash
-swift test    # 1039 Unit-Tests
+swift test    # 918 Unit-Tests
 ```
 
 Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll und normalisiert in ein `QuotaShape`-Modell, damit die UI nie einen Anbieter als Sonderfall behandeln muss. Designdokumente liegen in `docs/superpowers/`.
@@ -160,10 +174,13 @@ Alles läuft lokal auf deinem Mac.
 
 - OAuth-Tokens und API-Keys liegen im **macOS-Schlüsselbund**, nie im Klartext.
 - Die Nutzungshistorie liegt in einer lokalen **SQLite**-Datenbank (Kontingente 30 Tage vollständig, danach ein Wert pro Tag; Token-Tagessummen dauerhaft).
-- Claude-Code-/OpenCode-Analyse liest Dateien, **die schon auf deinem Rechner sind** — nichts wird hochgeladen.
+- Mit **Show quotas to agents** schreibt OkTally je eine Skill-Datei für Claude Code und Codex. Abschalten löscht sie.
+- Tokens von Claude Code, OpenCode und Devin kommen aus Dateien, **die schon auf deinem Rechner sind**. Nichts wird hochgeladen.
 - Die einzige Zugangsinformation, die OkTally außerhalb seiner eigenen Schlüsselbund-Einträge schreibt, ist die **Cursor-CLI-Session**: Sie wird an Ort und Stelle erneuert (in den Schlüsselbund-Einträgen der CLI oder in `~/.cursor/auth.json`), damit sie nicht abläuft. Sie wird nie gelöscht und nur an Cursor gesendet.
 - Keine Telemetrie, keine Analytics, keine externen Server.
 
 ## Lizenz
 
 [MIT](LICENSE) © OkamiOps
+
+Die Provider-Logos stammen aus [lobe-icons](https://github.com/lobehub/lobe-icons) (MIT). Die Marken gehören ihren Inhabern und zeigen hier nur, wessen Kontingent es ist. Die Lizenzen aller mitgelieferten Teile stehen in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

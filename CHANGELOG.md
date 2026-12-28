@@ -8,29 +8,62 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.14.0-beta] — 2026-12-28
 
+### A new design
+
+Every screen was drawn again around one question: will this quota last until it renews?
+
+- **One lane per account**, in the account's own color, with the next days ahead of it. Strong
+  color is what will be left over, weak color is what you will still use, red stripes are the
+  time without quota, the dashed line is the forecast and the white pole is the renewal. Drag
+  *now* to see any moment ahead.
+- **One window** replaces the overview and the preferences: Horizon, Usage, Accounts, Island and
+  bar, and Settings. What a setting changes is next to the setting, with a live preview.
+- **The menu** has the chart of one account and a column for each, and says when it is the
+  5-hour session that holds an account back.
+- **The island shows up to four accounts** (it was two), or whoever is worst off, as bars,
+  numbers or a line. Open, it lists every account: a click on a circle puts one on the island or
+  takes it off. The menu bar item takes up to four as well.
+- **One order everywhere**: drag an account on the island, in the menu or in the window and
+  every place follows, with a few seconds to undo it.
+- **Usage** shows the tokens of each account day by day, a calendar of the year with your five
+  biggest days, the day of the week you use most, the cost at API prices and the split by
+  model, for today, 30 days, 90 days or 12 months.
+- **Accounts**: paste a key and OkTally tells whose it is. Accounts already signed in on this Mac
+  come first, and an account whose key was refused or whose last reading is old says so.
+- **Light and dark**, like the Mac or your choice, and a color of your own for any account.
+
 ### Added
 
 - **OkTally updates itself**: it looks for a new version once an hour, downloads it in the
   background, checks the signature and restarts when none of its windows are open. It is
   off the menu bar for under a second, your accounts stay connected, and the menu then says
-  what changed. *Preferences → General → System* turns it off or checks right away; with it
-  off, a notice in the menu waits for a click. An update is only accepted when both the file
-  and the feed that announces it carry OkTally's signature. This replaces the daily check
-  that only linked to the GitHub page.
-- **A warning before a quota runs out**: when, at the pace of the last 24 hours, a weekly or
-  monthly quota with half of it already used will end within a day and before it renews, one
-  notification says when it ends, when it renews and which accounts still have quota. Once
-  per renewal. *Preferences → General → Alerts* turns it off.
+  what changed. *Settings → Update automatically* turns it off; with it off, a button in the
+  menu waits for a click. An update is only accepted when both the file and the feed that
+  announces it carry OkTally's signature. This replaces the daily check that only linked to
+  the GitHub page.
+- **A warning before a quota runs out**: when, at your pace, a weekly or monthly quota with half
+  of it already used will end within a day and before it renews, one notification says when it
+  ends, when it renews and which accounts still have quota. Once per renewal.
+- **Four more warnings**: a quota that is back, one that is about to go unused (off at first),
+  an account that signed out, and a balance below an amount you choose. The warnings are in
+  *Settings*, each with its own switch, and *Accounts* silences a single account. They also
+  show up on the island for a few seconds.
 - **Quotas for your AI agents**: the app ships an `oktally` command that prints how much each
   account has left, most left first, when it renews and what is about to run out (`--json`
-  for scripts). *Preferences → General → System* copies the instruction to paste into
-  `CLAUDE.md` or `AGENTS.md`.
-- **Open with your Mac**: the menu asks once, and *Preferences → General → System* changes it.
-  This replaces `Scripts/install_launch_agent.sh`.
+  for scripts). *Settings → Show quotas to agents* installs a skill that has Claude Code and
+  Codex check it before they pick a model. There is nothing to copy, and no `CLAUDE.md` or
+  `AGENTS.md` is touched.
+- **Open with your Mac**: the menu asks once, and *Settings* changes it. This replaces
+  `Scripts/install_launch_agent.sh`.
 - **Choose the language**: Portuguese, English or the system's, applied right away.
 
 ### Changed
 
+- **The forecast does not start over at each renewal**: it still uses the last 24 hours, and for
+  the hours the Mac was off, or right after a renewal, your average day over the last whole
+  cycle. One quiet night no longer turns into "100% to spare".
+- **The notification thresholds are now two marks** on how much is left, 30% and 10% at first,
+  that you drag in *Settings*. The ones you had are carried over.
 - **Token history is kept for good**: daily totals were rebuilt from sources that forget
   (Claude Code deletes terminal conversations after 30 days by default, Cursor answers for
   the last 35). They are now saved on every reading, and read every six hours even if nobody
@@ -48,6 +81,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **English is the fallback language**: a Mac set to neither English nor Portuguese used to
   show Portuguese.
 
+### Removed
+
+- The eight-week heatmap that stood in for tokens with percentage points of quota. Accounts that
+  do not report tokens are now simply named as such.
+
 ### Fixed
 
 - **OpenCode 2 usage was missing**: OpenCode moved to new tables that OkTally did not read,
@@ -60,6 +98,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Keychain password dialog at launch**: importing an existing Claude Code login on startup
   was meant to give up silently when macOS wanted a confirmation, but the dialog still
   opened and held the app until it was answered.
+- **A refused OpenRouter or MiniMax key** showed an error code. It now asks for a new key.
 - Alert titles used the provider's raw window name ("semanal" in an English app).
 
 ## [0.13.0-beta] — 2026-12-16

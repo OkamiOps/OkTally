@@ -47,6 +47,16 @@ final class UpdateViewsTests: XCTestCase {
         XCTAssertFalse(WhatsNew.lines.isEmpty)
     }
 
+    /// O menu cresce para caber este texto: comprido, o rodapé sairia de uma tela de notebook.
+    func test_whatsNewIsShort() {
+        defer { AppLanguage.current = .automatic() }
+        for language in AppLanguage.allCases {
+            AppLanguage.current = language
+            XCTAssertLessThanOrEqual(WhatsNew.lines.count, 6)
+            for line in WhatsNew.lines { XCTAssertLessThanOrEqual(line.count, 90, line) }
+        }
+    }
+
     /// Sem uma destas chaves o app ainda abre e ainda procura, só que instala o que vier:
     /// o defeito não aparece em lugar nenhum.
     func test_onlySignedUpdatesAreAccepted() throws {

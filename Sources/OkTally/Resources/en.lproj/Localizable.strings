@@ -551,10 +551,12 @@
 "sem previsão ainda" = "no forecast yet";
 
 /* Core/Updates/WhatsNew.swift */
-"O OkTally agora se atualiza sozinho: baixa em segundo plano e reinicia quando você não está usando." = "OkTally now updates itself: it downloads in the background and restarts when you're not using it.";
-"Avisa quando uma cota vai acabar antes de renovar, e diz quem ainda tem sobra." = "It warns you when a quota will run out before it renews, and says who still has quota left.";
-"O histórico de tokens agora fica guardado para sempre." = "Your token history is now kept for good.";
-"Em Preferências, aba Sistema: idioma, abrir junto com o Mac e cotas para os seus agentes." = "In Preferences, System tab: language, open with your Mac, and quotas for your agents.";
+"Visual novo: uma cor por conta, e de longe você vê o que sobra e o que falta." = "New look: one color per account, and what is left over or short shows from afar.";
+"Arraste as contas para a sua ordem: a ilha, a barra e o menu acompanham." = "Drag the accounts into your order: the island, the bar and the menu follow.";
+"Avisa antes de uma cota acabar, e diz quem ainda tem sobra." = "Warns you before a quota runs out, and says who still has room.";
+"Consumo por dia e um calendário do ano, guardados para sempre." = "Usage per day and a calendar of the year, kept for good.";
+"Atualiza sozinho, quando você não está usando." = "Updates itself, when you are not using it.";
+"Em Ajustes: tema, idioma e cotas para os seus agentes." = "In Settings: theme, language and quotas for your agents.";
 
 /* Core/UsageWords.swift */
 "na semana de %@" = "in the week of %@";
