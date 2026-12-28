@@ -5,7 +5,7 @@ struct Reorderable<Item: Identifiable, Row: View>: View where Item.ID == String 
     /// Na ordem em que aparecem agora.
     let items: [Item]
     let axis: Axis
-    /// O tamanho de cada item na direção da fila.
+    /// O tamanho de cada item na direção da fila, já no tamanho escolhido.
     let step: CGFloat
     /// O arrastado passou por cima de alguém: a ordem nova, inteira.
     let move: ([String]) -> Void
@@ -103,10 +103,12 @@ struct SortTabs: View {
     var size: CGFloat = 12.5
     var showsUndo = true
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: zoom(2)) {
             ForEach(AccountSort.allCases) { SortTab(appModel: appModel, sort: $0, height: height, padding: padding, size: size) }
-            if showsUndo { UndoButton(appModel: appModel, height: height, size: size).padding(.leading, 4) }
+            if showsUndo { UndoButton(appModel: appModel, height: height, size: size).padding(.leading, zoom(4)) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L("Ordem das contas"))
@@ -121,18 +123,19 @@ struct SortTab: View {
     var size: CGFloat = 12
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var hovering = false
 
     var body: some View {
         let on = appModel.accountSort == sort
         Button { appModel.sortAccounts(by: sort) } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: zoom(6)) {
                 if sort == .mine { Grip(height: 10) }
                 Text(sort.title).font(OkFont.text(size, 540)).lineLimit(1).fixedSize()
             }
             .foregroundStyle(on || hovering ? ok.ink : ok.ink2)
-            .padding(.horizontal, padding)
-            .frame(height: height)
+            .padding(.horizontal, zoom(padding))
+            .frame(height: zoom(height))
             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(on ? ok.track : .clear))
             .contentShape(Rectangle())
         }

@@ -4,9 +4,14 @@ import XCTest
 
 /// Fotos das telas com as contas de demonstração, para conferir com o olho:
 /// `OKT_SHOTS=/uma/pasta swift test --filter DesignShots`.
+///
+/// Com `OKT_ZOOM=large` (ou outro `TextSize`), a janela e a foto mudam junto com as letras: sai a mesma
+/// imagem do tamanho de sempre, e o que estiver diferente é defeito. Com `OKT_SAME_WINDOW`, a janela não muda.
 @MainActor
 final class DesignShots: XCTestCase {
     private var folder: URL!
+    private let size = ProcessInfo.processInfo.environment["OKT_ZOOM"].flatMap(TextSize.init) ?? .normal
+    private let keepsWindow = ProcessInfo.processInfo.environment["OKT_SAME_WINDOW"] != nil
 
     override func setUp() async throws {
         guard let path = ProcessInfo.processInfo.environment["OKT_SHOTS"] else { throw XCTSkip("só com OKT_SHOTS") }
@@ -18,34 +23,44 @@ final class DesignShots: XCTestCase {
     /// A preferência vale para o programa de testes inteiro, e não fica para trás.
     override func tearDown() { UserDefaults.standard.removeObject(forKey: "AppleFontSmoothing") }
 
-    private func shoot(_ name: String, _ view: some View, _ size: CGSize, dark: Bool = true) throws {
-        try Snapshot.png(view, size: size, dark: dark).write(to: folder.appending(path: name + ".png"))
+    /// `isPanel`: menu e ilha têm tamanho próprio, e não o de uma janela.
+    private func shoot(_ name: String, _ view: some View, _ size: CGSize, dark: Bool = true, isPanel: Bool = true) throws {
+        let zoom = Zoom(factor: isPanel || !keepsWindow ? self.size.factor : 1)
+        try Snapshot.png(view, size: CGSize(width: zoom(size.width), height: zoom(size.height)), dark: dark, scale: 2 / zoom.factor)
+            .write(to: folder.appending(path: name + ".png"))
+    }
+
+    private func demo(_ accounts: [DemoData.Account]? = nil, tokens: Bool = false, broken: Set<String> = []) async throws -> AppModel {
+        let model = try await DemoData.model(accounts, tokens: tokens, broken: broken)
+        for screen in ScreenKind.allCases { model.display.setTextSize(size, on: screen) }
+        return model
     }
 
     func testMenu() async throws {
-        let model = try await DemoData.model()
+        let model = try await demo()
         model.menuSelection = "devin"
         try shoot("menu", MenuView(appModel: model, fixedNow: DemoData.now), MenuView.size)
         model.menuSelection = "supergrok"
         try shoot("menu-claro", MenuView(appModel: model, fixedNow: DemoData.now), MenuView.size, dark: false)
         model.menuSelection = "codex"
         try shoot("menu-codex", MenuView(appModel: model, fixedNow: DemoData.now), MenuView.size)
-        let fallen = try await DemoData.model(broken: ["kiro"])
+        let fallen = try await demo(broken: ["kiro"])
         fallen.menuSelection = "kiro"
         try shoot("menu-login", MenuView(appModel: fallen, fixedNow: DemoData.now), MenuView.size)
-        let first = try await DemoData.model(DemoData.accounts.filter { [.cursor, .grokbot, .antigravity, .devin].contains($0.kind) })
+        let first = try await demo(DemoData.accounts.filter { [.cursor, .grokbot, .antigravity, .devin].contains($0.kind) })
         first.isWelcoming = true
         try shoot("menu-primeira-vez", MenuView(appModel: first, fixedNow: DemoData.now), MenuView.size)
     }
 
     func testIsland() async throws {
-        let model = try await DemoData.model(), moment = Moment(now: DemoData.now)
-        try shoot("ilha-aberta", IslandOpen(appModel: model, moment: moment, open: { _ in }, adjust: {}, initialHover: "kiro").padding(20).background(Color(hex: 0x0E303C)), CGSize(width: 724, height: 430))
+        let model = try await demo(), moment = Moment(now: DemoData.now)
+        try shoot("ilha-aberta", IslandOpen(appModel: model, moment: moment, open: { _ in }, adjust: {}, initialHover: "kiro").padding(Zoom(factor: size.factor)(20)).background(Color(hex: 0x0E303C))
+            .zoomed(model, on: .monitor), CGSize(width: 724, height: 430))
         func pill(_ picks: [String], _ look: SurfaceSetup.Look = .bars, _ ending: SurfaceSetup.Ending = .whenShort) -> some View {
             IslandPill(appModel: model, setup: SurfaceSetup(picks: picks, look: look, ending: ending), moment: moment)
         }
         let news = IslandNews(accountId: "claude", mark: .claude, text: "Claude voltou", isAlarm: false, reading: GaugeReading(.init(left: 100, keep: 100, miss: 0)), left: 100)
-        try shoot("ilha-fechada", VStack(spacing: 24) {
+        try shoot("ilha-fechada", VStack(spacing: Zoom(factor: size.factor)(24)) {
             pill(["claude", "codex"])
             pill(["codex#aaaaaa", "cursor", "devin"])
             pill(["claude", "codex"], .numbers)
@@ -53,12 +68,12 @@ final class DesignShots: XCTestCase {
             pill([SurfaceSetup.worst])
             pill([])
             IslandPill(appModel: model, news: news, moment: moment)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(hex: 0x0E303C)), CGSize(width: 620, height: 460))
+        }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(hex: 0x0E303C)).zoomed(model, on: .monitor), CGSize(width: 620, height: 460))
     }
 
     private func shootWindow(_ name: String, _ tab: WindowTab, _ size: CGSize = CGSize(width: 1440, height: 986), dark: Bool = true, broken: Set<String> = [],
                              _ prepare: (AppModel, WindowRouter) async throws -> Void = { _, _ in }) async throws {
-        let model = try await DemoData.model(tokens: true, broken: broken), router = WindowRouter()
+        let model = try await demo(tokens: true, broken: broken), router = WindowRouter()
         router.tab = tab
         try await prepare(model, router)
         var services = AccountsCenter.Services.forTest(readyHere: [.devin, .copilot])
@@ -66,7 +81,7 @@ final class DesignShots: XCTestCase {
         let center = AccountsCenter(appModel: model, services: services)
         center.findLocalLogins()
         try await Task.sleep(for: .milliseconds(60))
-        try shoot(name, WindowView(appModel: model, router: router, center: center, fixedNow: DemoData.now), size, dark: dark)
+        try shoot(name, WindowView(appModel: model, router: router, center: center, fixedNow: DemoData.now), size, dark: dark, isPanel: false)
     }
 
     func testHorizon() async throws {

@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-934%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-945%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -54,6 +54,7 @@ Drag the **now** handle to see any moment ahead.
 | 📋 | **Menu** | One click away: the chart of one account and a column for each, with its 5-hour session when that is what holds you back |
 | ↕️ | **One order everywhere** | Drag an account on the island, in the menu or in the window and every place follows. Or sort by what ends, renews or has least left |
 | 🎨 | **Color that says something** | Whose quota it is, in a color you can change, or how much is left, on a scale you define |
+| 🔎 | **A size for each screen** | Four text sizes, one choice for the Mac's own screen and another for your monitor. The window, the menu and the island follow it |
 | 📊 | **Usage** | Tokens per day for Claude Code, Codex, Cursor, Devin and OpenCode, a calendar of the year, your biggest days and what it would cost at API prices, kept for good |
 | 🔔 | **Six warnings** | Won't last until it renews, little left, back again, about to go unused, low balance, signed out. Each has its own switch, and you can silence a single account |
 | 🤖 | **Quotas for your agents** | One switch and Claude Code and Codex check what is left before picking a model ([see below](#for-ai-agents)) |
@@ -218,7 +219,7 @@ OkTally looks for a new version once an hour, downloads it in the background and
 ## Development
 
 ```bash
-swift test                        # 934 unit tests
+swift test                        # 945 unit tests
 bash Scripts/readme_images.sh     # draws the images above again
 ```
 

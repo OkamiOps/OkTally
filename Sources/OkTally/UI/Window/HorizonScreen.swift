@@ -18,13 +18,15 @@ struct HorizonScreen: View {
     }
 
     private static let rowHeight: CGFloat = 76
-    private static let nameWidth: CGFloat = 250
+    private static let nameWidth: CGFloat = 248
+    private static let edge: CGFloat = 6
 
     @ObservedObject var appModel: AppModel
     @ObservedObject var router: WindowRouter
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var range = Range.seven
     @State private var time = 0.0
     @State private var isDragging = false
@@ -34,11 +36,11 @@ struct HorizonScreen: View {
         // Só saldo não tem régua de tempo.
         let lanes = appModel.shownLanes(now: moment.now).filter { $0.main != nil || $0.state != .fine }.map(\.onHorizon)
         let selected = lanes.first { $0.id == router.account } ?? lanes.first { $0.runsOut } ?? lanes.first
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: zoom(12)) {
+            VStack(alignment: .leading, spacing: zoom(12)) {
                 ScreenTitle(Sentences(moment).headline(lanes, at: time))
-                HStack(spacing: 8) {
-                    SortTabs(appModel: appModel, height: 28, padding: 10, size: 13).padding(.leading, -10)
+                HStack(spacing: zoom(8)) {
+                    SortTabs(appModel: appModel, height: 28, padding: 10, size: 13).padding(.leading, zoom(-10))
                     if time > 0 { OkButton(title: L("Voltar para agora"), solid: true, height: 28) { time = 0 } }
                     Spacer()
                     OkSegmented(label: L("Período"), options: Range.allCases.map { .init($0, $0.title) }, selection: range, height: 26, padding: 12, size: 13, radius: 9) {
@@ -48,29 +50,30 @@ struct HorizonScreen: View {
                 }
                 .animation(.easeOut(duration: 0.2), value: appModel.orderToRestore == nil)
             }
-            .padding(.horizontal, 10)
-            HStack(alignment: .top, spacing: 22) {
+            .padding(.horizontal, zoom(10))
+            HStack(alignment: .top, spacing: zoom(22)) {
                 ScrollView(showsIndicators: false) { rows(lanes, selected?.id) }
-                if let selected { HorizonPanel(appModel: appModel, router: router, lane: selected, moment: moment).padding(.top, 6) }
+                if let selected { HorizonPanel(appModel: appModel, router: router, lane: selected, moment: moment).padding(.top, zoom(6)) }
             }
         }
-        .padding(.top, 10)
-        .padding(.horizontal, 22)
-        .padding(.bottom, 22)
+        .padding(.top, zoom(10))
+        .padding(.horizontal, zoom(22))
+        .padding(.bottom, zoom(22))
     }
 
     private func rows(_ lanes: [AccountLane], _ selected: String?) -> some View {
         let domain = range.domain(moment)
         return VStack(spacing: 0) {
             GeometryReader { proxy in
-                let ticks = range == .thirty ? domain.dates(moment) : domain.days(moment, long: proxy.size.width > 640)
+                let ticks = range == .thirty ? domain.dates(moment) : domain.days(moment, long: proxy.size.width > zoom(640))
                 TimeStrip(domain: domain, ticks: ticks, moment: moment, time: time, isSession: false, height: 24, size: 12.5)
                     .scrubs($time, domain, width: proxy.size.width, step: 1)
             }
-            .frame(height: 40)
-            .padding(.leading, Self.nameWidth + 4)
-            .padding(.trailing, 10)
-            Reorderable(items: lanes, axis: .vertical, step: Self.rowHeight, move: { appModel.arrange($0) }) { holding in
+            .frame(height: zoom(40))
+            // Onde os gráficos de baixo começam.
+            .padding(.leading, zoom(Self.edge) + zoom(Self.nameWidth))
+            .padding(.trailing, zoom(10))
+            Reorderable(items: lanes, axis: .vertical, step: zoom(Self.rowHeight), move: { appModel.arrange($0) }) { holding in
                 isDragging = holding
                 AccountMover(appModel: appModel).hold(holding, before: $orderBefore)
             } row: { lane, isHeld in
@@ -84,20 +87,20 @@ struct HorizonScreen: View {
         let quota = lane.main, course = quota?.course, tone = appModel.tone(lane.id, left: course?.at(time).left, ok), status = Sentences(moment).status(lane)
         let empty = lane.isReliable && ((course?.at(time).left ?? 100) < 0.5 || course?.lasts(from: time)?.runsOut == true)
         return HStack(spacing: 0) {
-            HStack(spacing: 10) {
+            HStack(spacing: zoom(10)) {
                 Grip(height: 14).opacity(isSelected ? 0.95 : 0.4)
                 MarkView(mark: lane.mark, size: 20, color: tone.mark).opacity(lane.isReliable ? 1 : 0.5)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(lane.name).font(OkFont.text(14, 570)).lineLimit(1).truncationMode(.middle)
+                    Text(lane.name).font(OkFont.text(14, 570)).inOneLine()
                     Text(status.text).font(OkFont.text(12.5)).foregroundStyle(status.isAlarm ? ok.bad : ok.ink2).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Text(verbatim: lane.isReliable || quota?.isAssumed == true ? "\(Int((course?.at(time).left ?? 0).rounded()))" : "?")
                     .okNumber(23).foregroundStyle(empty ? ok.bad : ok.ink)
             }
-            .padding(.leading, 4)
-            .padding(.trailing, 16)
-            .frame(width: Self.nameWidth - 2)
+            .padding(.leading, zoom(4))
+            .padding(.trailing, zoom(16))
+            .frame(width: zoom(Self.nameWidth))
             Group {
                 if let quota {
                     QuotaChart(quota: quota, tone: tone, domain: domain, ticks: range == .thirty ? domain.dates(moment) : domain.days(moment),
@@ -106,14 +109,14 @@ struct HorizonScreen: View {
                     Color.clear
                 }
             }
-            .frame(height: 58)
+            .frame(height: zoom(58))
             .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(ok.rail))
             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(ok.grid, lineWidth: 1))
         }
-        .padding(.leading, 6)
-        .padding(.trailing, 10)
-        .frame(height: Self.rowHeight - 2)
+        .padding(.leading, zoom(Self.edge))
+        .padding(.trailing, zoom(10))
+        .frame(height: zoom(Self.rowHeight) - 2)
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(isHeld ? ok.raise2 : isSelected ? ok.raise : ok.bg))
         .contentShape(Rectangle())
         .onTapGesture { router.account = lane.id }
@@ -131,6 +134,7 @@ struct HorizonPanel: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     private var quota: Quota? { lane.main }
 
@@ -138,7 +142,7 @@ struct HorizonPanel: View {
         let tone = appModel.tone(lane.id, left: quota?.course.left, ok)
         SidePanel(width: 320) {
             FillingScroll {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: zoom(18)) {
                     header(tone)
                     if let quota, lane.isReliable {
                         gauge(quota.course, tone)
@@ -147,7 +151,7 @@ struct HorizonPanel: View {
                         Text(Sentences(moment).about(lane)).font(OkFont.text(13.5)).foregroundStyle(ok.ink2)
                     }
                     facts
-                    HStack(spacing: 8) {
+                    HStack(spacing: zoom(8)) {
                         let isOn = appModel.isOn(.island, lane.id), full = appModel.display.island.isFull
                         OkButton(title: isOn ? L("Tirar da ilha") : L("Pôr na ilha"), icon: .island, solid: true) { appModel.toggle(lane.id, on: .island) }
                             .disabled(full && !isOn)
@@ -157,7 +161,7 @@ struct HorizonPanel: View {
                             .help(L("Avisa quando esta conta for acabar antes de renovar."))
                     }
                     Spacer(minLength: 0)
-                    HStack(spacing: 4) {
+                    HStack(spacing: zoom(4)) {
                         Text(AccountConnection.sentence(lane))
                         Button(L("Ver a conta")) { router.open(lane.id) }
                         .buttonStyle(.plain).underline().foregroundStyle(ok.ink2)
@@ -170,10 +174,10 @@ struct HorizonPanel: View {
     }
 
     private func header(_ tone: ToneInk) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: zoom(12)) {
             MarkView(mark: lane.mark, size: 28, color: tone.mark)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lane.name).okTitle(19).lineLimit(1).truncationMode(.middle)
+            VStack(alignment: .leading, spacing: zoom(2)) {
+                Text(lane.name).okTitle(19).inOneLine()
                 Text([lane.plan.map { LF("Plano %@", $0) }, quota.map(\.phrase)].compactMap { $0 }.joined(separator: ", "))
                     .font(OkFont.text(13)).foregroundStyle(ok.ink2).lineLimit(1)
             }
@@ -181,11 +185,11 @@ struct HorizonPanel: View {
     }
 
     private func gauge(_ course: QuotaCourse, _ tone: ToneInk) -> some View {
-        let height: CGFloat = 212, point = course.at(0), short = course.endsAt != nil, spare = course.spare
+        let height = zoom(212), point = course.at(0), short = course.endsAt != nil, spare = course.spare
         // Dois rótulos ao lado da coluna: onde está agora, e o que sobra ou falta.
         var now = height * (1 - point.left / 100)
-        var then = short ? height * (1 - (point.left + min(100, point.left + point.miss)) / 200) : spare >= 5 ? height * (1 - spare / 200) : height - 26
-        let apart: CGFloat = 76
+        var then = short ? height * (1 - (point.left + min(100, point.left + point.miss)) / 200) : spare >= 5 ? height * (1 - spare / 200) : height - zoom(26)
+        let apart = zoom(76)
         if course.pace != nil, abs(now - then) < apart {
             if then < now {
                 let middle = (now + then) / 2
@@ -195,10 +199,10 @@ struct HorizonPanel: View {
                 then = now + apart
             }
         }
-        let over = max(now, then) - (height - 24), under = 24 - min(now, then), shift = over > 0 ? -over : under > 0 ? under : 0
+        let end = zoom(24), over = max(now, then) - (height - end), under = end - min(now, then), shift = over > 0 ? -over : under > 0 ? under : 0
         let renews = course.reset.map { moment.day(moment.date($0)) } ?? ""
-        return HStack(spacing: 20) {
-            GaugeColumn(reading: GaugeReading(point), tone: tone, width: 34, height: height, radius: 7, hatch: 6)
+        return HStack(spacing: zoom(20)) {
+            GaugeColumn(reading: GaugeReading(point), tone: tone, width: zoom(34), height: height, radius: 7, hatch: 6)
             ZStack(alignment: .topLeading) {
                 Color.clear
                 call(NumberText.fixed(point.left, digits: 0) + "%", L("agora"), 42, ok.ink).position(y: now + shift)
@@ -219,24 +223,25 @@ struct HorizonPanel: View {
     private func need(_ course: QuotaCourse) -> Double { min(100, (course.pace ?? 0) * (course.reset ?? 0) / 24) }
 
     private func call(_ big: String, _ small: String, _ size: CGFloat, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        let width = zoom(220)
+        return VStack(alignment: .leading, spacing: zoom(3)) {
             Text(big).okNumber(size).foregroundStyle(color).fixedSize()
             Text(small).font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize()
         }
-        .frame(width: 220, alignment: .leading)
-        .offset(x: 110)
+        .frame(width: width, alignment: .leading)
+        .offset(x: width / 2)
     }
 
     private func paces(_ pace: Double, _ safe: Double, _ tone: ToneInk) -> some View {
         let top = max(pace, safe, 0.01)
-        return VStack(spacing: 13) {
+        return VStack(spacing: zoom(13)) {
             paceRow(L("Você gasta"), pace, parts: [(tone.strong, min(pace, safe) / top), (ok.alarmColor, max(0, pace - safe) / top)])
             paceRow(L("Dá para gastar"), safe, parts: [(ok.ink2, safe / top)])
         }
     }
 
     private func paceRow(_ label: String, _ value: Double, parts: [(Color, Double)]) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: zoom(8)) {
             HStack {
                 Text(label).foregroundStyle(ok.ink2)
                 Spacer()
@@ -246,7 +251,7 @@ struct HorizonPanel: View {
             GeometryReader { proxy in
                 HStack(spacing: 0) { ForEach(parts.indices, id: \.self) { parts[$0].0.frame(width: proxy.size.width * parts[$0].1) } }
             }
-            .frame(height: 5)
+            .frame(height: zoom(5))
             .background(ok.track)
             .clipShape(Capsule())
         }
@@ -258,11 +263,11 @@ struct HorizonPanel: View {
                 Rule()
                 HStack(alignment: .firstTextBaseline) {
                     Text(fact.label).foregroundStyle(ok.ink2)
-                    Spacer(minLength: 12)
+                    Spacer(minLength: zoom(12))
                     Text(fact.value).font(OkFont.text(13.5, 570)).foregroundStyle(fact.isAlarm ? ok.bad : ok.ink).multilineTextAlignment(.trailing)
                 }
                 .font(OkFont.text(13.5))
-                .padding(.vertical, 8)
+                .padding(.vertical, zoom(8))
             }
         }
     }

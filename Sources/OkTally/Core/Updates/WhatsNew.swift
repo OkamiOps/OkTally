@@ -14,7 +14,7 @@ enum WhatsNew {
             L("Avisa antes de uma cota acabar, e diz quem ainda tem sobra."),
             L("Consumo por dia e um calendário do ano, guardados para sempre."),
             L("Atualiza sozinho, quando você não está usando."),
-            L("Em Ajustes: tema, idioma e cotas para os seus agentes.")
+            L("Em Ajustes: tema, tamanho do texto, idioma e cotas para os seus agentes.")
         ]
     }
 }

@@ -44,7 +44,7 @@ final class NotchPopoverPanel {
     func open(on screen: NSScreen, below anchorY: CGFloat? = nil, centeredOn anchorX: CGFloat? = nil) {
         close()
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        let host = NSHostingView(rootView: MenuView(appModel: appModel, actions: actions.closing { [weak self] in self?.close() })
+        let host = NSHostingView(rootView: MenuView(appModel: appModel, actions: actions.closing { [weak self] in self?.close() }, screen: ScreenKind(screen))
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(0.11), lineWidth: 1)))
         host.frame = CGRect(origin: .zero, size: host.fittingSize)

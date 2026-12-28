@@ -33,6 +33,9 @@ Every screen was drawn again around one question: will this quota last until it 
 - **Any account can be removed**, also MiMo, OpenCode and the ones read from an app on this Mac.
   Your sign-in in that app stays as it is, and *Add account* brings the account back.
 - **Light and dark**, like the Mac or your choice, and a color of your own for any account.
+- **Four text sizes**, two smaller and one larger than the usual, in *Settings*. Everything keeps
+  its proportions, and the Mac's own screen and your monitor each remember their size: the window,
+  the menu and the island use the one of the screen they are on.
 
 ### Added
 

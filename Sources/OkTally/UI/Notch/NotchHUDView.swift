@@ -13,12 +13,14 @@ struct NotchCompactSide: View {
     @ObservedObject private var span = NotchBarSpan.shared
 
     private var ok: OkInk { IslandInk.ok }
+    /// Recorte, só a tela do Mac tem.
+    private var zoom: Zoom { appModel.display.zoom(on: .mac) }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { timeline in
             let moment = Moment(now: timeline.date), setup = appModel.display.island, all = appModel.surfaceItems(.island)
             let half = (all.count + 1) / 2, mine = side == .leading ? Array(all.prefix(half)) : Array(all.dropFirst(half))
-            HStack(spacing: 14) {
+            HStack(spacing: zoom(14)) {
                 if let news = appModel.islandNews {
                     if side == .leading { MarkView(mark: news.mark, size: 17, color: appModel.tone(news.accountId, ok).mark) } else {
                         Text(verbatim: news.left.map { "\($0)" } ?? "!").okNumber(16, 590).foregroundStyle(news.isAlarm ? ok.bad : ok.ink)
@@ -39,6 +41,8 @@ struct NotchCompactSide: View {
                 if side == .leading, setup.look == .edge, let first = all.first, let quota = first.quota, span.width > 0 {
                     GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: appModel.tone(first.lane.id, left: quota.course.left, ok),
                              height: NotchBarSpan.thickness, track: IslandInk.track)
+                        // A grossura vem do recorte físico, que não muda de tamanho.
+                        .environment(\.zoom, Zoom())
                         .frame(width: span.width)
                         // Empurrada para dentro da prateleira, ABAIXO do recorte físico: é lá que
                         // existem pixels de ponta a ponta.
@@ -46,6 +50,7 @@ struct NotchCompactSide: View {
                 }
             }
         }
+        .zoomed(appModel, on: .mac)
     }
 
     static func barWidth(_ count: Int) -> CGFloat { [64, 64, 52, 34, 34][min(4, max(0, count))] }
@@ -93,6 +98,7 @@ struct NotchExpandedView: View {
         TimelineView(.periodic(from: .now, by: 30)) { timeline in
             IslandOpen(appModel: appModel, moment: Moment(now: timeline.date), open: { onOpen($0) }, adjust: onAdjust, holding: onHold)
         }
+        .zoomed(appModel, on: .mac)
         .inAppLanguage(appModel)
     }
 }

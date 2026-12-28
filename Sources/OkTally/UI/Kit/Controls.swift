@@ -11,18 +11,19 @@ struct OkButton: View {
     let action: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @Environment(\.isEnabled) private var isEnabled
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: zoom(7)) {
                 if let icon { IconView(icon: icon, size: 15, weight: 1.6) }
                 Text(title).font(OkFont.text(size, 560)).lineLimit(1).fixedSize()
             }
             .foregroundStyle(solid ? ok.on : ok.ink)
-            .padding(.horizontal, padding)
-            .frame(height: height)
+            .padding(.horizontal, zoom(padding))
+            .frame(height: zoom(height))
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(solid ? ok.solid : hovering ? ok.raise2 : ok.track)
                 .opacity(solid && hovering ? 0.88 : 1))
@@ -43,6 +44,7 @@ struct OkIconButton: View {
     let action: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var hovering = false
 
     var body: some View {
@@ -51,7 +53,7 @@ struct OkIconButton: View {
                 .rotationEffect(.degrees(spinning ? 360 : 0))
                 .animation(spinning ? .linear(duration: 0.9).repeatForever(autoreverses: false) : .default, value: spinning)
                 .foregroundStyle(hovering ? ok.ink : ok.ink2)
-                .frame(width: size, height: size)
+                .frame(width: zoom(size), height: zoom(size))
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(hovering ? ok.raise2 : .clear))
                 .contentShape(Rectangle())
         }
@@ -69,12 +71,18 @@ struct OkSegmented<Value: Hashable>: View {
         let title: String
         /// Um ponto vermelho ao lado do texto.
         var alarm = false
+        /// O tamanho desta letra, quando é ele que se escolhe.
+        var size: CGFloat?
+        /// O que o VoiceOver diz, quando o texto sozinho não basta.
+        var spoken: String?
         var id: Value { value }
 
-        init(_ value: Value, _ title: String, alarm: Bool = false) {
+        init(_ value: Value, _ title: String, alarm: Bool = false, size: CGFloat? = nil, spoken: String? = nil) {
             self.value = value
             self.title = title
             self.alarm = alarm
+            self.size = size
+            self.spoken = spoken
         }
     }
 
@@ -88,19 +96,22 @@ struct OkSegmented<Value: Hashable>: View {
     let pick: (Value) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(options) { option in
                 let on = option.value == selection
                 Button { pick(option.value) } label: {
-                    HStack(spacing: 6) {
-                        Text(option.title).font(OkFont.text(size, 550)).lineLimit(1).fixedSize()
-                        if option.alarm { Circle().fill(ok.alarmColor).frame(width: 6, height: 6) }
+                    HStack(spacing: zoom(6)) {
+                        Text(option.title).font(OkFont.text(option.size ?? size, 550)).lineLimit(1).fixedSize()
+                            // Letras de tamanhos diferentes ficam na mesma linha de base.
+                            .offset(y: option.size.map { ($0 - size) * -0.36 * zoom.factor } ?? 0)
+                        if option.alarm { Circle().fill(ok.alarmColor).frame(width: zoom(6), height: zoom(6)) }
                     }
                     .foregroundStyle(on ? ok.ink : ok.ink2)
-                    .padding(.horizontal, padding)
-                    .frame(height: height)
+                    .padding(.horizontal, zoom(padding))
+                    .frame(height: zoom(height))
                     .background {
                         if on {
                             RoundedRectangle(cornerRadius: radius - 2, style: .continuous).fill(ok.pick)
@@ -111,10 +122,11 @@ struct OkSegmented<Value: Hashable>: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(option.spoken ?? option.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .padding(2)
+        .padding(zoom(2))
         .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(ok.track))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
@@ -127,17 +139,19 @@ struct OkSwitch: View {
     let toggle: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
+        let height = zoom(22), edge = zoom(2), knob = height - 2 * edge
         Button(action: toggle) {
             Capsule().fill(isOn ? ok.solid : ok.off)
-                .frame(width: 36, height: 22)
+                .frame(width: zoom(36), height: height)
                 .overlay(alignment: isOn ? .trailing : .leading) {
                     Circle().fill(isOn ? ok.on : (ok.isDark ? ok.ink : .white))
-                        .frame(width: 18, height: 18)
+                        .frame(width: knob, height: knob)
                         .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
-                        .padding(2)
+                        .padding(edge)
                 }
                 .animation(.snappy(duration: 0.18), value: isOn)
                 .contentShape(Capsule())
@@ -156,6 +170,7 @@ struct CheckMark: View {
     var size: CGFloat = 18
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         ZStack {
@@ -166,7 +181,7 @@ struct CheckMark: View {
                 Circle().strokeBorder(ok.ink3, lineWidth: 1.1)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: zoom(size), height: zoom(size))
     }
 }
 
@@ -179,6 +194,7 @@ struct OkField: View {
     var onCommit: () -> Void = {}
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -194,8 +210,8 @@ struct OkField: View {
         .onAppear { if focusesOnAppear { focused = true } }
         // O do sistema sai quase da cor do texto, e um exemplo não pode parecer preenchido.
         .background(alignment: .leading) { if text.isEmpty { Text(placeholder).font(OkFont.text(14)).foregroundStyle(ok.ink3).lineLimit(1).accessibilityHidden(true) } }
-        .padding(.horizontal, 11)
-        .frame(height: 34)
+        .padding(.horizontal, zoom(11))
+        .frame(height: zoom(34))
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(ok.track))
         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(focused ? ok.ink2 : ok.line, lineWidth: 1))
         .accessibilityLabel(placeholder)

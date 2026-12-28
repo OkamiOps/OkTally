@@ -9,6 +9,7 @@ struct AccountPanel: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var nickname = ""
     @State private var isRemoving = false
 
@@ -19,7 +20,7 @@ struct AccountPanel: View {
     var body: some View {
         SidePanel {
             FillingScroll {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: zoom(20)) {
                     header
                     if center.needsStep(lane) { SignInSteps(appModel: appModel, center: center, id: lane.id) } else if lane.isQuiet { trouble }
                     if followsCursor {
@@ -39,10 +40,10 @@ struct AccountPanel: View {
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: zoom(12)) {
             MarkView(mark: lane.mark, size: 28, color: appModel.tone(lane.id, ok).mark).opacity(lane.needsLogin ? 0.5 : 1)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lane.name).okTitle(19).lineLimit(1).truncationMode(.middle).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: zoom(2)) {
+                Text(lane.name).okTitle(19).inOneLine().accessibilityAddTraits(.isHeader)
                 Text([lane.plan.map { LF("Plano %@", $0) }, AccountConnection.text(lane.id)].compactMap { $0 }.joined(separator: ", "))
                     .font(OkFont.text(13)).foregroundStyle(ok.ink2).lineLimit(2)
             }
@@ -51,10 +52,10 @@ struct AccountPanel: View {
 
     /// Por que não há leitura, nas palavras do provedor.
     private var trouble: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: zoom(10)) {
             Text(appModel.errorsByProvider[lane.id] ?? L("A leitura de agora não veio.")).font(OkFont.text(13)).foregroundStyle(ok.ink2)
                 .fixedSize(horizontal: false, vertical: true)
-            FlowRow {
+            FlowRow(spacing: zoom(8), lineSpacing: zoom(8)) {
                 OkButton(title: L("Tentar de novo")) { appModel.readNow(lane.id) }
                 if let kind, center.canSignIn(lane.id) { OkButton(title: SignInSteps.action(kind)) { center.signIn(lane.id) } }
             }
@@ -62,7 +63,7 @@ struct AccountPanel: View {
     }
 
     private var name: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: zoom(7)) {
             PanelTitle(L("Apelido"))
             OkField(placeholder: L("Por exemplo, Trabalho"), text: $nickname)
                 .onChange(of: nickname) { appModel.renameAccount(id: lane.id, nickname: nickname) }
@@ -76,16 +77,16 @@ struct AccountPanel: View {
             ? [(.balance, LF("Quando o saldo ficar abaixo de %@", MoneyText.short(Decimal(appModel.alerts.lowBalance))))]
             : lane.main == nil ? [] : [(.pace, L("Quando não for chegar até a renovação")), (.low, LF("Quando restar %d%% e %d%%", cuts.first, cuts.last)), (.back, L("Quando a cota voltar"))]
         if !kinds.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: zoom(4)) {
                 PanelTitle(L("Avisos desta conta"))
                 ForEach(kinds, id: \.0) { kind, text in
-                    HStack(spacing: 14) {
+                    HStack(spacing: zoom(14)) {
                         Text(text).font(OkFont.text(13.5)).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                         OkSwitch(label: text, isOn: appModel.alerts.allows(kind, lane.id)) { appModel.alerts.toggle(kind, for: lane.id) }
                     }
-                    .padding(.vertical, 5)
-                    .frame(minHeight: 42)
+                    .padding(.vertical, zoom(5))
+                    .frame(minHeight: zoom(42))
                     Rule()
                 }
             }
@@ -95,10 +96,10 @@ struct AccountPanel: View {
     @ViewBuilder
     private var actions: some View {
         if isRemoving {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: zoom(10)) {
                 Text(farewell)
                     .font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
+                HStack(spacing: zoom(8)) {
                     OkButton(title: L("Remover de vez"), solid: true) {
                         isRemoving = false
                         center.remove(lane.id)
@@ -107,7 +108,7 @@ struct AccountPanel: View {
                 }
             }
         } else {
-            FlowRow {
+            FlowRow(spacing: zoom(8), lineSpacing: zoom(8)) {
                 if let kind, AccountKind.addableKinds.contains(kind) { OkButton(title: L("Outra conta"), icon: .plus) { router.add(kind) } }
                 if center.canSignOut(lane.id) {
                     OkButton(title: L("Sair")) {
@@ -130,7 +131,7 @@ struct AccountPanel: View {
     }
 
     private func note(_ text: String, action: String, perform: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: zoom(10)) {
             Text(text).font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
             OkButton(title: action, action: perform)
         }
@@ -151,22 +152,23 @@ private struct AccountColors: View {
     let id: String
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let paint = appModel.display.paints[id]
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: zoom(11)) {
             HStack {
                 PanelTitle(L("Cor"))
                 Spacer()
                 if paint != nil { link(L("Voltar à original")) { appModel.display.paints[id] = nil } }
                 link(L("Outra…")) { ColorPick.shared.open(appModel.accountTone(id, dark: true).strong) { appModel.display.paints[id] = .custom($0) } }
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), alignment: .leading, spacing: 13) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), alignment: .leading, spacing: zoom(13)) {
                 ForEach(AccountSwatch.allCases) { swatch in
                     let isOn = swatch == current(paint)
                     Button { appModel.display.paints[id] = .swatch(swatch) } label: {
-                        Circle().fill(Color(usage: swatch.color.tone(dark: ok.isDark).strong)).frame(width: 22, height: 22)
-                            .overlay { if isOn { Circle().strokeBorder(ok.ink, lineWidth: 1.5).padding(-4) } }
+                        Circle().fill(Color(usage: swatch.color.tone(dark: ok.isDark).strong)).frame(width: zoom(22), height: zoom(22))
+                            .overlay { if isOn { Circle().strokeBorder(ok.ink, lineWidth: 1.5).padding(zoom(-4)) } }
                             .frame(maxWidth: .infinity)
                             .contentShape(Rectangle())
                     }
@@ -176,7 +178,7 @@ private struct AccountColors: View {
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, -6)
+            .padding(.horizontal, zoom(-6))
         }
     }
 
@@ -206,10 +208,11 @@ private struct AccountExtras: View {
     let showsKey: Bool
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         if showsKey {
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: zoom(7)) {
                 PanelTitle(L("Chave de API"))
                 KeyEntry(center: center, id: id, kind: kind)
             }
@@ -217,7 +220,7 @@ private struct AccountExtras: View {
         if kind == .mimo, !center.isConnected(id) { mimoEstimate }
         let notes = [appModel.snapshotsByProvider[id]?.connectionNote, ProviderConnectionInfo.about(id)].compactMap { $0 }
         if !notes.isEmpty || ProviderConnectionInfo.portal(for: kind) != nil {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: zoom(6)) {
                 ForEach(notes, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
                 if let url = ProviderConnectionInfo.portal(for: kind) {
                     Link(L("Abrir o portal do provedor"), destination: url).underline().foregroundStyle(ok.ink2)
@@ -230,9 +233,9 @@ private struct AccountExtras: View {
 
     /// Sem sessão, a franquia e o gasto digitados viram uma estimativa.
     private var mimoEstimate: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: zoom(7)) {
             PanelTitle(L("Estimativa à mão, sem login"))
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 OkField(placeholder: L("Franquia"), text: $center.mimoAllowance, onCommit: center.saveMiMoEstimate)
                 OkField(placeholder: L("Já usados"), text: $center.mimoUsed, onCommit: center.saveMiMoEstimate)
             }

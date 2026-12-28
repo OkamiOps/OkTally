@@ -32,12 +32,13 @@ struct ColorDot: View {
     let pick: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var isHovering = false
 
     var body: some View {
         Button(action: pick) {
-            HStack(spacing: 7) {
-                Circle().fill(color).frame(width: size, height: size)
+            HStack(spacing: zoom(7)) {
+                Circle().fill(color).frame(width: zoom(size), height: zoom(size))
                 Text(label).font(OkFont.text(13)).foregroundStyle(isHovering ? ok.ink : ok.ink2).lineLimit(1)
             }
             .fixedSize()

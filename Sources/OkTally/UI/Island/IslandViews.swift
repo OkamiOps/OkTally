@@ -19,23 +19,23 @@ struct SurfaceItemView: View {
     var gap: CGFloat = 8
     /// Na barra de menu o texto segue a tinta da barra, e o aviso é um ponto.
     var plainInk: Color?
-    /// A prévia desenha maior, em vez de ampliar: ampliado, o texto sai borrado.
-    var zoom: CGFloat = 1
+
+    @Environment(\.zoom) private var zoom
 
     private var ok: OkInk { IslandInk.ok }
     private var isOut: Bool { if case .signedOut = item.lane.state { true } else { false } }
 
     var body: some View {
-        HStack(spacing: gap * zoom) {
-            MarkView(mark: item.lane.mark, size: markSize * zoom, color: tone.mark).opacity(isOut ? 0.5 : 1)
-            if item.isShort { Text(item.quota?.title(among: item.lane.quotas) ?? "").font(OkFont.text(12 * zoom, 560)).foregroundStyle(ink.opacity(0.75)) }
+        HStack(spacing: zoom(gap)) {
+            MarkView(mark: item.lane.mark, size: markSize, color: tone.mark).opacity(isOut ? 0.5 : 1)
+            if item.isShort { Text(item.quota?.title(among: item.lane.quotas) ?? "").font(OkFont.text(12, 560)).foregroundStyle(ink.opacity(0.75)) }
             if look == .bars, let quota = item.quota, !isOut {
-                GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: tone, height: 6 * zoom, track: IslandInk.track).frame(width: barWidth * zoom)
+                GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: tone, height: 6, track: IslandInk.track).frame(width: zoom(barWidth))
             }
-            Text(number).okNumber(size * zoom, 590).foregroundStyle(alarmed && plainInk == nil ? ok.bad : ink)
+            Text(number).okNumber(size, 590).foregroundStyle(alarmed && plainInk == nil ? ok.bad : ink)
                 .contentTransition(.numericText())
-            if plainInk != nil, alarmed { Circle().fill(ok.alarmColor).frame(width: 6 * zoom, height: 6 * zoom) }
-            if let when { Text(when).font(OkFont.text(12 * zoom, 560)).foregroundStyle(plainInk ?? (alarmed ? ok.bad : ok.ink2)) }
+            if plainInk != nil, alarmed { Circle().fill(ok.alarmColor).frame(width: zoom(6), height: zoom(6)) }
+            if let when { Text(when).font(OkFont.text(12, 560)).foregroundStyle(plainInk ?? (alarmed ? ok.bad : ok.ink2)) }
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
@@ -80,7 +80,8 @@ struct IslandPill: View {
     var setup: SurfaceSetup?
     var lanes: [AccountLane]?
     let moment: Moment
-    var zoom: CGFloat = 1
+
+    @Environment(\.zoom) private var zoom
 
     private var ok: OkInk { IslandInk.ok }
 
@@ -89,25 +90,25 @@ struct IslandPill: View {
         Group {
             if let news { newsLine(news) } else { line(items, setup) }
         }
-        .padding(.horizontal, 18 * zoom)
-        .frame(minWidth: 120 * zoom)
-        .frame(height: 36 * zoom)
-        .padding(.bottom, news == nil && setup.look == .edge && !items.isEmpty ? 8 * zoom : 0)
+        .padding(.horizontal, zoom(18))
+        .frame(minWidth: zoom(120))
+        .frame(height: zoom(36))
+        .padding(.bottom, news == nil && setup.look == .edge && !items.isEmpty ? zoom(8) : 0)
         .overlay(alignment: .bottom) { if news == nil, setup.look == .edge, let first = items.first { edge(first) } }
-        .background(IslandShape(radius: 14 * zoom).fill(.black))
+        .background(IslandShape(radius: zoom(14)).fill(.black))
         .foregroundStyle(ok.ink)
         .fixedSize()
         .environment(\.colorScheme, .dark)
     }
 
     private func line(_ items: [SurfaceItem], _ setup: SurfaceSetup) -> some View {
-        HStack(spacing: 24 * zoom) {
+        HStack(spacing: zoom(24)) {
             ForEach(items) { item in
                 SurfaceItemView(item: item, tone: appModel.tone(item.lane.id, left: item.quota?.course.left, ok), look: setup.look, ending: setup.ending,
-                                moment: moment, barWidth: Self.barWidth(items.count), zoom: zoom)
+                                moment: moment, barWidth: Self.barWidth(items.count))
             }
             if items.isEmpty {
-                if appModel.lanes(now: moment.now).isEmpty { BrandMark(size: 13 * zoom) } else { Text(L("Nenhuma conta")).font(OkFont.text(13 * zoom, 540)).foregroundStyle(ok.ink2) }
+                if appModel.lanes(now: moment.now).isEmpty { BrandMark(size: 13) } else { Text(L("Nenhuma conta")).font(OkFont.text(13, 540)).foregroundStyle(ok.ink2) }
             }
         }
     }
@@ -116,18 +117,18 @@ struct IslandPill: View {
 
     private func edge(_ item: SurfaceItem) -> some View {
         GaugeBar(reading: GaugeReading(item.quota?.course.at(0) ?? .init(left: 0, keep: 0, miss: 0)), tone: appModel.tone(item.lane.id, left: item.quota?.course.left, ok),
-                 height: 3 * zoom, track: IslandInk.track)
-            .padding(.horizontal, 16 * zoom)
-            .padding(.bottom, 7 * zoom)
+                 height: 3, track: IslandInk.track)
+            .padding(.horizontal, zoom(16))
+            .padding(.bottom, zoom(7))
     }
 
     private func newsLine(_ news: IslandNews) -> some View {
         let tone = appModel.tone(news.accountId, left: news.left.map(Double.init), ok)
-        return HStack(spacing: 8 * zoom) {
-            MarkView(mark: news.mark, size: 17 * zoom, color: tone.mark)
-            if let reading = news.reading { GaugeBar(reading: reading, tone: tone, height: 6 * zoom, track: IslandInk.track).frame(width: 110 * zoom) }
-            if let left = news.left { Text(verbatim: "\(left)").okNumber(16 * zoom, 590).foregroundStyle(news.isAlarm ? ok.bad : ok.ink) }
-            Text(news.text).font(OkFont.text(12 * zoom, 560)).foregroundStyle(news.isAlarm ? ok.bad : ok.ink)
+        return HStack(spacing: zoom(8)) {
+            MarkView(mark: news.mark, size: 17, color: tone.mark)
+            if let reading = news.reading { GaugeBar(reading: reading, tone: tone, height: 6, track: IslandInk.track).frame(width: zoom(110)) }
+            if let left = news.left { Text(verbatim: "\(left)").okNumber(16, 590).foregroundStyle(news.isAlarm ? ok.bad : ok.ink) }
+            Text(news.text).font(OkFont.text(12, 560)).foregroundStyle(news.isAlarm ? ok.bad : ok.ink)
         }
     }
 }
@@ -164,6 +165,7 @@ struct IslandOpen: View {
     /// Só para os renders.
     var initialHover: String?
 
+    @Environment(\.zoom) private var zoom
     @State private var hovered: String?
     @State private var isFull = false
     @State private var isDragging = false
@@ -174,30 +176,30 @@ struct IslandOpen: View {
     var body: some View {
         let lanes = appModel.shownLanes(now: moment.now), shown = onIsland(lanes)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 Text(title(lanes)).okTitle(16).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 14)
+                Spacer(minLength: zoom(14))
                 UndoButton(appModel: appModel, height: 28)
                 Button(action: adjust) {
-                    HStack(spacing: 6) {
+                    HStack(spacing: zoom(6)) {
                         IconView(icon: .gear, size: 15)
                         Text(L("Ajustar")).font(OkFont.text(12.5, 560))
                     }
-                    .padding(.leading, 9).padding(.trailing, 11)
-                    .frame(height: 28)
+                    .padding(.leading, zoom(9)).padding(.trailing, zoom(11))
+                    .frame(height: zoom(28))
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.white.opacity(0.1)))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
-            .frame(height: 34)
-            .padding(.leading, 10)
-            .padding(.trailing, 6)
-            titles.frame(height: 30)
+            .frame(height: zoom(34))
+            .padding(.leading, zoom(10))
+            .padding(.trailing, zoom(6))
+            titles.frame(height: zoom(30))
             if lanes.isEmpty {
-                Text(L("Nenhuma conta ligada ainda.")).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(10)
+                Text(L("Nenhuma conta ligada ainda.")).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(zoom(10))
             }
-            Reorderable(items: lanes, axis: .vertical, step: Self.rowHeight, move: { appModel.arrange($0) }) { holding in
+            Reorderable(items: lanes, axis: .vertical, step: zoom(Self.rowHeight), move: { appModel.arrange($0) }) { holding in
                 isDragging = holding
                 self.holding(holding)
                 AccountMover(appModel: appModel).hold(holding, before: $orderBefore)
@@ -205,11 +207,11 @@ struct IslandOpen: View {
                 row(lane, isOn: shown.contains(lane.id), isHeld: isHeld)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 14)
-        .padding(.bottom, 13)
-        .frame(width: Self.width)
-        .background(IslandShape(radius: 22).fill(.black))
+        .padding(.horizontal, zoom(14))
+        .padding(.top, zoom(14))
+        .padding(.bottom, zoom(13))
+        .frame(width: zoom(Self.width))
+        .background(IslandShape(radius: zoom(22)).fill(.black))
         .foregroundStyle(ok.ink)
         .environment(\.colorScheme, .dark)
         .onAppear { hovered = initialHover }
@@ -225,11 +227,18 @@ struct IslandOpen: View {
         return Sentences(moment).verdict(lanes)
     }
 
+    private var gap: CGFloat { zoom(9) }
+
+    /// Cada coluna é a soma do que as linhas põem nela. Levar só o total para o tamanho escolhido
+    /// arredondaria diferente, e os títulos sairiam do lugar.
     private var titles: some View {
-        HStack(spacing: 0) {
-            SortTab(appModel: appModel, sort: .mine).frame(width: 168, alignment: .leading).offset(x: -7)
-            SortTab(appModel: appModel, sort: .leastLeft).frame(width: 138, alignment: .leading).offset(x: -8)
-            Text(verbatim: "5\u{a0}h").font(OkFont.text(12, 540)).foregroundStyle(ok.ink2).frame(width: 96, alignment: .leading).padding(.leading, 14)
+        let who = zoom(9) + gap + zoom(18) + gap + zoom(114) + gap, main = zoom(96) + gap + zoom(27) + gap, other = zoom(44) + gap + zoom(23) + gap
+        return HStack(spacing: 0) {
+            SortTab(appModel: appModel, sort: .mine).frame(width: who, alignment: .leading).offset(x: zoom(-7))
+            SortTab(appModel: appModel, sort: .leastLeft).frame(width: main + zoom(11) - zoom(14), alignment: .leading).offset(x: zoom(-8))
+            Text(verbatim: "5\u{a0}h").font(OkFont.text(12, 540)).foregroundStyle(ok.ink2)
+                // Esta coluna tem folga, e cede quando os títulos ao lado pedem mais do que cabe.
+                .frame(maxWidth: other + zoom(11), alignment: .leading).padding(.leading, zoom(14)).layoutPriority(1)
             HStack(spacing: 0) {
                 SortTab(appModel: appModel, sort: .endsFirst)
                 SortTab(appModel: appModel, sort: .renewsFirst)
@@ -238,31 +247,32 @@ struct IslandOpen: View {
             Spacer(minLength: 0)
             Text(L("na ilha")).font(OkFont.text(12, 540)).foregroundStyle(ok.ink2).fixedSize()
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, zoom(10))
     }
 
     private func row(_ lane: AccountLane, isOn: Bool, isHeld: Bool) -> some View {
         let tone = appModel.tone(lane.id, left: lane.main?.course.left, ok), hot = isHeld || (hovered == lane.id && !isDragging), full = appModel.display.island.isFull
-        return HStack(spacing: 9) {
-            Grip(height: 12).frame(width: 9).opacity(hot ? 0.95 : 0.42)
-            MarkView(mark: lane.mark, size: 17, color: tone.mark).frame(width: 18).opacity(lane.isReliable ? 1 : 0.5)
-            Text(lane.name).font(OkFont.text(13.5, 550)).lineLimit(1).truncationMode(.middle).frame(width: 114, alignment: .leading)
+        return HStack(spacing: gap) {
+            Grip(height: 12).frame(width: zoom(9)).opacity(hot ? 0.95 : 0.42)
+            MarkView(mark: lane.mark, size: 17, color: tone.mark).frame(width: zoom(18)).opacity(lane.isReliable ? 1 : 0.5)
+            Text(lane.name).font(OkFont.text(13.5, 550)).inOneLine().frame(width: zoom(114), alignment: .leading)
             gauges(lane, tone)
-            LaneTimeline(lane: lane, moment: moment).frame(width: 173, height: 16).padding(.leading, 13)
+            // Os 173 de sempre, menos o que os arredondamentos das outras colunas pedirem.
+            LaneTimeline(lane: lane, moment: moment).frame(height: zoom(16)).frame(maxWidth: zoom(173)).padding(.leading, zoom(13)).layoutPriority(1)
             Spacer(minLength: 0)
             Button {
                 isFull = !appModel.toggle(lane.id, on: .island)
             } label: {
-                CheckMark(isOn: isOn, size: 17).frame(width: 32, height: Self.rowHeight).contentShape(Rectangle())
+                CheckMark(isOn: isOn, size: 17).frame(width: zoom(32), height: zoom(Self.rowHeight)).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .opacity(full && !isOn ? 0.4 : 1)
-            .padding(.trailing, -5)
+            .padding(.trailing, zoom(-5))
             .help(isOn ? LF("Tirar %@ da ilha", lane.name) : LF("Pôr %@ na ilha", lane.name))
             .accessibilityLabel(isOn ? LF("Tirar %@ da ilha", lane.name) : LF("Pôr %@ na ilha", lane.name))
         }
-        .padding(.horizontal, 10)
-        .frame(width: Self.width - 28, height: Self.rowHeight)
+        .padding(.horizontal, zoom(10))
+        .frame(width: zoom(Self.width) - 2 * zoom(14), height: zoom(Self.rowHeight))
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isHeld ? Color(hex: 0x26282B) : hot ? Color(hex: 0x16171A) : .clear))
         .contentShape(Rectangle())
         .onHover { inside in
@@ -277,18 +287,18 @@ struct IslandOpen: View {
     @ViewBuilder
     private func gauges(_ lane: AccountLane, _ tone: ToneInk) -> some View {
         if let main = lane.main {
-            GaugeBar(reading: GaugeReading(main.course.at(0)), tone: tone, height: 6, track: IslandInk.track).frame(width: 96).opacity(lane.isReliable ? 1 : 0.45)
+            GaugeBar(reading: GaugeReading(main.course.at(0)), tone: tone, height: 6, track: IslandInk.track).frame(width: zoom(96)).opacity(lane.isReliable ? 1 : 0.45)
             Text(lane.isReliable || main.isAssumed ? "\(Int(main.course.left.rounded()))" : "?")
-                .okNumber(15.5, 580).foregroundStyle(lane.runsOut ? ok.bad : ok.ink).frame(width: 27, alignment: .trailing)
+                .okNumber(15.5, 580).foregroundStyle(lane.runsOut ? ok.bad : ok.ink).frame(width: zoom(27), alignment: .trailing)
         } else {
-            Text(lane.balance ?? "").okNumber(15.5, 580).frame(width: 132, alignment: .leading)
+            Text(lane.balance ?? "").okNumber(15.5, 580).frame(width: zoom(132), alignment: .leading)
         }
         if let other = lane.prefersShort ? lane.long : lane.short, lane.main != nil {
-            GaugeBar(reading: GaugeReading(other.course.at(0)), tone: tone, height: 4, track: IslandInk.track).frame(width: 44).padding(.leading, 11).opacity(lane.isReliable ? 1 : 0.45)
+            GaugeBar(reading: GaugeReading(other.course.at(0)), tone: tone, height: 4, track: IslandInk.track).frame(width: zoom(44)).padding(.leading, zoom(11)).opacity(lane.isReliable ? 1 : 0.45)
             Text(verbatim: "\(Int(other.course.left.rounded()))").okNumber(13.5, 580)
-                .foregroundStyle(lane.isReliable && other.course.endsAt != nil ? ok.bad : ok.ink2).frame(width: 23, alignment: .trailing)
+                .foregroundStyle(lane.isReliable && other.course.endsAt != nil ? ok.bad : ok.ink2).frame(width: zoom(23), alignment: .trailing)
         } else {
-            Color.clear.frame(width: 87, height: 1)
+            Color.clear.frame(width: zoom(11) + zoom(44) + gap + zoom(23), height: 1)
         }
     }
 }
@@ -299,14 +309,15 @@ struct LaneTimeline: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         Canvas { context, size in
             guard lane.isReliable, let course = lane.main?.course, let reset = course.reset else { return }
-            let width: CGFloat = 112, middle = size.height / 2 - 0.5
+            let k = zoom.factor, width = 112 * k, middle = size.height / 2 - 0.5
             func x(_ hours: Double) -> CGFloat { min(1, max(0, hours / 168)) * width }
             let end = course.endsAt, stop = x(end ?? reset), far = moment.isFar(moment.date(reset))
-            let pole = max(x(reset), end == nil ? 0 : stop + 5)
+            let pole = max(x(reset), end == nil ? 0 : stop + 5 * k)
             let line = Path(CGRect(x: 0, y: middle, width: stop, height: 1))
             if far, end == nil {
                 context.fill(line, with: .linearGradient(Gradient(stops: [.init(color: ok.ink3, location: 0.7), .init(color: ok.ink3.opacity(0), location: 1)]),
@@ -315,10 +326,10 @@ struct LaneTimeline: View {
                 context.fill(line, with: .color(ok.ink3))
             }
             if end != nil {
-                context.fill(Path(roundedRect: CGRect(x: stop, y: middle - 2, width: pole - stop, height: 5), cornerRadius: 1), with: .color(ok.alarmColor))
+                context.fill(Path(roundedRect: CGRect(x: stop, y: middle - 2 * k, width: pole - stop, height: 5 * k), cornerRadius: 1), with: .color(ok.alarmColor))
             }
-            if !far { context.fill(Path(CGRect(x: pole, y: middle - 4.5, width: 1.5, height: 10)), with: .color(ok.ink)) }
-            context.draw(Text(moment.brief(moment.date(reset))).font(OkFont.text(12)).foregroundStyle(ok.ink2), at: CGPoint(x: pole + 8, y: size.height / 2), anchor: .leading)
+            if !far { context.fill(Path(CGRect(x: pole, y: middle - 4.5 * k, width: 1.5, height: 10 * k)), with: .color(ok.ink)) }
+            context.draw(Text(moment.brief(moment.date(reset))).font(OkFont.text(12).at(zoom)).foregroundStyle(ok.ink2), at: CGPoint(x: pole + 8 * k, y: size.height / 2), anchor: .leading)
         }
         .accessibilityHidden(true)
     }

@@ -7,6 +7,7 @@ struct AccountsScreen: View {
     @ObservedObject var center: AccountsCenter
     let moment: Moment
 
+    @Environment(\.zoom) private var zoom
     @State private var orderBefore: ([String], AccountSort)?
 
     var body: some View {
@@ -15,18 +16,18 @@ struct AccountsScreen: View {
         let counted = rows.filter { !center.left.contains($0.id) }
         let fine = appModel.accountSort.sorted(rows.filter { !$0.needsLogin })
         let selected = rows.first { $0.id == router.account } ?? broken.first ?? fine.first
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: zoom(12)) {
+            HStack(spacing: zoom(8)) {
                 ScreenTitle(Self.title(counted.count, broken: counted.count(where: \.needsLogin), quiet: counted.count(where: \.isQuiet)))
-                Spacer(minLength: 20)
+                Spacer(minLength: zoom(20))
                 UndoButton(appModel: appModel, height: 32, size: 13)
                 OkButton(title: L("Adicionar conta"), icon: .plus, solid: true, height: 32, padding: 13) { router.add() }
             }
-            .frame(minHeight: 40)
-            .padding(.horizontal, 10)
+            .frame(minHeight: zoom(40))
+            .padding(.horizontal, zoom(10))
             .animation(.easeOut(duration: 0.2), value: appModel.orderToRestore == nil)
-            HStack(alignment: .top, spacing: 22) {
-                GeometryReader { table(broken, fine, router.isAdding ? nil : selected?.id, Columns(width: $0.size.width)) }
+            HStack(alignment: .top, spacing: zoom(22)) {
+                GeometryReader { table(broken, fine, router.isAdding ? nil : selected?.id, Columns(width: $0.size.width, zoom)) }
                 if router.isAdding || selected == nil {
                     AddAccountPanel(appModel: appModel, router: router, center: center, canClose: selected != nil)
                 } else if let selected {
@@ -34,9 +35,9 @@ struct AccountsScreen: View {
                 }
             }
         }
-        .padding(.top, 10)
-        .padding(.horizontal, 22)
-        .padding(.bottom, 22)
+        .padding(.top, zoom(10))
+        .padding(.horizontal, zoom(22))
+        .padding(.bottom, zoom(22))
     }
 
     static func title(_ count: Int, broken: Int, quiet: Int = 0) -> String {
@@ -55,15 +56,16 @@ struct AccountsScreen: View {
 
     /// As larguras da tabela, iguais no cabeçalho e nas linhas.
     fileprivate struct Columns {
-        static let quota: CGFloat = 138, mark: CGFloat = 42, gap: CGFloat = 11, lead: CGFloat = 26, tail: CGFloat = 10
+        let quota, mark, gap, lead, tail: CGFloat
         let account: CGFloat
         let via: CGFloat
 
         /// Numa janela estreita sai "Como entra", que o painel ao lado também diz.
-        init(width: CGFloat) {
-            let rest = width - Self.quota - 3 * Self.mark - 4 * Self.gap - Self.lead - Self.tail
-            via = rest < 330 ? 0 : max(118, (rest - Self.gap) * 0.42 / 1.42)
-            account = max(120, via == 0 ? rest : rest - Self.gap - via)
+        init(width: CGFloat, _ zoom: Zoom) {
+            (quota, mark, gap, lead, tail) = (zoom(138), zoom(42), zoom(11), zoom(26), zoom(10))
+            let rest = width - quota - 3 * mark - 4 * gap - lead - tail
+            via = rest < zoom(330) ? 0 : max(zoom(118), (rest - gap) * 0.42 / 1.42)
+            account = max(zoom(120), via == 0 ? rest : rest - gap - via)
         }
     }
 
@@ -74,7 +76,7 @@ struct AccountsScreen: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     ForEach(broken) { lane in row(lane, columns, isSelected: lane.id == selected, isHeld: false, canMove: false) }
-                    Reorderable(items: fine, axis: .vertical, step: AccountRowView.height, move: { appModel.arrange($0) }) { holding in
+                    Reorderable(items: fine, axis: .vertical, step: zoom(AccountRowView.height), move: { appModel.arrange($0) }) { holding in
                         AccountMover(appModel: appModel).hold(holding, before: $orderBefore)
                     } row: { lane, isHeld in
                         row(lane, columns, isSelected: lane.id == selected, isHeld: isHeld, canMove: fine.count > 1)
@@ -111,19 +113,20 @@ extension AccountLane {
 private struct TableHead: View {
     let columns: AccountsScreen.Columns
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
-        HStack(spacing: AccountsScreen.Columns.gap) {
-            Text(L("Conta")).padding(.leading, 33).frame(width: columns.account, alignment: .leading)
+        HStack(spacing: columns.gap) {
+            Text(L("Conta")).padding(.leading, zoom(33)).frame(width: columns.account, alignment: .leading)
             if columns.via > 0 { Text(L("Como entra")).frame(width: columns.via, alignment: .leading) }
-            Text(L("Cota principal")).frame(width: AccountsScreen.Columns.quota, alignment: .leading)
-            ForEach([L("Menu"), L("Ilha"), L("Barra")], id: \.self) { Text($0).frame(width: AccountsScreen.Columns.mark) }
+            Text(L("Cota principal")).frame(width: columns.quota, alignment: .leading)
+            ForEach([L("Menu"), L("Ilha"), L("Barra")], id: \.self) { Text($0).frame(width: columns.mark) }
         }
         .font(OkFont.text(12.5))
         .foregroundStyle(ok.ink3)
-        .padding(.leading, AccountsScreen.Columns.lead)
-        .padding(.trailing, AccountsScreen.Columns.tail)
-        .padding(.bottom, 7)
+        .padding(.leading, columns.lead)
+        .padding(.trailing, columns.tail)
+        .padding(.bottom, zoom(7))
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityHidden(true)
     }
@@ -144,26 +147,27 @@ private struct AccountRowView: View {
     let signIn: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
-        HStack(spacing: AccountsScreen.Columns.gap) {
+        HStack(spacing: columns.gap) {
             who.frame(width: columns.account, alignment: .leading)
             if columns.via > 0 {
                 Text(via).font(OkFont.text(13)).foregroundStyle(lane.needsLogin ? ok.bad : ok.ink2).lineLimit(2).frame(width: columns.via, alignment: .leading)
             }
-            quota.frame(width: AccountsScreen.Columns.quota, alignment: .leading)
+            quota.frame(width: columns.quota, alignment: .leading)
             if lane.needsLogin || lane.main != nil || lane.balance != nil {
                 mark(appModel.isShown(lane.id), on: L("Tirar %@ do menu"), off: L("Pôr %@ no menu")) { appModel.setShown(lane.id, !appModel.isShown(lane.id)) }
                 mark(appModel.isOn(.island, lane.id), isFull: appModel.display.island.isFull, on: L("Tirar %@ da ilha"), off: L("Pôr %@ na ilha")) { appModel.toggle(lane.id, on: .island) }
                 mark(appModel.isOn(.bar, lane.id), isFull: appModel.display.bar.isFull, on: L("Tirar %@ da barra"), off: L("Pôr %@ na barra")) { appModel.toggle(lane.id, on: .bar) }
             }
         }
-        .padding(.leading, AccountsScreen.Columns.lead)
-        .padding(.trailing, AccountsScreen.Columns.tail)
+        .padding(.leading, columns.lead)
+        .padding(.trailing, columns.tail)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: Self.height)
+        .frame(height: zoom(Self.height))
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(isHeld ? ok.raise2 : isSelected ? ok.raise : ok.bg))
-        .overlay(alignment: .leading) { if canMove { Grip(height: 14).opacity(isSelected ? 0.95 : 0.4).frame(width: AccountsScreen.Columns.lead) } }
+        .overlay(alignment: .leading) { if canMove { Grip(height: 14).opacity(isSelected ? 0.95 : 0.4).frame(width: columns.lead) } }
         .contentShape(Rectangle())
         .onTapGesture(perform: open)
         .accessibilityElement(children: .contain)
@@ -173,10 +177,10 @@ private struct AccountRowView: View {
     }
 
     private var who: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: zoom(12)) {
             MarkView(mark: lane.mark, size: 21, color: appModel.tone(lane.id, ok).mark).opacity(lane.needsLogin ? 0.4 : 1)
             VStack(alignment: .leading, spacing: 1) {
-                Text(lane.name).font(OkFont.text(14, 560)).lineLimit(1).truncationMode(.middle)
+                Text(lane.name).font(OkFont.text(14, 560)).inOneLine()
                 let isProblem = columns.via == 0 && lane.needsLogin
                 let detail = isProblem ? via : [lane.plan, center.account(AccountID.owner(of: lane.id))?.email].compactMap { $0 }.joined(separator: ", ")
                 if !detail.isEmpty { Text(detail).font(OkFont.text(12.5)).foregroundStyle(isProblem ? ok.bad : ok.ink2).lineLimit(1).truncationMode(isProblem ? .tail : .middle) }
@@ -205,14 +209,14 @@ private struct AccountRowView: View {
                 .font(OkFont.text(13, lane.main == nil && lane.balance != nil ? 570 : 400))
                 .foregroundStyle(lane.main == nil && lane.balance != nil ? ok.ink : ok.ink2)
                 .lineLimit(2)
-                .padding(.leading, 12)
+                .padding(.leading, zoom(12))
         }
     }
 
     private func mark(_ isOn: Bool, isFull: Bool = false, on: String, off: String, toggle: @escaping () -> Void) -> some View {
         let label = String(format: isOn ? on : off, lane.name), blocked = isFull && !isOn
         return Button(action: toggle) {
-            CheckMark(isOn: isOn, size: 18).frame(width: 40, height: 40).contentShape(Rectangle())
+            CheckMark(isOn: isOn, size: 18).frame(width: zoom(40), height: zoom(40)).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(blocked)
@@ -220,7 +224,7 @@ private struct AccountRowView: View {
         .help(blocked ? L("Cabem quatro. Tire uma para pôr outra.") : label)
         .accessibilityLabel(label)
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .frame(width: AccountsScreen.Columns.mark)
+        .frame(width: columns.mark)
     }
 }
 
@@ -231,6 +235,7 @@ struct MainQuotaPicker: View {
     let pick: (String) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let quotas = lane.quotas
@@ -244,12 +249,12 @@ struct MainQuotaPicker: View {
                     }
                 }
             } label: {
-                HStack(spacing: 5) {
-                    Text(main.title).font(OkFont.text(12.5, 550)).lineLimit(1).truncationMode(.middle)
+                HStack(spacing: zoom(5)) {
+                    Text(main.title).font(OkFont.text(12.5, 550)).inOneLine()
                     IconView(icon: .down, size: 11, weight: 2)
                 }
-                .padding(.horizontal, 10)
-                .frame(height: 26)
+                .padding(.horizontal, zoom(10))
+                .frame(height: zoom(26))
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(ok.track))
                 .contentShape(Rectangle())
             }

@@ -31,7 +31,9 @@ import SwiftUI
 struct BrandMark: View {
     var size: CGFloat = 16
 
-    private var canvas: CGFloat { size / BrandAssets.symbolHeightRatio }
+    @Environment(\.zoom) private var zoom
+
+    private var canvas: CGFloat { zoom(size / BrandAssets.symbolHeightRatio) }
 
     var body: some View {
         Group {

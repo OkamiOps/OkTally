@@ -44,6 +44,7 @@ final class PreferencesStore {
         static let removedAccounts = "accounts.removed"
         static let language = "language"
         static let theme = "theme"
+        static let textSizes = "textSizes"
         static let colorsBy = "colorsBy"
         static let accountPaints = "accountPaints"
         static let accountSort = "accountSort"
@@ -396,6 +397,15 @@ final class PreferencesStore {
     var theme: Display.Theme {
         get { store.string(forKey: Keys.theme).flatMap(Display.Theme.init) ?? .automatic }
         set { store.set(newValue.rawValue, forKey: Keys.theme) }
+    }
+
+    /// Quem não está aqui usa o tamanho de sempre.
+    var textSizes: [ScreenKind: TextSize] {
+        get {
+            let saved = json(Keys.textSizes, as: [String: String].self) ?? [:]
+            return Dictionary(uniqueKeysWithValues: ScreenKind.allCases.compactMap { kind in saved[kind.rawValue].flatMap(TextSize.init).map { (kind, $0) } })
+        }
+        set { setJSON(Dictionary(uniqueKeysWithValues: newValue.map { ($0.rawValue, $1.rawValue) }), Keys.textSizes) }
     }
 
     var colorsBy: Display.ColorsBy {

@@ -6,6 +6,7 @@ struct SurfacesScreen: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var surface = Surface.island
     @State private var onNotch = NotchHUDController.notchScreen() != nil
     /// Tentou pôr uma quinta conta.
@@ -15,34 +16,34 @@ struct SurfacesScreen: View {
 
     var body: some View {
         let lanes = appModel.lanes(now: moment.now).filter { $0.main != nil || $0.balance != nil || $0.needsLogin }
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: zoom(14)) {
+            VStack(alignment: .leading, spacing: zoom(5)) {
                 ScreenTitle(title)
                 Text(isTooMany && appModel.display[surface].isFull ? L("Cabem quatro. Tire uma para pôr outra.") : L("Toque numa conta para pôr ou tirar."))
                     .font(OkFont.text(14)).foregroundStyle(ok.ink2)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, zoom(10))
             SurfaceStage(appModel: appModel, moment: moment, surface: $surface, onNotch: $onNotch)
-            HStack(alignment: .top, spacing: 22) {
+            HStack(alignment: .top, spacing: zoom(22)) {
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 9)], spacing: 9) {
+                    VStack(alignment: .leading, spacing: zoom(14)) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: zoom(210)), spacing: zoom(9))], spacing: zoom(9)) {
                             WorstTile(appModel: appModel, surface: surface, lanes: lanes, toggle: toggle)
                             ForEach(appModel.accountSort.sorted(lanes)) { lane in SurfaceTile(appModel: appModel, surface: surface, lane: lane, toggle: toggle) }
                         }
                         .padding(1.5)
                         if surface == .island {
                             Text(L("Na própria ilha também dá: passe o mouse nela, toque no círculo para pôr ou tirar e arraste a linha para mudar a ordem."))
-                                .font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+                                .font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, zoom(4))
                         }
                     }
                 }
                 SurfacePanel(appModel: appModel, surface: surface, lanes: lanes, moment: moment)
             }
         }
-        .padding(.top, 10)
-        .padding(.horizontal, 22)
-        .padding(.bottom, 22)
+        .padding(.top, zoom(10))
+        .padding(.horizontal, zoom(22))
+        .padding(.bottom, zoom(22))
         .onChange(of: surface) { isTooMany = false }
     }
 
@@ -64,27 +65,30 @@ private struct SurfaceStage: View {
     @Binding var surface: Surface
     @Binding var onNotch: Bool
 
+    @Environment(\.zoom) private var zoom
     @State private var natural = CGSize(width: 300, height: 36)
 
     var body: some View {
         GeometryReader { proxy in
-            // Grande, mas inteira: encolhe junto com a janela e com quantas contas houver.
-            let zoom = max(0.8, min(surface == .island ? 2 : 1.9, (proxy.size.width - 90) / max(1, natural.width)))
+            // Grande, mas inteira: encolhe junto com a janela e com quantas contas houver. Desenhada
+            // maior, e não ampliada: ampliado, o texto sai borrado.
+            let fit = max(0.8 * zoom.factor, min((surface == .island ? 2 : 1.9) * zoom.factor, (proxy.size.width - zoom(90)) / max(1, natural.width)))
+            let large = Zoom(factor: fit, snaps: false)
             ZStack(alignment: .top) {
                 Wallpaper(window: CGRect(x: 90, y: 420, width: 800, height: 110))
-                if surface == .bar { bar(zoom).frame(maxWidth: .infinity, alignment: .trailing).background(Color(hex: 0x041218).opacity(0.4)) }
-                if surface == .island, appModel.display.showsIsland { island(zoom) }
+                if surface == .bar { bar(large).frame(maxWidth: .infinity, alignment: .trailing).background(Color(hex: 0x041218).opacity(0.4)) }
+                if surface == .island, appModel.display.showsIsland { island.environment(\.zoom, large) }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
             // O tamanho natural, sem zoom, é o que decide o zoom.
             .background(alignment: .top) {
-                Group { if surface == .bar { bar(1) } else { island(1) } }
+                Group { if surface == .bar { bar(Zoom()) } else { island.environment(\.zoom, Zoom()) } }
                     .fixedSize().hidden()
                     .onGeometryChange(for: CGSize.self, of: \.size) { natural = $0 }
             }
-            .overlay(alignment: .bottom) { controls.padding(14) }
+            .overlay(alignment: .bottom) { controls.padding(zoom(14)) }
         }
-        .frame(height: 168)
+        .frame(height: zoom(168))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .environment(\.colorScheme, .dark)
         .animation(.easeOut(duration: 0.25), value: appModel.display.island)
@@ -107,28 +111,29 @@ private struct SurfaceStage: View {
     }
 
     @ViewBuilder
-    private func island(_ zoom: CGFloat) -> some View {
-        if onNotch { NotchPreview(appModel: appModel, moment: moment, zoom: zoom) } else { IslandPill(appModel: appModel, news: appModel.islandNews, moment: moment, zoom: zoom) }
+    private var island: some View {
+        if onNotch { NotchPreview(appModel: appModel, moment: moment) } else { IslandPill(appModel: appModel, news: appModel.islandNews, moment: moment) }
     }
 
-    private func bar(_ zoom: CGFloat) -> some View {
+    private func bar(_ zoom: Zoom) -> some View {
         let items = appModel.surfaceItems(.bar), setup = appModel.display.bar, ink = MenuBarItem.ink(onDarkBar: true)
-        return HStack(spacing: 16 * zoom) {
-            HStack(spacing: 12 * zoom) {
-                if items.isEmpty { BrandMark(size: 14 * zoom) }
+        return HStack(spacing: zoom(16)) {
+            HStack(spacing: zoom(12)) {
+                if items.isEmpty { BrandMark(size: 14) }
                 ForEach(items) { item in
                     SurfaceItemView(item: item, tone: appModel.tone(item.lane.id, left: item.quota?.course.left, .dark), look: setup.look, ending: setup.ending, moment: moment,
-                                    barWidth: 34, markSize: 16, size: 14.5, gap: 6, plainInk: ink, zoom: zoom)
+                                    barWidth: 34, markSize: 16, size: 14.5, gap: 6, plainInk: ink)
                 }
             }
-            Image(systemName: "wifi").font(.system(size: 13 * zoom, weight: .medium))
-            Image(systemName: "battery.75percent").font(.system(size: 15 * zoom, weight: .regular))
-            Text(verbatim: "\(moment.calendarDay(moment.now).replacingOccurrences(of: ",", with: ""))  \(moment.clock(moment.now))").font(OkFont.text(13.5 * zoom, 500))
+            Image(systemName: "wifi").font(.system(size: zoom(13), weight: .medium))
+            Image(systemName: "battery.75percent").font(.system(size: zoom(15), weight: .regular))
+            Text(verbatim: "\(moment.calendarDay(moment.now).replacingOccurrences(of: ",", with: ""))  \(moment.clock(moment.now))").font(OkFont.text(13.5, 500))
         }
         .foregroundStyle(ink)
-        .padding(.horizontal, 18 * zoom)
-        .frame(height: 34 * zoom)
+        .padding(.horizontal, zoom(18))
+        .frame(height: zoom(34))
         .fixedSize()
+        .environment(\.zoom, zoom)
         .accessibilityHidden(true)
     }
 }
@@ -137,7 +142,8 @@ private struct SurfaceStage: View {
 private struct NotchPreview: View {
     @ObservedObject var appModel: AppModel
     let moment: Moment
-    let zoom: CGFloat
+
+    @Environment(\.zoom) private var zoom
 
     private var ok: OkInk { IslandInk.ok }
 
@@ -146,28 +152,28 @@ private struct NotchPreview: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 side(Array(items.prefix(half)), items.count, setup).frame(maxWidth: .infinity, alignment: .leading)
-                Circle().fill(Color(hex: 0x14202B)).frame(width: 9 * zoom, height: 9 * zoom).overlay(Circle().stroke(Color(hex: 0x06080A), lineWidth: 2 * zoom)).frame(width: 185 * zoom)
+                Circle().fill(Color(hex: 0x14202B)).frame(width: zoom(9), height: zoom(9)).overlay(Circle().stroke(Color(hex: 0x06080A), lineWidth: zoom(2))).frame(width: zoom(185))
                 side(Array(items.dropFirst(half)), items.count, setup).frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .frame(height: 38 * zoom)
+            .frame(height: zoom(38))
             if edge, let first = items.first, let quota = first.quota {
-                GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: appModel.tone(first.lane.id, left: quota.course.left, ok), height: 3 * zoom, track: IslandInk.track).padding(.bottom, 7 * zoom)
+                GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: appModel.tone(first.lane.id, left: quota.course.left, ok), height: 3, track: IslandInk.track).padding(.bottom, zoom(7))
             }
         }
-        .padding(.horizontal, 18 * zoom)
-        .background(IslandShape(radius: 14 * zoom).fill(.black))
+        .padding(.horizontal, zoom(18))
+        .background(IslandShape(radius: zoom(14)).fill(.black))
         .foregroundStyle(ok.ink)
         .fixedSize()
     }
 
     private func side(_ items: [SurfaceItem], _ count: Int, _ setup: SurfaceSetup) -> some View {
-        HStack(spacing: 20 * zoom) {
+        HStack(spacing: zoom(20)) {
             ForEach(items) { item in
                 SurfaceItemView(item: item, tone: appModel.tone(item.lane.id, left: item.quota?.course.left, ok), look: setup.look, ending: setup.ending == .always ? .always : .never,
-                                moment: moment, barWidth: NotchCompactSide.barWidth(count), zoom: zoom)
+                                moment: moment, barWidth: NotchCompactSide.barWidth(count))
             }
         }
-        .padding(.horizontal, 4 * zoom)
+        .padding(.horizontal, zoom(4))
     }
 }
 
@@ -180,13 +186,14 @@ private struct SurfaceTile: View {
     let toggle: (String) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let setup = appModel.display[surface], short = setup.shortFor.contains(lane.id) ? lane.short : nil, quota = short ?? lane.main
         let tone = appModel.tone(lane.id, left: quota?.course.left, ok)
         Tile(name: lane.name, mark: lane.mark, markColor: tone.mark, tint: tone.strong, place: appModel.place(of: lane.id, on: surface), isFull: setup.isFull, toggle: { toggle(lane.id) }) {
             if let quota, lane.isReliable || quota.isAssumed {
-                HStack(spacing: 9) {
+                HStack(spacing: zoom(9)) {
                     GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: tone, height: 5)
                     Text((short == nil ? "" : quota.title(among: lane.quotas) + ": ") + "\(Int(quota.course.left.rounded()))%").font(OkFont.text(12.5, 560)).fixedSize()
                 }
@@ -229,26 +236,27 @@ private struct Tile<Content: View>: View {
     @ViewBuilder let content: Content
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var isHovering = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 11, style: .continuous), isOn = place != nil
         Button(action: toggle) {
-            HStack(spacing: 13) {
+            HStack(spacing: zoom(13)) {
                 MarkView(mark: mark, size: 23, color: markColor)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(OkFont.text(13.5, 570)).foregroundStyle(ok.ink).lineLimit(1).truncationMode(.middle)
-                    content.frame(height: 16)
+                VStack(alignment: .leading, spacing: zoom(2)) {
+                    Text(name).font(OkFont.text(13.5, 570)).foregroundStyle(ok.ink).inOneLine()
+                    content.frame(height: zoom(16))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let place {
-                    Text(verbatim: "\(place)").font(OkFont.text(12, 620)).foregroundStyle(ok.on).frame(width: 20, height: 20).background(Circle().fill(ok.solid))
+                    Text(verbatim: "\(place)").font(OkFont.text(12, 620)).foregroundStyle(ok.on).frame(width: zoom(20), height: zoom(20)).background(Circle().fill(ok.solid))
                 } else {
-                    Circle().strokeBorder(ok.ink3, lineWidth: 1.25).opacity(0.7).frame(width: 20, height: 20)
+                    Circle().strokeBorder(ok.ink3, lineWidth: 1.25).opacity(0.7).frame(width: zoom(20), height: zoom(20))
                 }
             }
-            .padding(.horizontal, 15)
-            .frame(height: 64)
+            .padding(.horizontal, zoom(15))
+            .frame(height: zoom(64))
             .background { shape.fill(isHovering && !isOn ? ok.raise2 : ok.raise).overlay { if isOn { shape.fill(tint.opacity(0.13)) } } }
             .overlay { if isOn { shape.stroke(tint.opacity(0.72), lineWidth: 1.5) } else { shape.strokeBorder(ok.grid, lineWidth: 1) } }
             .contentShape(Rectangle())
@@ -266,6 +274,7 @@ private struct Tile<Content: View>: View {
 
 private struct SurfacePanel: View {
     private static let rowHeight: CGFloat = 42
+    private static let width: CGFloat = 346
 
     @ObservedObject var appModel: AppModel
     let surface: Surface
@@ -273,12 +282,13 @@ private struct SurfacePanel: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var orderBefore: ([String], AccountSort)?
 
     private var setup: SurfaceSetup { appModel.display[surface] }
 
     var body: some View {
-        SidePanel(width: 346) {
+        SidePanel(width: Self.width) {
             FillingScroll {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -286,20 +296,20 @@ private struct SurfacePanel: View {
                         Spacer()
                         UndoButton(appModel: appModel)
                     }
-                    .frame(height: 30)
+                    .frame(height: zoom(30))
                     chosen
-                    Rule().padding(.top, 6)
+                    Rule().padding(.top, zoom(6))
                     line(L("Formato")) {
                         OkSegmented(label: L("Formato"), options: surface == .island ? [.init(.bars, L("Barras")), .init(.numbers, L("Números")), .init(.edge, L("Linha"))]
                                     : [.init(.numbers, L("Números")), .init(.bars, L("Barras"))], selection: setup.look, height: 26, padding: 11, size: 13, radius: 9) { look in edit { $0.look = look } }
                     }
                     Rule()
-                    VStack(alignment: .leading, spacing: 9) {
+                    VStack(alignment: .leading, spacing: zoom(9)) {
                         Text(L("Escrever quando acaba")).font(OkFont.text(13.5, 560))
                         OkSegmented(label: L("Escrever quando acaba"), options: [.init(SurfaceSetup.Ending.whenShort, L("Só se for faltar")), .init(.always, L("Sempre")), .init(.never, L("Nunca"))],
                                     selection: setup.ending, height: 26, padding: 11, size: 13, radius: 9) { ending in edit { $0.ending = ending } }
                     }
-                    .padding(.vertical, 9)
+                    .padding(.vertical, zoom(9))
                     if surface == .island { island }
                 }
             }
@@ -313,13 +323,13 @@ private struct SurfacePanel: View {
     }
 
     private func line(_ title: String, @ViewBuilder _ control: () -> some View) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: zoom(12)) {
             Text(title).font(OkFont.text(13.5, 560)).fixedSize()
             Spacer(minLength: 0)
             control()
         }
-        .frame(minHeight: 30)
-        .padding(.vertical, 9)
+        .frame(minHeight: zoom(30))
+        .padding(.vertical, zoom(9))
     }
 
     // MARK: - Quem aparece
@@ -328,29 +338,29 @@ private struct SurfacePanel: View {
     private var chosen: some View {
         let order = setup.ordered(by: appModel.orderedProviders.map(\.id)), mine = order.compactMap { id in lanes.first { $0.id == id } }
         if order.isEmpty {
-            Text(L("Nenhuma ainda. Toque numa conta ao lado.")).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(.vertical, 8)
+            Text(L("Nenhuma ainda. Toque numa conta ao lado.")).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(.vertical, zoom(8))
         }
-        Reorderable(items: mine, axis: .vertical, step: Self.rowHeight, move: move) { holding in
+        Reorderable(items: mine, axis: .vertical, step: zoom(Self.rowHeight), move: move) { holding in
             AccountMover(appModel: appModel).hold(holding, before: $orderBefore)
         } row: { lane, isHeld in
             row(lane, mine, isHeld)
         }
         if order.contains(SurfaceSetup.worst) {
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 MarkView(mark: .attention, size: 17, color: ok.ink)
                 Text(L("Quem está pior")).font(OkFont.text(13.5))
             }
-            .padding(.leading, mine.count > 1 ? 15 : 0)
-            .frame(height: Self.rowHeight)
+            .padding(.leading, mine.count > 1 ? zoom(15) : 0)
+            .frame(height: zoom(Self.rowHeight))
         }
     }
 
     private func row(_ lane: AccountLane, _ all: [AccountLane], _ isHeld: Bool) -> some View {
         let index = all.firstIndex { $0.id == lane.id } ?? 0, canMove = all.count > 1
-        return HStack(spacing: 8) {
-            if canMove { Grip(height: 13).opacity(0.6).frame(width: 7) }
+        return HStack(spacing: zoom(8)) {
+            if canMove { Grip(height: 13).opacity(0.6).frame(width: zoom(7)) }
             MarkView(mark: lane.mark, size: 17, color: appModel.tone(lane.id, ok).mark)
-            Text(lane.name).font(OkFont.text(13.5)).lineLimit(1).truncationMode(.middle)
+            Text(lane.name).font(OkFont.text(13.5)).inOneLine()
             Spacer(minLength: 0)
             if let long = lane.long, let short = lane.short {
                 OkSegmented(label: L("Qual cota ver"), options: [.init(false, long.title(among: [long, short])), .init(true, short.title(among: [long, short]))],
@@ -364,16 +374,16 @@ private struct SurfacePanel: View {
                     arrow(.up, LF("Subir %@", lane.name), index > 0) { shift(all, index, -1) }
                     arrow(.down, LF("Descer %@", lane.name), index < all.count - 1) { shift(all, index, 1) }
                 }
-                .padding(.trailing, -6)
+                .padding(.trailing, zoom(-6))
             }
         }
-        .frame(width: 346 - 40, height: Self.rowHeight)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(isHeld ? ok.raise2 : ok.raise).padding(.horizontal, -8))
+        .frame(width: zoom(Self.width) - 2 * zoom(20), height: zoom(Self.rowHeight))
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(isHeld ? ok.raise2 : ok.raise).padding(.horizontal, zoom(-8)))
         .contentShape(Rectangle())
     }
 
     private func arrow(_ icon: OkIcon, _ label: String, _ isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) { IconView(icon: icon, size: 14, weight: 1.8).frame(width: 24, height: 30).contentShape(Rectangle()) }
+        Button(action: action) { IconView(icon: icon, size: 14, weight: 1.8).frame(width: zoom(24), height: zoom(30)).contentShape(Rectangle()) }
             .buttonStyle(.plain).disabled(!isOn).opacity(isOn ? 1 : 0.25).help(label).accessibilityLabel(label)
     }
 
@@ -436,30 +446,29 @@ extension AppModel {
 
 /// Uma ilhazinha que corre pela borda da tela.
 private struct PlaceSlider: View {
-    private static let thumb: CGFloat = 30
-
     let place: Double
     let move: (Double) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         GeometryReader { proxy in
-            let room = proxy.size.width - Self.thumb
+            let thumb = zoom(30), room = proxy.size.width - thumb
             ZStack(alignment: .leading) {
-                Capsule().fill(ok.off).frame(height: 3)
+                Capsule().fill(ok.off).frame(height: zoom(3))
                 UnevenRoundedRectangle(bottomLeadingRadius: 5, bottomTrailingRadius: 5, style: .continuous).fill(ok.solid)
-                    .frame(width: Self.thumb, height: 12).offset(x: room * place, y: 1)
+                    .frame(width: thumb, height: zoom(12)).offset(x: room * place, y: 1)
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
-                let next = min(1, max(0, (drag.location.x - Self.thumb / 2) / max(1, room)))
+                let next = min(1, max(0, (drag.location.x - thumb / 2) / max(1, room)))
                 // O centro puxa.
                 move(abs(next - 0.5) < 0.04 ? 0.5 : next)
             })
         }
-        .frame(width: 118, height: 24)
+        .frame(width: zoom(118), height: zoom(24))
         .accessibilityElement()
         .accessibilityLabel(L("Lugar da ilha na largura da tela"))
         .accessibilityValue("\(Int(place * 100))%")

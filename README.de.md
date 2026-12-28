@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/Lizenz-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/Tests-934%20bestanden-brightgreen?style=flat)](#entwicklung)
+[![Tests](https://img.shields.io/badge/Tests-945%20bestanden-brightgreen?style=flat)](#entwicklung)
 [![No telemetry](https://img.shields.io/badge/Telemetrie-keine-success?style=flat)](#datenschutz)
 
 [English](README.md) | **Deutsch** | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -54,6 +54,7 @@ Zieh den Griff **now**, um jeden Moment der nächsten Tage zu sehen.
 | 📋 | **Menü** | Einen Klick entfernt: das Diagramm eines Kontos und eine Säule für jedes, mit der 5-Stunden-Session, wenn sie dich bremst |
 | ↕️ | **Eine Reihenfolge überall** | Ein Konto auf der Insel, im Menü oder im Fenster ziehen, und alle Orte folgen |
 | 🎨 | **Farbe mit Bedeutung** | Wem das Kontingent gehört, in einer Farbe deiner Wahl, oder wie viel übrig ist, auf einer Skala, die du festlegst |
+| 🔎 | **Eine Größe pro Bildschirm** | Vier Textgrößen, eine für den Bildschirm des Macs und eine für den Monitor. Fenster, Menü und Insel folgen ihr |
 | 📊 | **Usage** | Tokens pro Tag für Claude Code, Codex, Cursor, Devin und OpenCode, ein Jahreskalender, deine größten Tage und der Preis nach API-Tarif, dauerhaft gespeichert |
 | 🔔 | **Sechs Warnungen** | Reicht nicht bis zur Erneuerung, wenig übrig, wieder da, bleibt ungenutzt, niedriges Guthaben, abgemeldet. Jede hat ihren Schalter, einzelne Konten lassen sich stummschalten |
 | 🤖 | **Kontingente für deine Agenten** | **Settings → Show quotas to agents** installiert einen kleinen Skill für Claude Code und Codex; sie sehen dann vor der Modellwahl nach. Nichts zu kopieren, `CLAUDE.md` und `AGENTS.md` bleiben unberührt. Andere Agenten und Skripte rufen `/Applications/OkTally.app/Contents/Helpers/oktally` auf |
@@ -163,7 +164,7 @@ bash Scripts/build_app.sh    # baut .build/OkTally.app
 ## Entwicklung
 
 ```bash
-swift test    # 934 Unit-Tests
+swift test    # 945 Unit-Tests
 ```
 
 Jeder Provider ist ein Plugin hinter einem einzigen `UsageProvider`-Protokoll und normalisiert in ein `QuotaShape`-Modell, damit die UI nie einen Anbieter als Sonderfall behandeln muss. Designdokumente liegen in `docs/superpowers/`.

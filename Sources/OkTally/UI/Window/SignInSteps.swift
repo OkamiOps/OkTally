@@ -7,12 +7,13 @@ struct SignInSteps: View {
     let id: String
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     private var kind: AccountKind? { AccountID.kind(of: id) }
     private var message: AccountsCenter.Message? { center.messages[id] }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: zoom(12)) {
             if center.claudeSessions[id] != nil {
                 claudeCode
             } else if let code = center.deviceCodes[id] {
@@ -36,13 +37,13 @@ struct SignInSteps: View {
         } else {
             if kind == .antigravity {
                 // Pedido antes de liberar o login do Google fora do Antigravity.
-                HStack(alignment: .top, spacing: 9) {
+                HStack(alignment: .top, spacing: zoom(9)) {
                     IconView(icon: .bell, size: 15, weight: 1.6).foregroundStyle(ok.bad).padding(.top, 1)
                     text(L("Entrar no Google fora do Antigravity pode violar os termos dele. Use por sua conta."))
                 }
             }
             if kind == .kiro { text(L("Entre no Kiro CLI com a conta que você quer acompanhar e traga a sessão dela para cá.")) }
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 OkButton(title: Self.action(kind), solid: true, height: 32, padding: 14) { center.signIn(id) }
                 if id == AccountKind.claude.rawValue { OkButton(title: L("Usar o login do Claude Code"), height: 32) { center.importClaudeCode() } }
             }
@@ -77,7 +78,7 @@ struct SignInSteps: View {
     // MARK: - No meio do caminho
 
     private var waiting: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: zoom(10)) {
             ProgressView().controlSize(.small)
             text(message?.text ?? L("Aguardando o login no navegador…"))
             Spacer(minLength: 0)
@@ -88,11 +89,11 @@ struct SignInSteps: View {
     private var claudeCode: some View {
         let code = Binding(get: { center.pastedCodes[id] ?? "" }, set: { center.pastedCodes[id] = $0 })
         let isEmpty = code.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: zoom(10)) {
             text(L("Autorize no navegador, copie o código e cole aqui."))
             OkField(placeholder: L("Código"), text: code, focusesOnAppear: true)
                 .onSubmit { center.finishClaude(id) }
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 if center.isBusy(id) { ProgressView().controlSize(.small) }
                 OkButton(title: L("Concluir"), solid: true) { center.finishClaude(id) }.disabled(isEmpty || center.isBusy(id))
                 OkButton(title: L("Cancelar")) { center.cancel(id) }
@@ -101,10 +102,10 @@ struct SignInSteps: View {
     }
 
     private func deviceCode(_ code: String, _ url: URL) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: zoom(10)) {
             text(L("Confirme este código no navegador:"))
             Text(code).okNumber(30).textSelection(.enabled)
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 ProgressView().controlSize(.small)
                 Link(L("Abrir de novo"), destination: url).font(OkFont.text(13)).underline().foregroundStyle(ok.ink2)
                 Spacer(minLength: 0)
@@ -126,10 +127,11 @@ struct KeyEntry: View {
     var focuses = false
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let key = Binding(get: { center.keys[id] ?? "" }, set: { center.keys[id] = $0 }), isBusy = center.isBusy(id), isSaved = center.hasSavedKey(id)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: zoom(10)) {
             OkField(placeholder: ProviderConnectionInfo.placeholder(for: kind), text: key, isSecure: true, focusesOnAppear: focuses)
                 .onSubmit { center.saveKey(id) }
             if kind == .minimax {
@@ -139,7 +141,7 @@ struct KeyEntry: View {
                     OkSwitch(label: L("Conta da China (minimaxi.com)"), isOn: center.usesMiniMaxChina.contains(id)) { center.setChina(!center.usesMiniMaxChina.contains(id), id) }
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: zoom(8)) {
                 if isBusy {
                     ProgressView().controlSize(.small)
                     Text(center.messages[id]?.text ?? "").font(OkFont.text(13)).foregroundStyle(ok.ink2).lineLimit(2)

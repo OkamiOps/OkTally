@@ -97,6 +97,12 @@
 "Ordem das contas" = "Account order";
 "Desfazer" = "Undo";
 
+/* UI/Kit/Zoom.swift */
+"Bem menor" = "Much smaller";
+"Menor" = "Smaller";
+"Normal" = "Normal";
+"Maior" = "Larger";
+
 /* UI/Window/AccountPanel.swift */
 "Segue a conta do Cursor: login, apelido e remoção ficam nela." = "Follows the Cursor account: sign-in, nickname and removal live there.";
 "Ver o Cursor" = "See Cursor";
@@ -233,6 +239,9 @@
 "Primeiro aviso" = "First warning";
 "100% cheia" = "100% full";
 "Tema" = "Theme";
+"Tamanho do texto" = "Text size";
+"Vale para a tela do Mac. O monitor tem o dele." = "For the Mac's screen. The monitor has its own.";
+"Vale para o monitor. A tela do Mac tem o dela." = "For the monitor. The Mac's screen has its own.";
 "Igual ao Mac" = "Same as the Mac";
 "Escuro" = "Dark";
 "Claro" = "Light";
@@ -558,7 +567,7 @@
 "Avisa antes de uma cota acabar, e diz quem ainda tem sobra." = "Warns you before a quota runs out, and says who still has room.";
 "Consumo por dia e um calendário do ano, guardados para sempre." = "Usage per day and a calendar of the year, kept for good.";
 "Atualiza sozinho, quando você não está usando." = "Updates itself, when you are not using it.";
-"Em Ajustes: tema, idioma e cotas para os seus agentes." = "In Settings: theme, language and quotas for your agents.";
+"Em Ajustes: tema, tamanho do texto, idioma e cotas para os seus agentes." = "In Settings: theme, text size, language and quotas for your agents.";
 
 /* Core/UsageWords.swift */
 "na semana de %@" = "in the week of %@";

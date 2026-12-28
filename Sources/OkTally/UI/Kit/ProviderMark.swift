@@ -75,10 +75,12 @@ struct MarkView: View {
     var size: CGFloat = 20
     let color: Color
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
         MarkShape(mark: mark)
             .fill(color, style: FillStyle(eoFill: true))
-            .frame(width: size, height: size)
+            .frame(width: zoom(size), height: zoom(size))
             .accessibilityHidden(true)
     }
 }

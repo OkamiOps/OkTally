@@ -7,6 +7,7 @@ struct MenuWelcome: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var left: Set<String> = []
 
     var body: some View {
@@ -16,12 +17,12 @@ struct MenuWelcome: View {
             Text(title(found.count, isLooking)).okTitle(21).accessibilityAddTraits(.isHeader)
             Text(found.isEmpty ? (isLooking ? L("Cursor, Claude Code, Devin e outros programas que já estão logados aqui.") : L("Entre no Claude, no Codex, no Cursor ou em outro, e o quanto resta aparece aqui."))
                  : L("Elas já estão logadas em outros apps. Toque para deixar alguma de fora."))
-                .font(OkFont.text(13.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true).padding(.top, 5)
+                .font(OkFont.text(13.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true).padding(.top, zoom(5))
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 8) { ForEach(found) { row($0) } }.padding(1)
+                VStack(spacing: zoom(8)) { ForEach(found) { row($0) } }.padding(1)
             }
-            .padding(.top, 18)
-            Spacer(minLength: 12)
+            .padding(.top, zoom(18))
+            Spacer(minLength: zoom(12))
             Text(L("Claude, Codex e SuperGrok entram pelo navegador. OpenRouter e outros, com uma chave. Dá para fazer depois."))
                 .font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
             HStack {
@@ -32,9 +33,9 @@ struct MenuWelcome: View {
                 Spacer()
                 OkButton(title: action(chosen), solid: !found.isEmpty, height: 36, padding: 20) { appModel.finishWelcome(leaving: left) }
             }
-            .padding(.top, 16)
+            .padding(.top, zoom(16))
         }
-        .padding(26)
+        .padding(zoom(26))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -57,7 +58,7 @@ struct MenuWelcome: View {
     private func row(_ lane: AccountLane) -> some View {
         let isOn = !left.contains(lane.id), tone = appModel.tone(lane.id, ok), shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
         return Button { left.formSymmetricDifference([lane.id]) } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: zoom(14)) {
                 MarkView(mark: lane.mark, size: 25, color: tone.mark).opacity(isOn ? 1 : 0.5)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(lane.name).font(OkFont.text(14.5, 570))
@@ -66,8 +67,8 @@ struct MenuWelcome: View {
                 Spacer(minLength: 0)
                 CheckMark(isOn: isOn, size: 19)
             }
-            .padding(.horizontal, 18)
-            .frame(height: 62)
+            .padding(.horizontal, zoom(18))
+            .frame(height: zoom(62))
             .background { shape.fill(ok.raise).overlay { if isOn { shape.fill(tone.strong.opacity(0.13)) } } }
             .overlay { shape.strokeBorder(isOn ? tone.strong.opacity(0.6) : ok.grid, lineWidth: 1) }
             .contentShape(Rectangle())

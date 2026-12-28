@@ -50,7 +50,8 @@ struct GaugeReading: Equatable, Animatable {
     }
 }
 
-/// O medidor em pé: as colunas do menu.
+/// O medidor em pé: as colunas do menu. A altura e a largura chegam já no tamanho escolhido, porque
+/// quem o usa põe coisas ao lado de cada nível.
 struct GaugeColumn: View {
     let reading: GaugeReading
     let tone: ToneInk
@@ -84,8 +85,10 @@ struct GaugeBar: View {
     var track: Color?
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
+        let height = zoom(self.height)
         GeometryReader { proxy in
             let w = proxy.size.width / 100, left = reading.left * w, keep = reading.keep * w, miss = reading.miss * w
             ZStack(alignment: .leading) {

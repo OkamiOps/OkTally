@@ -8,6 +8,7 @@ struct AddAccountPanel: View {
     var canClose = true
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var query = ""
     /// A conta sendo ligada.
     @State private var chosen: String?
@@ -15,7 +16,7 @@ struct AddAccountPanel: View {
     var body: some View {
         SidePanel {
             FillingScroll {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: zoom(20)) {
                     if let chosen, let kind = AccountID.kind(of: chosen) { connecting(chosen, kind) } else { choosing }
                 }
             }
@@ -53,7 +54,7 @@ struct AddAccountPanel: View {
             Spacer()
             if canClose { OkIconButton(icon: .close, label: L("Fechar"), iconSize: 14, action: close) }
         }
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: zoom(7)) {
             PanelTitle(L("Cole uma chave ou digite um nome"))
             OkField(placeholder: "sk-or-v1-…", text: $query, focusesOnAppear: true)
         }
@@ -62,10 +63,10 @@ struct AddAccountPanel: View {
         } else {
             let found = center.localLogins.filter { matches($0.kind) }
             if !found.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: zoom(4)) {
                     PanelTitle(L("Já logadas neste Mac"))
                     ForEach(found) { login in
-                        HStack(spacing: 11) {
+                        HStack(spacing: zoom(11)) {
                             MarkView(mark: ProviderMark(kind: login.kind), size: 21, color: mark(login.kind))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(login.kind.shortName).font(OkFont.text(13.5, 560))
@@ -74,7 +75,7 @@ struct AddAccountPanel: View {
                             Spacer()
                             OkButton(title: L("Ligar"), solid: true, height: 28) { chosen = center.link(login) }
                         }
-                        .frame(minHeight: 48)
+                        .frame(minHeight: zoom(48))
                         Rule()
                     }
                 }
@@ -97,7 +98,7 @@ struct AddAccountPanel: View {
     private func group(_ title: String, _ kinds: [AccountKind]) -> some View {
         let shown = kinds.filter { matches($0) && !center.isTaken($0) }
         if !shown.isEmpty {
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: zoom(9)) {
                 PanelTitle(title)
                 chips(shown, choose)
             }
@@ -105,7 +106,7 @@ struct AddAccountPanel: View {
     }
 
     private func chips(_ kinds: [AccountKind], _ pick: @escaping (AccountKind) -> Void) -> some View {
-        FlowRow(spacing: 7, lineSpacing: 7) {
+        FlowRow(spacing: zoom(7), lineSpacing: zoom(7)) {
             ForEach(kinds, id: \.self) { kind in KindChip(kind: kind, color: mark(kind)) { pick(kind) } }
         }
     }
@@ -126,18 +127,18 @@ struct AddAccountPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(LF("Essa chave é do %@.", kind.shortName)).okTitle(16)
             Text(L("Vou testar antes de guardar. Ela fica só no Keychain deste Mac.")).font(OkFont.text(13)).foregroundStyle(ok.ink2)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 5)
-            OkButton(title: L("Testar e ligar"), solid: true) { connectKey(kind) }.padding(.top, 13)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, zoom(5))
+            OkButton(title: L("Testar e ligar"), solid: true) { connectKey(kind) }.padding(.top, zoom(13))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 15)
+        .padding(.horizontal, zoom(16))
+        .padding(.vertical, zoom(15))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(ok.raise2))
         .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(ok.edge, lineWidth: 1))
     }
 
     private var ambiguous: some View {
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: zoom(9)) {
             Text(L("Mais de um serviço usa chave assim. Qual é o seu?")).font(OkFont.text(13.5, 560)).fixedSize(horizontal: false, vertical: true)
             chips(AccountsCenter.keyKinds.filter { !center.isTaken($0) }, connectKey)
         }
@@ -164,13 +165,13 @@ struct AddAccountPanel: View {
 
     @ViewBuilder
     private func connecting(_ id: String, _ kind: AccountKind) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: zoom(10)) {
             OkIconButton(icon: .left, label: L("Voltar"), iconSize: 15) {
                 center.cancel(id)
                 center.cancelDraft()
                 chosen = nil
             }
-            .padding(.leading, -8)
+            .padding(.leading, zoom(-8))
             MarkView(mark: ProviderMark(kind: kind), size: 22, color: mark(kind))
             Text(kind.shortName).okTitle(19).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
@@ -179,7 +180,7 @@ struct AddAccountPanel: View {
         SignInSteps(appModel: appModel, center: center, id: id)
         let notes = notes(kind)
         if !notes.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: zoom(8)) {
                 ForEach(notes, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
                 if let url = ProviderConnectionInfo.portal(for: kind) {
                     Link(L("Abrir o portal do provedor"), destination: url).underline().foregroundStyle(ok.ink2)
@@ -211,18 +212,19 @@ private struct KindChip: View {
     let action: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var isHovering = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: zoom(7)) {
                 MarkView(mark: ProviderMark(kind: kind), size: 15, color: color)
                 Text(kind.shortName).font(OkFont.text(13, 540)).lineLimit(1)
             }
             .fixedSize()
-            .padding(.leading, 9)
-            .padding(.trailing, 11)
-            .frame(height: 30)
+            .padding(.leading, zoom(9))
+            .padding(.trailing, zoom(11))
+            .frame(height: zoom(30))
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(isHovering ? ok.raise2 : ok.track))
             .contentShape(Rectangle())
         }

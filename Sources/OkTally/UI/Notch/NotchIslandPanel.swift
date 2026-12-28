@@ -125,7 +125,7 @@ final class NotchIslandPanel {
     }
 
     /// O mesmo, com ela fechada: ao abrir o menu a partir da lista, a janela ainda está alta.
-    var closedBottomY: CGFloat? { screen.map { $0.frame.maxY - 36 } }
+    var closedBottomY: CGFloat? { screen.map { $0.frame.maxY - appModel.display.zoom(on: ScreenKind($0))(36) } }
 
     /// Em que X o popover deve se centralizar. Deixou de ser o meio da tela no dia em que
     /// a pílula passou a poder ser arrastada: um popover no centro pendurado numa pílula
@@ -187,6 +187,7 @@ final class NotchIslandPanel {
         let host = NSHostingView(rootView: NotchIslandContainer(
             appModel: appModel,
             state: state,
+            screen: ScreenKind(screen),
             margin: Self.shadowMargin,
             onTap: { [weak self] in self?.tapped() },
             onOpen: { [weak self] in self?.openRequested($0) },
@@ -485,6 +486,7 @@ final class NotchIslandPanel {
 struct NotchIslandContainer: View {
     @ObservedObject var appModel: AppModel
     @ObservedObject var state: NotchIslandPanel.State
+    let screen: ScreenKind
     let margin: CGFloat
     let onTap: () -> Void
     let onOpen: (String?) -> Void
@@ -505,7 +507,7 @@ struct NotchIslandContainer: View {
                         .transition(.modifier(active: IslandReveal(progress: 0), identity: IslandReveal(progress: 1)))
                 } else {
                     IslandPill(appModel: appModel, news: appModel.islandNews, moment: moment)
-                        .overlay(IslandShape(radius: 14).stroke(.white.opacity(0.08), lineWidth: 1))
+                        .overlay(IslandShape(radius: appModel.display.zoom(on: screen)(14)).stroke(.white.opacity(0.08), lineWidth: 1))
                         .contentShape(Rectangle())
                         // Declarado ANTES do clique simples de propósito: com os dois registrados, o
                         // SwiftUI segura o simples até o intervalo do duplo passar, e o menu não abre
@@ -525,6 +527,7 @@ struct NotchIslandContainer: View {
             .shadow(color: .black.opacity(0.45), radius: 10, y: 3)
             .onHover(perform: onHover)
         }
+        .zoomed(appModel, on: screen)
         .inAppLanguage(appModel)
         // Margem só dos lados e embaixo. Em cima a pílula encosta na borda da janela,
         // que por sua vez encosta na borda da tela — ver `shadowMargin`.
@@ -547,6 +550,8 @@ struct NotchIslandContainer: View {
 private struct IslandReveal: ViewModifier, Animatable {
     var progress: CGFloat
 
+    @Environment(\.zoom) private var zoom
+
     var animatableData: CGFloat {
         get { progress }
         set { progress = newValue }
@@ -555,8 +560,8 @@ private struct IslandReveal: ViewModifier, Animatable {
     func body(content: Content) -> some View {
         content.mask(alignment: .top) {
             GeometryReader { proxy in
-                IslandShape(radius: 14 + 8 * progress)
-                    .frame(width: proxy.size.width * (0.66 + 0.34 * progress), height: max(36, proxy.size.height * (0.1 + 0.9 * progress)))
+                IslandShape(radius: (14 + 8 * progress) * zoom.factor)
+                    .frame(width: proxy.size.width * (0.66 + 0.34 * progress), height: max(zoom(36), proxy.size.height * (0.1 + 0.9 * progress)))
                     .frame(maxWidth: .infinity, alignment: .top)
             }
         }

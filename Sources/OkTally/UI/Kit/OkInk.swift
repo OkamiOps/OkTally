@@ -88,7 +88,14 @@ struct ToneInk: Equatable {
 
 /// SF Pro, com o peso e a largura exatos do desenho. A fonte do sistema é variável, mas o SwiftUI só
 /// oferece meia dúzia de degraus.
-enum OkFont {
+///
+/// Guarda o tamanho do desenho. O que a pessoa escolheu entra na hora de usar: `.font(OkFont.text(13))`
+/// já resolve, e quem desenha num `Canvas` pede com `at(zoom)`.
+struct OkFont: Equatable {
+    let size: CGFloat
+    let weight: CGFloat
+    var width: CGFloat = 100
+
     private static let weightAxis = NSNumber(value: 0x7767_6874)
     private static let widthAxis = NSNumber(value: 0x7764_7468)
     /// Engrossa o traço sem mudar a largura.
@@ -107,35 +114,58 @@ enum OkFont {
     }
 
     /// Quanto um texto ocupa numa linha.
-    static func width(of text: String, _ size: CGFloat, _ weight: CGFloat = 400) -> CGFloat {
-        ceil((text as NSString).size(withAttributes: [.font: nsFont(size, weight: weight)]).width)
+    static func width(of text: String, _ size: CGFloat, _ zoom: Zoom = Zoom()) -> CGFloat {
+        ceil((text as NSString).size(withAttributes: [.font: nsFont(size * zoom.factor, weight: 400)]).width)
     }
 
-    static func text(_ size: CGFloat, _ weight: CGFloat = 400) -> Font {
-        Font(nsFont(size, weight: weight) as CTFont).monospacedDigit()
-    }
+    static func text(_ size: CGFloat, _ weight: CGFloat = 400) -> OkFont { OkFont(size: size, weight: weight) }
 
     /// Números: um pouco estreitos, para o tamanho grande caber.
-    static func number(_ size: CGFloat, _ weight: CGFloat = 560) -> Font {
-        Font(nsFont(size, weight: weight, width: 84) as CTFont).monospacedDigit()
-    }
+    static func number(_ size: CGFloat, _ weight: CGFloat = 560) -> OkFont { OkFont(size: size, weight: weight, width: 84) }
 
-    static func title(_ size: CGFloat) -> Font {
-        Font(nsFont(size, weight: 600, width: size >= 28 ? 90 : 94) as CTFont).monospacedDigit()
-    }
+    static func title(_ size: CGFloat) -> OkFont { OkFont(size: size, weight: 600, width: size >= 28 ? 90 : 94) }
+
+    func at(_ zoom: Zoom) -> Font { Font(Self.nsFont(size * zoom.factor, weight: weight, width: width) as CTFont).monospacedDigit() }
 
     /// O macOS engrossa as letras claras em fundo escuro, e o desenho conta com o traço como ele é.
     /// Vale só para este app, e precisa vir antes da primeira letra.
     static func useThinStrokes() { UserDefaults.standard.set(0, forKey: "AppleFontSmoothing") }
 }
 
+/// `tracking` em pontos do desenho; `nil` = o da própria fonte.
+private struct Lettering: ViewModifier {
+    let font: OkFont
+    var tracking: CGFloat?
+
+    @Environment(\.zoom) private var zoom
+
+    func body(content: Content) -> some View {
+        if let tracking { content.font(font.at(zoom)).tracking(tracking * zoom.factor) } else { content.font(font.at(zoom)) }
+    }
+}
+
+/// Nas letras menores a fonte do sistema abre o espaço entre elas, e um nome que cabia por pouco
+/// sairia cortado. Aí ele encolhe um tico antes.
+private struct OneLine: ViewModifier {
+    @Environment(\.zoom) private var zoom
+
+    func body(content: Content) -> some View {
+        content.lineLimit(1).truncationMode(.middle).minimumScaleFactor(zoom.factor < 1 ? 0.92 : 1)
+    }
+}
+
 extension View {
+    func font(_ font: OkFont) -> some View { modifier(Lettering(font: font)) }
+
+    /// Um nome: comprido demais, perde o miolo, que é onde faz menos falta.
+    func inOneLine() -> some View { modifier(OneLine()) }
+
     /// Um título: quanto maior, mais juntas as letras.
     func okTitle(_ size: CGFloat) -> some View {
-        font(OkFont.title(size)).tracking(size * (size >= 28 ? -0.018 : size >= 21 ? -0.0145 : -0.008))
+        modifier(Lettering(font: .title(size), tracking: size * (size >= 28 ? -0.018 : size >= 21 ? -0.0145 : -0.008)))
     }
 
-    func okNumber(_ size: CGFloat, _ weight: CGFloat = 560) -> some View { font(OkFont.number(size, weight)).tracking(size * -0.012) }
+    func okNumber(_ size: CGFloat, _ weight: CGFloat = 560) -> some View { modifier(Lettering(font: .number(size, weight), tracking: size * -0.012)) }
 }
 
 extension Color {

@@ -19,6 +19,7 @@ final class Display: ObservableObject {
     private let preferences: PreferencesStore
 
     @Published var theme: Theme { didSet { preferences.theme = theme; applyTheme() } }
+    @Published private(set) var textSizes: [ScreenKind: TextSize] { didSet { preferences.textSizes = textSizes } }
     @Published var colorsBy: ColorsBy { didSet { preferences.colorsBy = colorsBy } }
     @Published var paints: [String: AccountPaint] { didSet { preferences.accountPaints = paints } }
     @Published var island: SurfaceSetup { didSet { preferences.islandSetup = island } }
@@ -38,6 +39,7 @@ final class Display: ObservableObject {
     init(preferences: PreferencesStore) {
         self.preferences = preferences
         theme = preferences.theme
+        textSizes = preferences.textSizes
         colorsBy = preferences.colorsBy
         paints = preferences.accountPaints
         island = preferences.islandSetup
@@ -55,6 +57,10 @@ final class Display: ObservableObject {
         case .light: NSAppearance(named: .aqua)
         }
     }
+
+    func textSize(on screen: ScreenKind) -> TextSize { textSizes[screen] ?? .normal }
+    func setTextSize(_ size: TextSize, on screen: ScreenKind) { textSizes[screen] = size }
+    func zoom(on screen: ScreenKind) -> Zoom { Zoom(factor: textSize(on: screen).factor) }
 
     subscript(surface: Surface) -> SurfaceSetup {
         get { surface == .island ? island : bar }

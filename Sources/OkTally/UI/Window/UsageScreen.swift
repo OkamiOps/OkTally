@@ -6,6 +6,7 @@ struct UsageScreen: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let year = appModel.usageYear(now: moment.now)
@@ -17,22 +18,22 @@ struct UsageScreen: View {
                     UsageBoard(appModel: appModel, year: year, words: UsageWords(moment: moment, year: year))
                 }
             }
-            .padding(.top, 10)
-            .padding(.horizontal, 32)
-            .padding(.bottom, 24)
+            .padding(.top, zoom(10))
+            .padding(.horizontal, zoom(32))
+            .padding(.bottom, zoom(24))
         }
         .task { await appModel.loadAllAnalyticsIfStale() }
     }
 
     private var empty: some View {
         let isLoading = !appModel.analyticsLoadingProviderIds.isEmpty
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: zoom(10)) {
             ScreenTitle(isLoading ? L("Lendo seus tokens…") : L("Nenhum token contado ainda."))
             Text(isLoading ? L("A primeira leitura das conversas do Claude Code pode levar alguns segundos.")
                  : L("Contam tokens as contas do Claude Code, Codex, Cursor, Devin e OpenCode. O OkTally não inventa tokens a partir de cotas."))
                 .font(OkFont.text(14)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: 620, alignment: .leading)
+        .frame(maxWidth: zoom(620), alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -72,6 +73,7 @@ private struct UsageBoard: View {
     let words: UsageWords
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var period = UsageYear.Period.month
     @State private var pin: Range<Int>?
     @State private var hover: Hover?
@@ -86,19 +88,19 @@ private struct UsageBoard: View {
         VStack(alignment: .leading, spacing: 0) {
             header(span)
             UsageShares(appModel: appModel, year: year, words: words, period: period, columns: columns, focus: focus, solo: $solo)
-                .padding(.top, 12)
+                .padding(.top, zoom(12))
             UsageLanes(appModel: appModel, year: year, words: words, period: period, columns: columns, focus: focus, solo: $solo,
                        hover: { hover = $0.map { Hover(span: $0) } }, pick: toggle)
-                .padding(.top, 18)
-            Rule().padding(.top, 22)
+                .padding(.top, zoom(18))
+            Rule().padding(.top, zoom(22))
             UsageCalendar(appModel: appModel, year: year, words: words, focus: focus, pin: $pin, hovered: hover, one: one,
                           hover: { hover = $0.map { Hover(span: $0..<$0 + 1, onCalendar: true) } }, pick: toggle)
-                .padding(.top, 18)
-            Rule().padding(.top, 14)
+                .padding(.top, zoom(18))
+            Rule().padding(.top, zoom(14))
             UsagePortraits(appModel: appModel, year: year, words: words, span: span, pin: pin, one: one,
                            hover: { hover = $0.map { Hover(span: $0..<$0 + 1, onCalendar: true) } }, pick: toggle)
-                .padding(.top, 18)
-            silent.padding(.top, 14)
+                .padding(.top, zoom(18))
+            silent.padding(.top, zoom(14))
         }
         .onChange(of: year.sources.map(\.id)) { _, ids in if let solo, !ids.contains(solo) { self.solo = nil } }
     }
@@ -107,9 +109,9 @@ private struct UsageBoard: View {
 
     private func header(_ span: Range<Int>) -> some View {
         let shown = focus ?? span
-        return HStack(alignment: .center, spacing: 12) {
+        return HStack(alignment: .center, spacing: zoom(12)) {
             ScreenTitle(words.title(year.tokens(shown, of: solo), in: period, focus: focus, solo: one?.name))
-            Spacer(minLength: 20)
+            Spacer(minLength: zoom(20))
             if pin != nil, !isToday { OkButton(title: L("Voltar ao período"), solid: true) { pin = nil } }
             OkSegmented(label: L("Período"), options: [.init(0, L("Hoje")), .init(1, LF("%d dias", 30)), .init(2, LF("%d dias", 90)), .init(3, L("12 meses"))],
                         selection: isToday && period == .month ? 0 : [UsageYear.Period.month: 1, .quarter: 2, .year: 3][period],
@@ -119,7 +121,7 @@ private struct UsageBoard: View {
                 hover = nil
             }
         }
-        .frame(minHeight: 40)
+        .frame(minHeight: zoom(40))
     }
 
     @ViewBuilder
@@ -127,7 +129,7 @@ private struct UsageBoard: View {
         let ids = appModel.silentAboutTokens(besides: year)
         let failed = appModel.analyticsUnavailableProviderIds.filter { id in !year.sources.contains { $0.id == id } }.sorted()
         let loading = appModel.analyticsLoadingProviderIds.sorted()
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: zoom(6)) {
             if !loading.isEmpty { note(loading, LF("Lendo agora: %@.", names(loading))) }
             if !failed.isEmpty { note(failed, LF("Sem leitura de tokens agora: %@.", names(failed))) }
             if !ids.isEmpty { note(ids, ids.count == 1 ? LF("%@ não informa tokens.", names(ids)) : LF("%@ não informam tokens.", names(ids))) }
@@ -137,8 +139,8 @@ private struct UsageBoard: View {
     private func names(_ ids: [String]) -> String { AppLanguage.current.list(ids.map(appModel.accountName)) }
 
     private func note(_ ids: [String], _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 9) {
-            HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: zoom(9)) {
+            HStack(spacing: zoom(6)) {
                 ForEach(ids, id: \.self) { id in
                     MarkView(mark: AccountID.kind(of: id).map(ProviderMark.init(kind:)) ?? .attention, size: 14, color: appModel.tone(id, ok).mark)
                 }
@@ -163,6 +165,7 @@ private struct UsageShares: View {
     @Binding var solo: String?
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     private struct Reference {
         let each: [Double]
@@ -176,12 +179,12 @@ private struct UsageShares: View {
         GeometryReader { proxy in
             // A linha de baixo tem barra e texto. Quando os dois não cabem, encolhem as duas barras
             // juntas: a proporção entre elas é o que se lê.
-            let width = proxy.size.width, room = width - OkFont.width(of: text, 12.5) - 26 - (solo == nil ? 0 : 110)
+            let width = proxy.size.width, textWidth = OkFont.width(of: text, 12.5, zoom), room = width - textWidth - zoom(26) - (solo == nil ? 0 : zoom(110))
             let scale = other > 0 ? min(1, room / (width * other / top)) : 1, thin = width * other / top * scale
-            let fitsHint = solo == nil && focus == nil && year.sources.count > 1 && thin + OkFont.width(of: text, 12.5) + OkFont.width(of: hint, 12.5) + 40 < width
-            VStack(alignment: .leading, spacing: 3) {
-                segments(shown, width: max(30, width * max(0.015, total / top) * scale)).frame(height: 57)
-                HStack(spacing: 12) {
+            let fitsHint = solo == nil && focus == nil && year.sources.count > 1 && thin + textWidth + OkFont.width(of: hint, 12.5, zoom) + zoom(40) < width
+            VStack(alignment: .leading, spacing: zoom(3)) {
+                segments(shown, width: max(zoom(30), width * max(0.015, total / top) * scale)).frame(height: barHeight)
+                HStack(spacing: zoom(12)) {
                     if other > 0, let reference {
                         ThinBar(parts: zip(year.sources, reference.each).map { source, value in
                             .init(color: Color(usage: tone(source).strong.mixed(0.34, with: tone(source).deep)).opacity(isLit(source) ? 1 : 0.28), value: value)
@@ -197,15 +200,17 @@ private struct UsageShares: View {
                     }
                 }
                 .font(OkFont.text(12.5))
-                .frame(height: 26)
+                .frame(height: zoom(26))
             }
         }
-        .frame(height: 86)
+        .frame(height: barHeight + zoom(3) + zoom(26))
         .animation(.spring(response: 0.38, dampingFraction: 0.9), value: focus)
         .animation(.spring(response: 0.38, dampingFraction: 0.9), value: period)
         .animation(.easeOut(duration: 0.2), value: solo)
     }
 
+    /// O logo com o número, o respiro e a barra.
+    private var barHeight: CGFloat { zoom(34) + zoom(5) + zoom(18) }
     private func tone(_ source: UsageYear.Source) -> AccountTone { appModel.accountTone(source.id, dark: ok.isDark) }
     private func isLit(_ source: UsageYear.Source) -> Bool { solo == nil || solo == source.id }
 
@@ -244,11 +249,11 @@ private struct UsageShares: View {
     }
 
     private func segment(_ source: UsageYear.Source, _ part: Double, _ width: CGFloat) -> some View {
-        let tone = tone(source), isNarrow = width < 104
-        return VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: isNarrow ? 6 : 9) {
-                if width >= 19 { MarkView(mark: source.mark, size: isNarrow ? 17 : 21, color: Color(usage: tone.mark)) }
-                if width >= 50 {
+        let tone = tone(source), isNarrow = width < zoom(104)
+        return VStack(alignment: .leading, spacing: zoom(5)) {
+            HStack(spacing: zoom(isNarrow ? 6 : 9)) {
+                if width >= zoom(19) { MarkView(mark: source.mark, size: isNarrow ? 17 : 21, color: Color(usage: tone.mark)) }
+                if width >= zoom(50) {
                     HStack(alignment: .firstTextBaseline, spacing: 1) {
                         Text(verbatim: "\(Int((part * 100).rounded()))").okNumber(isNarrow ? 17 : 26)
                         Text(verbatim: "%").okNumber(isNarrow ? 12 : 16).foregroundStyle(ok.ink2)
@@ -256,10 +261,10 @@ private struct UsageShares: View {
                     .fixedSize()
                 }
             }
-            .frame(height: 34, alignment: .leading)
+            .frame(height: zoom(34), alignment: .leading)
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .fill(LinearGradient(colors: [Color(usage: tone.strong), Color(usage: tone.strong.mixed(0.6, with: tone.deep))], startPoint: .top, endPoint: .bottom))
-                .frame(height: 18)
+                .frame(height: zoom(18))
         }
         .contentShape(Rectangle())
     }
@@ -281,6 +286,8 @@ private struct ThinBar: View {
     var gap: CGFloat = 3
     var radius: CGFloat = 1.5
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
         GeometryReader { proxy in
             let used = parts.filter { $0.value > 0 }, total = max(1, used.reduce(0) { $0 + $1.value })
@@ -291,7 +298,7 @@ private struct ThinBar: View {
                 }
             }
         }
-        .frame(height: height)
+        .frame(height: zoom(height))
         .accessibilityHidden(true)
     }
 }
@@ -316,35 +323,36 @@ private struct UsageLanes: View {
     let pick: (Range<Int>) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let table = year.sources.map { source in columns.map { source.days[$0].reduce(0, +) } }
-        let peaks = table.map { Double($0.max() ?? 0) }, scale = Self.scale(peaks), at = selected
-        let heights = peaks.map { max(Self.shortest, $0 * scale) }
+        let peaks = table.map { Double($0.max() ?? 0) }, scale = Self.scale(peaks, zoom), at = selected
+        let heights = peaks.map { max(zoom(Self.shortest), $0 * scale) }, gap = zoom(Self.gap), axisHeight = zoom(Self.axis)
         HStack(alignment: .top, spacing: 0) {
-            VStack(alignment: .leading, spacing: Self.gap) {
+            VStack(alignment: .leading, spacing: gap) {
                 ForEach(Array(year.sources.enumerated()), id: \.element.id) { index, source in
                     name(source, year.tokens(focus ?? columns[0].lowerBound..<UsageYear.length, of: source.id))
                         .frame(height: heights[index], alignment: .bottomLeading)
                 }
             }
-            .frame(width: Self.nameWidth, alignment: .leading)
+            .frame(width: zoom(Self.nameWidth), alignment: .leading)
             GeometryReader { proxy in
                 let step = proxy.size.width / CGFloat(columns.count)
                 ZStack(alignment: .topLeading) {
                     if let at {
                         UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4).fill(ok.track)
-                            .frame(width: step, height: proxy.size.height - Self.axis + 10)
-                            .offset(x: CGFloat(at) * step, y: -10)
+                            .frame(width: step, height: proxy.size.height - axisHeight + zoom(10))
+                            .offset(x: CGFloat(at) * step, y: zoom(-10))
                     }
-                    VStack(spacing: Self.gap) {
+                    VStack(spacing: gap) {
                         ForEach(Array(year.sources.enumerated()), id: \.element.id) { index, source in
                             lane(source, table[index], peaks[index], scale, at, step)
                                 .frame(height: heights[index])
                                 .opacity(solo == nil || solo == source.id ? 1 : 0.32)
                         }
                     }
-                    axis(at, step).offset(y: proxy.size.height - Self.axis)
+                    axis(at, step).offset(y: proxy.size.height - axisHeight)
                     Color.clear.contentShape(Rectangle())
                         .onContinuousHover { phase in
                             if case .active(let point) = phase { hover(columns[index(point.x, step)]) } else { hover(nil) }
@@ -360,7 +368,7 @@ private struct UsageLanes: View {
                 }
             }
         }
-        .frame(height: heights.reduce(0, +) + CGFloat(max(0, heights.count - 1)) * Self.gap + Self.axis)
+        .frame(height: heights.reduce(0, +) + CGFloat(max(0, heights.count - 1)) * gap + axisHeight)
     }
 
     private func index(_ x: CGFloat, _ step: CGFloat) -> Int { min(columns.count - 1, max(0, Int(x / max(1, step)))) }
@@ -372,10 +380,10 @@ private struct UsageLanes: View {
     }
 
     /// Pontos por token: o maior que ainda cabe na altura da tela.
-    static func scale(_ peaks: [Double]) -> Double {
+    static func scale(_ peaks: [Double], _ zoom: Zoom) -> Double {
         guard let top = peaks.max(), top > 0 else { return 0 }
-        let room = max(194, Double(peaks.count) * 40), least = Double(shortest)
-        var low = 0.0, high = 400 / top
+        let room = max(194, Double(peaks.count) * 40) * zoom.factor, least = Double(zoom(shortest))
+        var low = 0.0, high = 400 * zoom.factor / top
         for _ in 0..<40 {
             let middle = (low + high) / 2
             if peaks.reduce(0, { $0 + max(least, $1 * middle) }) > room { high = middle } else { low = middle }
@@ -386,27 +394,27 @@ private struct UsageLanes: View {
     private func name(_ source: UsageYear.Source, _ tokens: Int) -> some View {
         let isOn = solo == source.id
         return Button { solo = isOn ? nil : source.id } label: {
-            HStack(spacing: 11) {
+            HStack(spacing: zoom(11)) {
                 MarkView(mark: source.mark, size: 20, color: appModel.tone(source.id, ok).mark)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(source.name).font(OkFont.text(13.5, 560)).lineLimit(1).truncationMode(.middle)
+                    Text(source.name).font(OkFont.text(13.5, 560)).inOneLine()
                     Text(tokens == 0 ? L("nada") : words.short(tokens)).font(OkFont.text(12.5)).foregroundStyle(ok.ink2).lineLimit(1)
                 }
             }
-            .padding(.leading, 10)
-            .padding(.trailing, 13)
-            .frame(height: 40)
+            .padding(.leading, zoom(10))
+            .padding(.trailing, zoom(13))
+            .frame(height: zoom(40))
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(isOn ? ok.raise : .clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .offset(x: -10, y: 3)
+        .offset(x: zoom(-10), y: zoom(3))
         .opacity(solo == nil || isOn ? 1 : 0.32)
         .accessibilityHint(isOn ? L("Ver todos") : L("Ver só este"))
     }
 
     private func lane(_ source: UsageYear.Source, _ values: [Int], _ peak: Double, _ scale: Double, _ at: Int?, _ step: CGFloat) -> some View {
-        let tone = appModel.accountTone(source.id, dark: ok.isDark), width = min(22, step * (columns.count > 40 ? 0.56 : columns.count > 20 ? 0.4 : 0.3))
+        let tone = appModel.accountTone(source.id, dark: ok.isDark), width = min(zoom(22), step * (columns.count > 40 ? 0.56 : columns.count > 20 ? 0.4 : 0.3))
         // O número fica no dia escolhido; sem escolha, no maior.
         let labelled = at ?? values.indices.max { values[$0] < values[$1] || (values[$0] == values[$1] && $0 > $1) } ?? 0
         return ZStack(alignment: .bottomLeading) {
@@ -426,9 +434,9 @@ private struct UsageLanes: View {
                     .alignmentGuide(.leading) { d in
                         // Na ponta direita o texto fica para dentro.
                         let center = (CGFloat(labelled) + 0.5) * step
-                        return (CGFloat(labelled) + 0.5) / CGFloat(columns.count) > 0.97 ? d.width - 11 - center : d.width / 2 - center
+                        return (CGFloat(labelled) + 0.5) / CGFloat(columns.count) > 0.97 ? d.width - zoom(11) - center : d.width / 2 - center
                     }
-                    .offset(y: -(Double(values[labelled]) * scale + 4))
+                    .offset(y: -(Double(values[labelled]) * scale + zoom(4)))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
@@ -441,24 +449,24 @@ private struct UsageLanes: View {
             Color.clear
             ForEach(labels.sorted { $0.key < $1.key }, id: \.key) { index, label in
                 Text(label).font(OkFont.text(12)).foregroundStyle(ok.ink2).fixedSize()
-                    .position(x: (CGFloat(index) + 0.5) * step, y: 15)
+                    .position(x: (CGFloat(index) + 0.5) * step, y: zoom(15))
                     .opacity(at.map { abs(CGFloat($0 - index)) < near } == true ? 0 : 1)
             }
             if let at, let focus {
                 let place = (CGFloat(at) + 0.5) / CGFloat(columns.count)
                 Text(words.label(focus)).font(OkFont.text(12, 580)).fixedSize()
-                    .padding(.horizontal, 8)
-                    .frame(height: 21)
+                    .padding(.horizontal, zoom(8))
+                    .frame(height: zoom(21))
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(ok.raise2))
                     .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(ok.edge, lineWidth: 0.5))
                     .alignmentGuide(.leading) { d in
                         let center = (CGFloat(at) + 0.5) * step
-                        return (place < 0.05 ? 22 : place > 0.95 ? d.width - 22 : d.width / 2) - center
+                        return (place < 0.05 ? zoom(22) : place > 0.95 ? d.width - zoom(22) : d.width / 2) - center
                     }
-                    .offset(y: 3)
+                    .offset(y: zoom(3))
             }
         }
-        .frame(height: Self.axis)
+        .frame(height: zoom(Self.axis))
         .accessibilityHidden(true)
     }
 
@@ -485,22 +493,23 @@ private struct UsageCalendar: View {
     let pick: (Range<Int>) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @FocusState private var isFocused: Bool
 
     var body: some View {
         let days = year.days(of: one?.id), best = year.biggest(5, of: one?.id)
-        VStack(alignment: .leading, spacing: 24) {
-            HStack(alignment: .firstTextBaseline, spacing: 18) {
+        VStack(alignment: .leading, spacing: zoom(24)) {
+            HStack(alignment: .firstTextBaseline, spacing: zoom(18)) {
                 Text(best.first.map { words.biggestDay($0, of: one?.name) } ?? "").okTitle(18).lineLimit(1).minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Text(words.streak(year.streak(of: one?.id))).foregroundStyle(ok.ink2).fixedSize()
-                HStack(spacing: 4) {
-                    Text(L("menos")).padding(.trailing, 3)
+                HStack(spacing: zoom(4)) {
+                    Text(L("menos")).padding(.trailing, zoom(3))
                     ForEach([0, 13, 30, 55, 100], id: \.self) { level in
-                        RoundedRectangle(cornerRadius: 2.5).fill(level == 0 ? ok.well : ok.ink.opacity(Double(level) / 100)).frame(width: 11, height: 11)
+                        RoundedRectangle(cornerRadius: 2.5).fill(level == 0 ? ok.well : ok.ink.opacity(Double(level) / 100)).frame(width: zoom(11), height: zoom(11))
                     }
-                    Text(L("mais")).padding(.leading, 3)
+                    Text(L("mais")).padding(.leading, zoom(3))
                 }
                 .foregroundStyle(ok.ink2)
                 .fixedSize()
@@ -512,21 +521,21 @@ private struct UsageCalendar: View {
     }
 
     private func grid(_ days: [Int], _ best: [Int]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: zoom(4)) {
             HStack(spacing: 0) {
                 GeometryReader { proxy in
                     ForEach([1, 3, 5], id: \.self) { row in
                         Text(words.rowName(row)).font(OkFont.text(11.5)).foregroundStyle(ok.ink3).fixedSize()
                             .frame(maxHeight: .infinity)
-                            .frame(height: 14)
-                            .offset(y: (CGFloat(row) + 0.5) / 7 * proxy.size.height - 7)
+                            .frame(height: zoom(14))
+                            .offset(y: (CGFloat(row) + 0.5) / 7 * proxy.size.height - zoom(14) / 2)
                     }
                 }
-                .frame(width: Self.side)
+                .frame(width: zoom(Self.side))
                 .accessibilityHidden(true)
                 cells(days, best)
             }
-            months.padding(.leading, Self.side)
+            months.padding(.leading, zoom(Self.side))
         }
     }
 
@@ -535,7 +544,7 @@ private struct UsageCalendar: View {
         let single = focus.flatMap { $0.count == 1 ? $0.lowerBound : nil }, ring = focus == nil ? best.first : single
         // A etiqueta segue o mouse aqui dentro; sem ele, fica no dia escolhido ou no maior.
         let tip = hovered == nil ? (pin.flatMap { $0.count == 1 ? $0.lowerBound : nil } ?? best.first) : hovered?.onCalendar == true ? hovered?.span.lowerBound : nil
-        return YearCells(colors: colors, lead: year.lead, best: best, lit: focus.flatMap { $0.count > 1 ? $0 : nil })
+        return YearCells(colors: colors, lead: year.lead, best: best, lit: focus.flatMap { $0.count > 1 ? $0 : nil }, zoom: zoom)
             .equatable()
             .aspectRatio(53.0 / 7.0, contentMode: .fit)
             .overlay {
@@ -556,7 +565,7 @@ private struct UsageCalendar: View {
                             .offset(x: CGFloat(cell.column) * size.width - 1, y: CGFloat(cell.row) * size.height - 1)
                             .allowsHitTesting(false)
                     }
-                    if let tip { DayTip(date: words.date(tip), tokens: days[tip], words: words, parts: parts(tip)).placed(at: tip, year, size) }
+                    if let tip { DayTip(date: words.date(tip), tokens: days[tip], words: words, parts: parts(tip)).placed(at: tip, year, size, zoom) }
                 }
             }
             .focusable()
@@ -577,7 +586,7 @@ private struct UsageCalendar: View {
                     .offset(x: CGFloat(year.cell(day).column) / 53 * proxy.size.width + 2)
             }
         }
-        .frame(height: 16)
+        .frame(height: zoom(16))
         .accessibilityHidden(true)
     }
 
@@ -621,6 +630,7 @@ private struct YearCells: View, Equatable {
     let best: [Int]
     /// Com uma semana escolhida, os outros dias apagam.
     let lit: Range<Int>?
+    let zoom: Zoom
 
     var body: some View {
         Canvas { context, size in
@@ -629,8 +639,8 @@ private struct YearCells: View, Equatable {
                 let rect = CGRect(x: CGFloat((day + lead) / 7) * w, y: CGFloat((day + lead) % 7) * h, width: w, height: h).insetBy(dx: 1.6, dy: 1.6)
                 context.fill(RoundedRectangle(cornerRadius: 3, style: .continuous).path(in: rect),
                              with: .color(color.opacity(lit.map { $0.contains(day) } ?? true ? 1 : 0.25)))
-                if w > 15, let rank = best.firstIndex(of: day) {
-                    context.draw(Text(verbatim: "\(rank + 1)").font(OkFont.text(10.5, 700)).foregroundStyle(Color(hex: 0x14161A)), at: CGPoint(x: rect.midX, y: rect.midY))
+                if w > zoom(15), let rank = best.firstIndex(of: day) {
+                    context.draw(Text(verbatim: "\(rank + 1)").font(OkFont.text(10.5, 700).at(zoom)).foregroundStyle(Color(hex: 0x14161A)), at: CGPoint(x: rect.midX, y: rect.midY))
                 }
             }
         }
@@ -645,10 +655,11 @@ private struct DayTip: View {
     let parts: [ThinBar.Part]
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: zoom(5)) {
+            HStack(spacing: zoom(14)) {
                 Text(date).foregroundStyle(ok.ink2)
                 Spacer(minLength: 0)
                 Text(tokens == 0 ? L("sem uso") : words.short(tokens)).font(OkFont.text(12, 600))
@@ -658,23 +669,23 @@ private struct DayTip: View {
             if parts.filter({ $0.value > 0 }).count > 1 { ThinBar(parts: parts, height: 3, gap: 1.5, radius: 1) }
         }
         .fixedSize()
-        .padding(.horizontal, 9)
-        .padding(.top, 5)
-        .padding(.bottom, 6)
+        .padding(.horizontal, zoom(9))
+        .padding(.top, zoom(5))
+        .padding(.bottom, zoom(6))
         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(ok.tip).shadow(color: .black.opacity(0.3), radius: 10, y: 6))
         .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(ok.edge, lineWidth: 0.5))
         .accessibilityHidden(true)
     }
 
     /// Em cima do quadrado do dia, para dentro nas pontas.
-    func placed(at day: Int, _ year: UsageYear, _ size: CGSize) -> some View {
+    func placed(at day: Int, _ year: UsageYear, _ size: CGSize, _ zoom: Zoom) -> some View {
         let cell = year.cell(day), center = (CGFloat(cell.column) + 0.5) * size.width, place = (CGFloat(cell.column) + 0.5) / 53
         return ZStack(alignment: .bottomLeading) {
             Color.clear
-            alignmentGuide(.leading) { d in (place < 0.08 ? 16 : place > 0.92 ? d.width - 16 : d.width / 2) - center }
+            alignmentGuide(.leading) { d in (place < 0.08 ? zoom(16) : place > 0.92 ? d.width - zoom(16) : d.width / 2) - center }
         }
         .frame(height: 0, alignment: .bottomLeading)
-        .offset(y: (CGFloat(cell.row) + 0.5) * size.height - 14)
+        .offset(y: (CGFloat(cell.row) + 0.5) * size.height - zoom(14))
         .allowsHitTesting(false)
     }
 }
@@ -693,26 +704,27 @@ private struct UsagePortraits: View {
     let pick: (Range<Int>) -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 34) { portraits }
-            LazyVGrid(columns: [GridItem(.flexible(minimum: 214), spacing: 34, alignment: .top), GridItem(.flexible(minimum: 214), alignment: .top)], spacing: 24) { portraits }
+            HStack(alignment: .top, spacing: zoom(34)) { portraits }
+            LazyVGrid(columns: [GridItem(.flexible(minimum: zoom(214)), spacing: zoom(34), alignment: .top), GridItem(.flexible(minimum: zoom(214)), alignment: .top)], spacing: zoom(24)) { portraits }
         }
     }
 
     @ViewBuilder
     private var portraits: some View {
-        week.frame(minWidth: 214, maxWidth: .infinity, alignment: .topLeading)
-        biggest.frame(minWidth: 214, maxWidth: .infinity, alignment: .topLeading)
+        week.frame(minWidth: zoom(214), maxWidth: .infinity, alignment: .topLeading)
+        biggest.frame(minWidth: zoom(214), maxWidth: .infinity, alignment: .topLeading)
         let paid = year.sources.filter { ($0.cost?.amountUSD ?? 0) > 0 && (one == nil || one?.id == $0.id) }
-        if !paid.isEmpty { cost(paid).frame(minWidth: 214, maxWidth: .infinity, alignment: .topLeading) }
+        if !paid.isEmpty { cost(paid).frame(minWidth: zoom(214), maxWidth: .infinity, alignment: .topLeading) }
         if let source = one ?? year.sources.first(where: { !$0.models.isEmpty }) {
             let models = year.models(span, of: source.id)
             if !models.isEmpty {
-                self.models(source, models).frame(minWidth: 214, maxWidth: .infinity, alignment: .topLeading)
+                self.models(source, models).frame(minWidth: zoom(214), maxWidth: .infinity, alignment: .topLeading)
             } else if one != nil {
-                usual(source).frame(minWidth: 214, maxWidth: .infinity, alignment: .topLeading)
+                usual(source).frame(minWidth: zoom(214), maxWidth: .infinity, alignment: .topLeading)
             }
         }
     }
@@ -723,23 +735,23 @@ private struct UsagePortraits: View {
 
     private var week: some View {
         let averages = year.weekdays(span, of: one?.id), top = averages.max() ?? 0, best = averages.firstIndex(of: top) ?? 0
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: zoom(10)) {
             title(words.strongest(best, of: one?.name))
-            HStack(alignment: .bottom, spacing: 4) {
+            HStack(alignment: .bottom, spacing: zoom(4)) {
                 ForEach(0..<7, id: \.self) { day in
                     VStack(spacing: 0) {
                         Text(day == best ? words.short(Int(averages[day])) : " ").font(OkFont.text(11.5, 590)).fixedSize()
                         UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2)
                             .fill(day == best ? one.map { appModel.tone($0.id, ok).strong } ?? ok.ink : ok.pick2)
-                            .frame(width: 13, height: max(3, averages[day] / max(1, top) * 58))
+                            .frame(width: zoom(13), height: max(3, averages[day] / max(1, top) * zoom(58)))
                         Text(words.weekdayName(day)).font(OkFont.text(11.5, day == best ? 600 : 400)).foregroundStyle(day == best ? ok.ink : ok.ink2)
-                            .fixedSize().padding(.top, 5)
+                            .fixedSize().padding(.top, zoom(5))
                     }
-                    .frame(maxWidth: 34)
+                    .frame(maxWidth: zoom(34))
                     .help(LF("%@: %@ por dia", words.weekdayName(day, long: true), words.short(Int(averages[day]))))
                 }
             }
-            .frame(height: 92, alignment: .bottom)
+            .frame(height: zoom(92), alignment: .bottom)
             .accessibilityElement()
             .accessibilityLabel((0..<7).map { "\(words.weekdayName($0, long: true)): \(words.short(Int(averages[$0])))" }.joined(separator: ", "))
         }
@@ -747,8 +759,8 @@ private struct UsagePortraits: View {
 
     private var biggest: some View {
         let days = year.days(of: one?.id), best = year.biggest(5, of: one?.id), top = Double(best.first.map { days[$0] } ?? 1)
-        let dateWidth = TopDay.dateWidth(best.map(words.date))
-        return VStack(alignment: .leading, spacing: 9) {
+        let dateWidth = TopDay.dateWidth(best.map(words.date), zoom)
+        return VStack(alignment: .leading, spacing: zoom(9)) {
             title(one.map { LF("Os maiores dias do %@.", $0.name) } ?? L("Os cinco maiores dias."))
             VStack(spacing: 0) {
                 ForEach(Array(best.enumerated()), id: \.element) { rank, day in
@@ -757,7 +769,7 @@ private struct UsagePortraits: View {
                            hover: { hover($0 ? day : nil) }, pick: { pick(day..<day + 1) })
                 }
             }
-            .padding(.horizontal, -7)
+            .padding(.horizontal, zoom(-7))
         }
     }
 
@@ -768,10 +780,10 @@ private struct UsagePortraits: View {
         return VStack(alignment: .leading, spacing: 0) {
             title(LF("Pagando por uso, seriam %@.", MoneyText.short(total)))
             ThinBar(parts: paid.map { .init(color: appModel.tone($0.id, ok).strong, value: (($0.cost?.amountUSD ?? 0) as NSDecimalNumber).doubleValue) }, height: 10, gap: 2, radius: 2)
-                .padding(.top, 14)
-            FlowRow(spacing: 12, lineSpacing: 5) {
+                .padding(.top, zoom(14))
+            FlowRow(spacing: zoom(12), lineSpacing: zoom(5)) {
                 ForEach(paid) { source in
-                    HStack(spacing: 5) {
+                    HStack(spacing: zoom(5)) {
                         MarkView(mark: source.mark, size: 13, color: appModel.tone(source.id, ok).mark)
                         Text(MoneyText.short(source.cost?.amountUSD ?? 0)).font(OkFont.text(12.5, 550))
                     }
@@ -780,10 +792,10 @@ private struct UsagePortraits: View {
                     .accessibilityLabel("\(source.name), \(MoneyText.short(source.cost?.amountUSD ?? 0))")
                 }
             }
-            .padding(.top, 10)
+            .padding(.top, zoom(10))
             Text(cycles.isEmpty ? L("Preço de API em 30 dias, só de quem informa.")
                  : cycles.count == paid.count ? L("O que o provedor mediu no ciclo atual.") : LF("Preço de API em 30 dias, só de quem informa. No %@, o ciclo atual.", AppLanguage.current.list(cycles)))
-                .font(OkFont.text(12.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                .font(OkFont.text(12.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true).padding(.top, zoom(8))
         }
     }
 
@@ -794,10 +806,10 @@ private struct UsagePortraits: View {
         func color(_ index: Int) -> Color { Color(usage: tone.strong.mixed([1, 0.48, 0.12][min(index, 2)], with: tone.deep)) }
         return VStack(alignment: .leading, spacing: 0) {
             title(LF("%d%% do %@ foi %@.", percent(models[0].tokens), source.name, models[0].name))
-            ThinBar(parts: models.enumerated().map { .init(color: color($0), value: Double($1.tokens)) }, height: 10, gap: 2, radius: 2).padding(.top, 14)
-            FlowRow(spacing: 12, lineSpacing: 5) {
+            ThinBar(parts: models.enumerated().map { .init(color: color($0), value: Double($1.tokens)) }, height: 10, gap: 2, radius: 2).padding(.top, zoom(14))
+            FlowRow(spacing: zoom(12), lineSpacing: zoom(5)) {
                 ForEach(models.prefix(5), id: \.name) { model in
-                    HStack(spacing: 4) {
+                    HStack(spacing: zoom(4)) {
                         Text(model.name).font(OkFont.text(12.5, 570))
                         Text(verbatim: percent(model.tokens) == 0 ? "<1%" : "\(percent(model.tokens))%").font(OkFont.text(12.5)).foregroundStyle(ok.ink2)
                     }
@@ -805,7 +817,7 @@ private struct UsagePortraits: View {
                     .accessibilityElement(children: .combine)
                 }
             }
-            .padding(.top, 10)
+            .padding(.top, zoom(10))
         }
     }
 
@@ -816,10 +828,10 @@ private struct UsagePortraits: View {
             GeometryReader { proxy in
                 RoundedRectangle(cornerRadius: 3).fill(tone.strong).frame(width: max(2, proxy.size.width * mean / max(1, top)))
             }
-            .frame(height: 10).padding(.top, 14)
-            RoundedRectangle(cornerRadius: 2).fill(tone.deep).frame(height: 5).padding(.top, 4)
+            .frame(height: zoom(10)).padding(.top, zoom(14))
+            RoundedRectangle(cornerRadius: 2).fill(tone.deep).frame(height: zoom(5)).padding(.top, zoom(4))
             Text(LF("O recorde, no mesmo traço, foi %@.", words.short(Int(top)))).font(OkFont.text(12.5)).foregroundStyle(ok.ink2)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 9)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, zoom(9))
         }
     }
 }
@@ -836,21 +848,22 @@ struct TopDay: View {
     let pick: () -> Void
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var isHovering = false
 
     var body: some View {
         Button(action: pick) {
-            HStack(spacing: 8) {
-                Text(verbatim: "\(rank)").foregroundStyle(ok.ink3).frame(width: 10, alignment: .leading)
+            HStack(spacing: zoom(8)) {
+                Text(verbatim: "\(rank)").foregroundStyle(ok.ink3).frame(width: zoom(10), alignment: .leading)
                 Text(date).fixedSize().frame(width: dateWidth, alignment: .leading)
                 GeometryReader { proxy in
                     ThinBar(parts: parts, height: 5, gap: 1.5).frame(width: proxy.size.width * share).frame(maxHeight: .infinity)
                 }
-                Text(tokens).font(OkFont.text(12.5, 570)).fixedSize().frame(width: 46, alignment: .trailing)
+                Text(tokens).font(OkFont.text(12.5, 570)).fixedSize().frame(width: zoom(46), alignment: .trailing)
             }
             .font(OkFont.text(12.5))
-            .padding(.horizontal, 7)
-            .frame(height: 19)
+            .padding(.horizontal, zoom(7))
+            .frame(height: zoom(19))
             .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(isHovering || isOn ? ok.track : .clear))
             .contentShape(Rectangle())
         }
@@ -864,5 +877,5 @@ struct TopDay: View {
     }
 
     /// "dom, 30 de ago" é mais larga que o lugar de sempre.
-    static func dateWidth(_ dates: [String]) -> CGFloat { dates.reduce(84) { max($0, OkFont.width(of: $1, 12.5)) } }
+    static func dateWidth(_ dates: [String], _ zoom: Zoom = Zoom()) -> CGFloat { dates.reduce(zoom(84)) { max($0, OkFont.width(of: $1, 12.5, zoom)) } }
 }

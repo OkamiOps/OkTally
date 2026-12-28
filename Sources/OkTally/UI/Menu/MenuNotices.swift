@@ -14,11 +14,12 @@ struct MenuNotices: View {
 private struct NoticeCard<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         content
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(.horizontal, zoom(24))
+            .padding(.vertical, zoom(16))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ok.raise)
             .overlay(alignment: .bottom) { Rule() }
@@ -28,11 +29,12 @@ private struct NoticeCard<Content: View>: View {
 private struct UpdatedCard: View {
     @ObservedObject var updates: UpdateController
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         if let version = updates.justUpdatedTo {
             NoticeCard {
-                VStack(alignment: .leading, spacing: 7) {
+                VStack(alignment: .leading, spacing: zoom(7)) {
                     HStack {
                         Text(LF("Atualizado para a %@", version)).okTitle(15.5)
                         Spacer()
@@ -50,12 +52,13 @@ private struct UpdatedCard: View {
 private struct LoginItemCard: View {
     @ObservedObject var loginItem: LoginItemController
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         if loginItem.isAsking {
             NoticeCard {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: zoom(14)) {
+                    VStack(alignment: .leading, spacing: zoom(2)) {
                         Text(L("Abrir o OkTally junto com o Mac?")).font(OkFont.text(13.5, 570))
                         Text(L("Fechado, ele não guarda seu histórico nem avisa quando uma cota está acabando."))
                             .font(OkFont.text(12.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)

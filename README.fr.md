@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-934%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
+[![Tests](https://img.shields.io/badge/tests-945%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
 [![No telemetry](https://img.shields.io/badge/t%C3%A9l%C3%A9m%C3%A9trie-aucune-success?style=flat)](#confidentialit%C3%A9)
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Português (BR)](README.pt-BR.md)
@@ -54,6 +54,7 @@ Faites glisser **now** pour voir n'importe quel moment à venir.
 | 📋 | **Menu** | À un clic : le graphique d'un compte et une colonne pour chacun, avec la session de 5 heures quand c'est elle qui vous freine |
 | ↕️ | **Un seul ordre partout** | Faites glisser un compte sur l'île, dans le menu ou dans la fenêtre, et tout suit |
 | 🎨 | **Une couleur qui a un sens** | À qui est le quota, dans une couleur que vous pouvez changer, ou ce qu'il reste, sur une échelle que vous définissez |
+| 🔎 | **Une taille par écran** | Quatre tailles de texte, une pour l'écran du Mac et une autre pour le moniteur. La fenêtre, le menu et l'île suivent |
 | 📊 | **Usage** | Tokens par jour de Claude Code, Codex, Cursor, Devin et OpenCode, un calendrier de l'année, vos plus gros jours et le prix au tarif API, conservés pour de bon |
 | 🔔 | **Six alertes** | Ne tiendra pas jusqu'au renouvellement, presque épuisé, de retour, bientôt perdu, solde bas, session expirée. Chacune a son interrupteur, et un compte peut être mis en sourdine |
 | 🤖 | **Quotas pour vos agents** | **Settings → Show quotas to agents** installe un petit skill pour Claude Code et Codex, qui vérifient alors ce qu'il reste avant de choisir un modèle. Rien à copier, `CLAUDE.md` et `AGENTS.md` ne sont pas touchés. Les autres agents et scripts lancent `/Applications/OkTally.app/Contents/Helpers/oktally` |
@@ -163,7 +164,7 @@ bash Scripts/build_app.sh    # construit .build/OkTally.app
 ## Développement
 
 ```bash
-swift test    # 934 tests unitaires
+swift test    # 945 tests unitaires
 ```
 
 Chaque fournisseur est un plugin derrière un unique protocole `UsageProvider` et normalise ses données dans un modèle `QuotaShape`, si bien que l'UI n'a jamais à traiter un vendeur comme un cas particulier. Les documents de conception vivent dans `docs/superpowers/`.

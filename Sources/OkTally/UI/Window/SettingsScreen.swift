@@ -6,28 +6,30 @@ struct SettingsScreen: View {
     @ObservedObject var router: WindowRouter
     let moment: Moment
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ScreenTitle(title).padding(.horizontal, 10)
+        VStack(alignment: .leading, spacing: zoom(14)) {
+            ScreenTitle(title).padding(.horizontal, zoom(10))
             GeometryReader { proxy in
                 // Numa janela estreita a prévia dos avisos sai primeiro.
-                let showsPreview = proxy.size.width > 1010
-                HStack(alignment: .top, spacing: 34) {
+                let showsPreview = proxy.size.width > zoom(1010)
+                HStack(alignment: .top, spacing: zoom(34)) {
                     ScrollView(showsIndicators: false) {
-                        HStack(alignment: .top, spacing: 54) {
+                        HStack(alignment: .top, spacing: zoom(54)) {
                             AlertsColumn(appModel: appModel, alerts: appModel.alerts).frame(maxWidth: .infinity)
                             LookColumn(appModel: appModel, router: router, moment: moment).frame(maxWidth: .infinity)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.bottom, 10)
+                        .padding(.horizontal, zoom(10))
+                        .padding(.bottom, zoom(10))
                     }
-                    if showsPreview { NoticePreview(appModel: appModel, alerts: appModel.alerts, moment: moment).frame(width: min(400, proxy.size.width * 0.29)) }
+                    if showsPreview { NoticePreview(appModel: appModel, alerts: appModel.alerts, moment: moment).frame(width: min(zoom(400), proxy.size.width * 0.29)) }
                 }
             }
         }
-        .padding(.top, 10)
-        .padding(.horizontal, 22)
-        .padding(.bottom, 22)
+        .padding(.top, zoom(10))
+        .padding(.horizontal, zoom(22))
+        .padding(.bottom, zoom(22))
     }
 
     private var title: String {
@@ -48,15 +50,16 @@ private struct AlertsColumn: View {
     @ObservedObject var alerts: AlertSettings
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         VStack(spacing: 0) {
             row(.pace, L("Quando uma cota não for chegar até a renovação"), L("Uma vez por cota, com a hora em que acaba"))
-            row(.low, L("Quando restar pouco"), L("Arraste os dois cortes"), below: { CutSlider(alerts: alerts).padding(.top, 14).opacity(alerts.isOn.contains(.low) ? 1 : 0.5) })
+            row(.low, L("Quando restar pouco"), L("Arraste os dois cortes"), below: { CutSlider(alerts: alerts).padding(.top, zoom(14)).opacity(alerts.isOn.contains(.low) ? 1 : 0.5) })
             row(.back, L("Quando uma cota voltar"), L("Bom para quem está esperando a sessão de 5 h"))
             row(.spare, L("Quando for sobrar cota sem uso"), L("12 horas antes de renovar"))
             row(.balance, LF("Quando um saldo ficar abaixo de %@", MoneyText.short(Decimal(alerts.lowBalance))), balanceNote, trailing: {
-                HStack(spacing: 4) {
+                HStack(spacing: zoom(4)) {
                     OkButton(title: "–", height: 26, padding: 9) { alerts.lowBalance = Self.step(alerts.lowBalance, -1) }.disabled(alerts.lowBalance <= 1).accessibilityLabel(L("Diminuir"))
                     OkButton(title: "+", height: 26, padding: 9) { alerts.lowBalance = Self.step(alerts.lowBalance, 1) }.accessibilityLabel(L("Aumentar"))
                 }
@@ -80,7 +83,7 @@ private struct AlertsColumn: View {
                      @ViewBuilder below: () -> some View = { EmptyView() }) -> some View {
         let isOn = alerts.isOn.contains(kind)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 18) {
+            HStack(spacing: zoom(18)) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(OkFont.text(14, 560)).fixedSize(horizontal: false, vertical: true)
                     Text(note).font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
@@ -92,7 +95,7 @@ private struct AlertsColumn: View {
             }
             below()
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, zoom(12))
         .overlay(alignment: .bottom) { Rule() }
     }
 }
@@ -104,10 +107,11 @@ private struct CutSlider: View {
     @ObservedObject var alerts: AlertSettings
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var held: Cut?
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: zoom(4)) {
             GeometryReader { proxy in
                 let unit = proxy.size.width / 100, first = CGFloat(alerts.cuts.first) * unit, last = CGFloat(alerts.cuts.last) * unit
                 ZStack(alignment: .leading) {
@@ -116,7 +120,7 @@ private struct CutSlider: View {
                         Hatch(spacing: 6).background(ok.bg).frame(width: max(0, first - last)).offset(x: last)
                         ok.alarmColor.frame(width: last)
                     }
-                    .frame(height: 20)
+                    .frame(height: zoom(20))
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
                     handle(last, L("Segundo aviso"), alerts.cuts.last) { alerts.setLastCut(alerts.cuts.last + $0) }
                     handle(first, L("Primeiro aviso"), alerts.cuts.first) { alerts.setFirstCut(alerts.cuts.first + $0) }
@@ -128,7 +132,7 @@ private struct CutSlider: View {
                     if held == .last { alerts.setLastCut(value) } else { alerts.setFirstCut(value) }
                 }.onEnded { _ in held = nil })
             }
-            .frame(height: 30)
+            .frame(height: zoom(30))
             GeometryReader { proxy in
                 let unit = proxy.size.width / 100, close = alerts.cuts.last < 7
                 label("0", 1, .leading, isStrong: false).opacity(close ? 0 : 1)
@@ -136,17 +140,17 @@ private struct CutSlider: View {
                 label("\(alerts.cuts.first)%", CGFloat(alerts.cuts.first) * unit, .center)
                 label(L("100% cheia"), proxy.size.width, .trailing, isStrong: false).opacity(alerts.cuts.first > 72 ? 0 : 1)
             }
-            .frame(height: 18)
+            .frame(height: zoom(18))
             .accessibilityHidden(true)
         }
     }
 
     private func handle(_ x: CGFloat, _ label: String, _ value: Int, _ change: @escaping (Int) -> Void) -> some View {
         RoundedRectangle(cornerRadius: 3, style: .continuous).fill(ok.solid)
-            .frame(width: 9, height: 30)
-            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(ok.bg).padding(-2))
+            .frame(width: zoom(9), height: zoom(30))
+            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(ok.bg).padding(zoom(-2)))
             .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
-            .offset(x: x - 4.5)
+            .offset(x: x - zoom(9) / 2)
             .pointerStyle(.frameResize(position: .trailing))
             .accessibilityElement()
             .accessibilityLabel(label)
@@ -171,12 +175,13 @@ private struct SettingRow<Control: View, Extra: View>: View {
     @ViewBuilder let extra: Extra
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: zoom(10)) {
             Group {
                 if let note {
-                    HStack(spacing: 18) {
+                    HStack(spacing: zoom(18)) {
                         VStack(alignment: .leading, spacing: 1) {
                             name
                             Text(note).font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
@@ -186,22 +191,22 @@ private struct SettingRow<Control: View, Extra: View>: View {
                     }
                 } else {
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 18) {
+                        HStack(spacing: zoom(18)) {
                             name
                             Spacer(minLength: 0)
                             control.fixedSize()
                         }
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: zoom(10)) {
                             name
                             control
                         }
                     }
                 }
             }
-            .frame(minHeight: 36)
+            .frame(minHeight: zoom(36))
             extra
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, zoom(10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .bottom) { Rule() }
     }
@@ -219,6 +224,7 @@ private struct LookColumn: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let display = appModel.display
@@ -227,13 +233,14 @@ private struct LookColumn: View {
                 OkSegmented(label: L("Tema"), options: [.init(Display.Theme.automatic, L("Igual ao Mac")), .init(.dark, L("Escuro")), .init(.light, L("Claro"))],
                             selection: display.theme, height: 26, padding: 12, size: 13, radius: 9) { display.theme = $0 }
             }
+            TextSizeRow(display: display)
             SettingRow(title: L("A cor das barras mostra")) {
                 OkSegmented(label: L("A cor das barras mostra"), options: [.init(Display.ColorsBy.account, L("De quem é")), .init(.left, L("Quanto resta"))],
                             selection: display.colorsBy, height: 26, padding: 12, size: 13, radius: 9) { display.colorsBy = $0 }
             }
             if display.colorsBy == .account { accountColors } else { ScaleEditor(appModel: appModel) }
             SettingRow(title: L("Ordem das contas")) { EmptyView() } extra: {
-                SortTabs(appModel: appModel, padding: 7).padding(.leading, -9).padding(.top, -8)
+                SortTabs(appModel: appModel, padding: 7).padding(.leading, zoom(-9)).padding(.top, zoom(-8))
             }
             SettingRow(title: L("Ilha e barra de menu")) { OkButton(title: L("Escolher as contas"), icon: .island) { router.tab = .surfaces } }
             SettingRow(title: L("Idioma")) {
@@ -249,20 +256,20 @@ private struct LookColumn: View {
                 Spacer()
                 OkButton(title: L("Sair do OkTally")) { NSApp.terminate(nil) }
             }
-            .padding(.top, 14)
+            .padding(.top, zoom(14))
         }
     }
 
     private var accountColors: some View {
         let ids = appModel.lanes(now: moment.now).map(\.id).filter(appModel.isShown), isCustom = !appModel.display.paints.isEmpty
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: zoom(8)) {
             HStack {
                 Text(L("Cor de cada conta")).font(OkFont.text(14, 560))
                 Spacer()
                 if isCustom { OkButton(title: L("Voltar ao padrão"), height: 28, padding: 11, size: 12.5) { appModel.display.paints = [:] } }
             }
-            .frame(minHeight: 30)
-            FlowRow(spacing: 16, lineSpacing: 11) {
+            .frame(minHeight: zoom(30))
+            FlowRow(spacing: zoom(16), lineSpacing: zoom(11)) {
                 ForEach(ids, id: \.self) { id in
                     ColorDot(color: appModel.tone(id, ok).strong, label: appModel.accountName(id)) {
                         ColorPick.shared.open(appModel.accountTone(id, dark: true).strong) { appModel.display.paints[id] = .custom($0) }
@@ -270,9 +277,29 @@ private struct LookColumn: View {
                 }
             }
         }
-        .padding(.top, 12)
-        .padding(.bottom, 14)
+        .padding(.top, zoom(12))
+        .padding(.bottom, zoom(14))
         .overlay(alignment: .bottom) { Rule() }
+    }
+}
+
+/// O tamanho de tudo, na tela em que esta janela está.
+struct TextSizeRow: View {
+    @ObservedObject var display: Display
+
+    @Environment(\.screenKind) private var screen
+
+    var body: some View {
+        SettingRow(title: L("Tamanho do texto"), note: note) {
+            OkSegmented(label: L("Tamanho do texto"), options: zip(TextSize.allCases, [11, 13, 15, 18]).map { .init($0, "A", size: $1, spoken: $0.name) },
+                        selection: display.textSize(on: screen), height: 26, padding: 12, size: 15, radius: 9) { display.setTextSize($0, on: screen) }
+        }
+    }
+
+    /// Um Mac sem tela própria só tem monitores, e não há o que separar.
+    private var note: String? {
+        guard ScreenKind.macHasScreen else { return nil }
+        return screen == .mac ? L("Vale para a tela do Mac. O monitor tem o dele.") : L("Vale para o monitor. A tela do Mac tem o dela.")
     }
 }
 
@@ -281,43 +308,44 @@ private struct ScaleEditor: View {
     @ObservedObject var appModel: AppModel
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var held: UUID?
 
     var body: some View {
         let scale = appModel.usageColorScale
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: zoom(10)) {
+            HStack(spacing: zoom(8)) {
                 Text(L("Cor em cada nível")).font(OkFont.text(14, 560))
                 Spacer()
                 if scale != .standard { OkButton(title: L("Voltar ao padrão"), height: 28, padding: 11, size: 12.5) { appModel.usageColorScale = .standard } }
                 OkButton(title: L("Novo ponto"), icon: .plus, height: 28, padding: 11, size: 12.5) { appModel.usageColorScale = scale.addingStop() }
             }
-            .frame(minHeight: 30)
+            .frame(minHeight: zoom(30))
             GeometryReader { proxy in
                 let unit = proxy.size.width / 100
                 ZStack(alignment: .leading) {
                     LinearGradient(stops: stride(from: 0.0, through: 100, by: 2).map { .init(color: Color(usage: scale.color(atPercent: $0)), location: $0 / 100) }, startPoint: .leading, endPoint: .trailing)
-                        .frame(height: 12).clipShape(Capsule()).padding(.top, 5)
+                        .frame(height: zoom(12)).clipShape(Capsule()).padding(.top, zoom(5))
                         .frame(maxHeight: .infinity, alignment: .top)
                     ForEach(scale.stops) { stop in point(stop, unit, scale) }
                 }
             }
-            .frame(height: 44)
+            .frame(height: zoom(44))
             Text(L("Arraste um ponto para mudar o nível. Clique nele para trocar a cor, ou com o botão direito para tirá-lo."))
                 .font(OkFont.text(12.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 12)
-        .padding(.bottom, 14)
+        .padding(.top, zoom(12))
+        .padding(.bottom, zoom(14))
         .overlay(alignment: .bottom) { Rule() }
     }
 
     private func point(_ stop: UsageColorStop, _ unit: CGFloat, _ scale: UsageColorScale) -> some View {
         let recolor = { ColorPick.shared.open(stop.color) { appModel.usageColorScale = appModel.usageColorScale.replacingColor(id: stop.id, color: $0) } }
-        return VStack(spacing: 4) {
-            Circle().fill(Color(usage: stop.color)).overlay(Circle().strokeBorder(ok.isDark ? .white : ok.ink, lineWidth: 2)).frame(width: 22, height: 22)
+        return VStack(spacing: zoom(4)) {
+            Circle().fill(Color(usage: stop.color)).overlay(Circle().strokeBorder(ok.isDark ? .white : ok.ink, lineWidth: 2)).frame(width: zoom(22), height: zoom(22))
             Text(verbatim: "\(Int(stop.percent.rounded()))%").font(OkFont.text(12, held == stop.id ? 620 : 500)).fixedSize()
         }
-        .frame(width: 34)
+        .frame(width: zoom(34))
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onChanged { drag in
             guard abs(drag.translation.width) >= 3 || held == stop.id else { return }
@@ -332,7 +360,7 @@ private struct ScaleEditor: View {
             Button(L("Trocar a cor…"), action: recolor)
             Button(L("Tirar este ponto")) { appModel.usageColorScale = scale.removing(id: stop.id) }.disabled(scale.stops.count <= UsageColorScale.minimumStops)
         }
-        .offset(x: CGFloat(stop.percent) * unit - 17)
+        .offset(x: CGFloat(stop.percent) * unit - zoom(34) / 2)
         .zIndex(held == stop.id ? 1 : 0)
         .accessibilityElement(children: .combine)
         .accessibilityAdjustableAction { direction in
@@ -385,6 +413,7 @@ private struct UpdateRows: View {
     let moment: Moment
 
     @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
     @State private var showsNews = false
 
     var body: some View {
@@ -394,15 +423,15 @@ private struct UpdateRows: View {
         SettingRow(title: LF("Versão %@", updates.currentVersion)) { status } extra: {
             if case .failed(let failure) = updates.phase { Text(failure.message).font(OkFont.text(13)).foregroundStyle(ok.bad).fixedSize(horizontal: false, vertical: true) }
             Button { showsNews.toggle() } label: {
-                HStack(spacing: 5) {
+                HStack(spacing: zoom(5)) {
                     Text(L("O que mudou"))
                     IconView(icon: showsNews ? .up : .down, size: 11, weight: 2)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(.top, -10)
+            .buttonStyle(.plain).font(OkFont.text(13)).foregroundStyle(ok.ink2).padding(.top, zoom(-10))
             if showsNews {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: zoom(6)) {
                     ForEach(WhatsNew.lines, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
                 }
                 .font(OkFont.text(13)).foregroundStyle(ok.ink2)
@@ -412,11 +441,11 @@ private struct UpdateRows: View {
 
     @ViewBuilder
     private var status: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: zoom(10)) {
             switch updates.phase {
             case .idle:
                 if let last = updates.lastCheck {
-                    HStack(spacing: 6) {
+                    HStack(spacing: zoom(6)) {
                         IconView(icon: .check, size: 15, weight: 1.7)
                         Text(L("Em dia"))
                     }
@@ -429,7 +458,7 @@ private struct UpdateRows: View {
             case .available(let release): OkButton(title: LF("Atualizar para a %@", release.version), solid: true, action: updates.installNow)
             case .downloading(let release, let progress):
                 Text(release.map { LF("Baixando a %@", $0.version) } ?? L("Baixando…"))
-                ProgressView(value: progress).frame(width: 90)
+                ProgressView(value: progress).frame(width: zoom(90))
             case .ready(let release): OkButton(title: LF("Instalar a %@ agora", release.version), solid: true, action: updates.installNow)
             case .installing: Text(L("Reiniciando…"))
             case .failed: check
@@ -450,19 +479,21 @@ private struct NoticePreview: View {
     @ObservedObject var alerts: AlertSettings
     let moment: Moment
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
         let notices = samples
-        VStack(alignment: .leading, spacing: 9) {
-            Text(L("É assim que chega")).okTitle(15.5).padding(.horizontal, 4).padding(.bottom, 5).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: zoom(9)) {
+            Text(L("É assim que chega")).okTitle(15.5).padding(.horizontal, zoom(4)).padding(.bottom, zoom(5)).accessibilityAddTraits(.isHeader)
             ForEach(notices, id: \.kind) { notice in NoticeCardView(appModel: appModel, notice: notice).transition(.opacity.combined(with: .move(edge: .top))) }
             if notices.isEmpty {
-                Text(L("Com tudo desligado, você só descobre abrindo o menu.")).font(OkFont.text(14)).padding(6).fixedSize(horizontal: false, vertical: true)
+                Text(L("Com tudo desligado, você só descobre abrindo o menu.")).font(OkFont.text(14)).padding(zoom(6)).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .foregroundStyle(OkInk.dark.ink)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 18)
+        .padding(.horizontal, zoom(16))
+        .padding(.vertical, zoom(18))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Wallpaper(window: CGRect(x: 300, y: 330, width: 420, height: 780)))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -505,10 +536,12 @@ private struct NoticeCardView: View {
     @ObservedObject var appModel: AppModel
     let notice: Notice
 
+    @Environment(\.zoom) private var zoom
+
     private var ok: OkInk { .dark }
 
     var body: some View {
-        HStack(spacing: 13) {
+        HStack(spacing: zoom(13)) {
             MarkView(mark: AccountID.kind(of: notice.accountId).map(ProviderMark.init(kind:)) ?? .attention, size: 24, color: appModel.tone(notice.accountId, ok).mark)
                 .opacity(notice.kind == .signedOut ? 0.5 : 1)
             VStack(alignment: .leading, spacing: 1) {
@@ -517,8 +550,8 @@ private struct NoticeCardView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 11)
+        .padding(.horizontal, zoom(14))
+        .padding(.vertical, zoom(11))
         .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Color(hex: 0x22252A).opacity(0.9)))
         .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 1))
         .accessibilityElement(children: .combine)

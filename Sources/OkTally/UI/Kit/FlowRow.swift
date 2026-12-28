@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Itens em linha que passam para a linha de baixo quando não cabem.
 struct FlowRow: Layout {
-    var spacing: CGFloat = 8
-    var lineSpacing: CGFloat = 8
+    let spacing: CGFloat
+    let lineSpacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let places = place(subviews, width: proposal.width ?? .infinity)

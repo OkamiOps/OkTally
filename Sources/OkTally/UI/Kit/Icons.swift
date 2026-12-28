@@ -36,7 +36,10 @@ struct IconView: View {
     /// No quadro de 20.
     var weight: CGFloat = 1.5
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
+        let size = zoom(self.size)
         SVGShape(source: icon.rawValue)
             .stroke(style: StrokeStyle(lineWidth: weight * size / 20, lineCap: .round, lineJoin: .round))
             .overlay { if icon == .island { SVGShape(source: OkIcon.notch) } }
@@ -49,6 +52,8 @@ struct IconView: View {
 struct Grip: View {
     var height: CGFloat = 14
 
+    @Environment(\.zoom) private var zoom
+
     var body: some View {
         Canvas { context, size in
             let k = size.height / 14.5, r = 1.1 * k
@@ -58,7 +63,7 @@ struct Grip: View {
                 }
             }
         }
-        .frame(width: height * 0.62, height: height)
+        .frame(width: zoom(height) * 0.62, height: zoom(height))
         .accessibilityHidden(true)
     }
 }

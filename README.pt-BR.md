@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-934%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-945%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -54,6 +54,7 @@ Arraste o **agora** para ver qualquer momento à frente.
 | 📋 | **Menu** | A um clique: o gráfico de uma conta e uma coluna para cada, com a sessão de 5 horas quando é ela que te segura |
 | ↕️ | **Uma ordem só** | Arraste uma conta na ilha, no menu ou na janela, e todos os lugares acompanham. Ou ordene por quem acaba, renova ou tem menos |
 | 🎨 | **Cor que diz alguma coisa** | De quem é a cota, numa cor que você pode trocar, ou quanto resta, numa escala que você define |
+| 🔎 | **Um tamanho para cada tela** | Quatro tamanhos de texto, um para a tela do Mac e outro para o monitor. A janela, o menu e a ilha acompanham |
 | 📊 | **Consumo** | Tokens por dia do Claude Code, Codex, Cursor, Devin e OpenCode, um calendário do ano, seus maiores dias e quanto custaria a preço de API, guardados para sempre |
 | 🔔 | **Seis avisos** | Não chega até renovar, resta pouco, voltou, vai sobrar sem uso, saldo baixo, login caiu. Cada um tem a sua chave, e dá para calar uma conta só |
 | 🤖 | **Cotas para os seus agentes** | Uma chave, e o Claude Code e o Codex conferem quanto resta antes de escolher um modelo ([veja abaixo](#para-agentes-de-ia)) |
@@ -216,7 +217,7 @@ O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e rei
 ## Desenvolvimento
 
 ```bash
-swift test                        # 934 testes unitários
+swift test                        # 945 testes unitários
 bash Scripts/readme_images.sh     # desenha as imagens acima de novo
 ```
 

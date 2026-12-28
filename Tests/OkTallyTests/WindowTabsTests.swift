@@ -22,7 +22,7 @@ final class WindowTabsTests: XCTestCase {
             for x in stride(from: middle - 220, through: middle + 220, by: 40) {
                 router.tab = start
                 settle()
-                click(window, CGPoint(x: x, y: window.frame.height - 27))
+                window.click(at: CGPoint(x: x, y: window.frame.height - 27))
                 settle()
                 reached.insert(router.tab)
             }
@@ -31,12 +31,4 @@ final class WindowTabsTests: XCTestCase {
     }
 
     private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.02)) }
-
-    private func click(_ window: NSWindow, _ point: CGPoint) {
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                                 windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) else { continue }
-            window.sendEvent(event)
-        }
-    }
 }
