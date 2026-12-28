@@ -176,9 +176,9 @@ private struct UsageShares: View {
         GeometryReader { proxy in
             // A linha de baixo tem barra e texto. Quando os dois não cabem, encolhem as duas barras
             // juntas: a proporção entre elas é o que se lê.
-            let width = proxy.size.width, room = width - Self.width(text) - 26 - (solo == nil ? 0 : 110)
+            let width = proxy.size.width, room = width - OkFont.width(of: text, 12.5) - 26 - (solo == nil ? 0 : 110)
             let scale = other > 0 ? min(1, room / (width * other / top)) : 1, thin = width * other / top * scale
-            let fitsHint = solo == nil && focus == nil && year.sources.count > 1 && thin + Self.width(text) + Self.width(hint) + 40 < width
+            let fitsHint = solo == nil && focus == nil && year.sources.count > 1 && thin + OkFont.width(of: text, 12.5) + OkFont.width(of: hint, 12.5) + 40 < width
             VStack(alignment: .leading, spacing: 3) {
                 segments(shown, width: max(30, width * max(0.015, total / top) * scale)).frame(height: 57)
                 HStack(spacing: 12) {
@@ -204,10 +204,6 @@ private struct UsageShares: View {
         .animation(.spring(response: 0.38, dampingFraction: 0.9), value: focus)
         .animation(.spring(response: 0.38, dampingFraction: 0.9), value: period)
         .animation(.easeOut(duration: 0.2), value: solo)
-    }
-
-    private static func width(_ text: String) -> CGFloat {
-        ceil((text as NSString).size(withAttributes: [.font: OkFont.nsFont(12.5, weight: 400)]).width)
     }
 
     private func tone(_ source: UsageYear.Source) -> AccountTone { appModel.accountTone(source.id, dark: ok.isDark) }
@@ -751,11 +747,12 @@ private struct UsagePortraits: View {
 
     private var biggest: some View {
         let days = year.days(of: one?.id), best = year.biggest(5, of: one?.id), top = Double(best.first.map { days[$0] } ?? 1)
+        let dateWidth = TopDay.dateWidth(best.map(words.date))
         return VStack(alignment: .leading, spacing: 9) {
             title(one.map { LF("Os maiores dias do %@.", $0.name) } ?? L("Os cinco maiores dias."))
             VStack(spacing: 0) {
                 ForEach(Array(best.enumerated()), id: \.element) { rank, day in
-                    TopDay(rank: rank + 1, date: words.date(day), tokens: words.short(days[day]), share: Double(days[day]) / max(1, top), isOn: pin == day..<day + 1,
+                    TopDay(rank: rank + 1, date: words.date(day), dateWidth: dateWidth, tokens: words.short(days[day]), share: Double(days[day]) / max(1, top), isOn: pin == day..<day + 1,
                            parts: year.sources.filter { one == nil || one?.id == $0.id }.map { .init(color: appModel.tone($0.id, ok).strong, value: Double($0.days[day])) },
                            hover: { hover($0 ? day : nil) }, pick: { pick(day..<day + 1) })
                 }
@@ -827,13 +824,14 @@ private struct UsagePortraits: View {
     }
 }
 
-private struct TopDay: View {
+struct TopDay: View {
     let rank: Int
     let date: String
+    let dateWidth: CGFloat
     let tokens: String
     let share: Double
     let isOn: Bool
-    let parts: [ThinBar.Part]
+    fileprivate let parts: [ThinBar.Part]
     let hover: (Bool) -> Void
     let pick: () -> Void
 
@@ -844,7 +842,7 @@ private struct TopDay: View {
         Button(action: pick) {
             HStack(spacing: 8) {
                 Text(verbatim: "\(rank)").foregroundStyle(ok.ink3).frame(width: 10, alignment: .leading)
-                Text(date).fixedSize().frame(width: 84, alignment: .leading)
+                Text(date).fixedSize().frame(width: dateWidth, alignment: .leading)
                 GeometryReader { proxy in
                     ThinBar(parts: parts, height: 5, gap: 1.5).frame(width: proxy.size.width * share).frame(maxHeight: .infinity)
                 }
@@ -864,4 +862,7 @@ private struct TopDay: View {
         .accessibilityLabel("\(date), \(tokens)")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
+
+    /// "dom, 30 de ago" é mais larga que o lugar de sempre.
+    static func dateWidth(_ dates: [String]) -> CGFloat { dates.reduce(84) { max($0, OkFont.width(of: $1, 12.5)) } }
 }

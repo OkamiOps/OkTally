@@ -106,6 +106,11 @@ enum OkFont {
         return font
     }
 
+    /// Quanto um texto ocupa numa linha.
+    static func width(of text: String, _ size: CGFloat, _ weight: CGFloat = 400) -> CGFloat {
+        ceil((text as NSString).size(withAttributes: [.font: nsFont(size, weight: weight)]).width)
+    }
+
     static func text(_ size: CGFloat, _ weight: CGFloat = 400) -> Font {
         Font(nsFont(size, weight: weight) as CTFont).monospacedDigit()
     }

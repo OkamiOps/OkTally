@@ -41,11 +41,23 @@ final class NoticeTests: XCTestCase {
         XCTAssertEqual(back.title, "Claude voltou")
         XCTAssertEqual(back.body, "A sessão de 5 h está cheia de novo.")
         XCTAssertFalse(back.isAlarm)
-        XCTAssertEqual(writer().back("antigravity", name: "Antigravity", window: "Claude/GPT (5h)").body, "Claude/GPT (Sessão 5h) está cheia de novo.")
 
         let spare = writer(.english).spare("codex", name: "Codex", window: "weekly", percent: 38, renewsAt: hours(12.2))
         XCTAssertEqual(spare.title, "Codex will have 38% to spare")
         XCTAssertEqual(spare.body, "It renews in 12 hours. Use it freely.")
+    }
+
+    /// O Antigravity tem uma cota por família de modelos. Ela entra no nome, e não entre parênteses.
+    func test_aGroupOfModels_isPartOfTheName() {
+        let window = "Claude/GPT (5h)", week = "Claude/GPT (weekly)"
+        XCTAssertEqual(writer().low("antigravity", name: "Antigravity", window: window, left: 10, renewsAt: hours(5)).title, "Antigravity Claude/GPT: restam 10% da sessão")
+        XCTAssertEqual(writer().low("antigravity", name: "Antigravity", window: window, left: 10, renewsAt: hours(5)).body, "A sessão de 5 h volta às 19h20.")
+        XCTAssertEqual(writer(.english).low("antigravity", name: "Antigravity", window: week, left: 0, renewsAt: hours(41)).title, "Antigravity Claude/GPT: this week's quota is used up")
+        XCTAssertEqual(writer().back("antigravity", name: "Antigravity", window: window).title, "Antigravity Claude/GPT voltou")
+        XCTAssertEqual(writer().back("antigravity", name: "Antigravity", window: window).body, "A sessão de 5 h está cheia de novo.")
+        XCTAssertEqual(writer().runsOut("antigravity", name: "Antigravity", window: week, endsAt: hours(20), renewsAt: hours(81), spare: []).title, "Antigravity Claude/GPT acaba amanhã às 10h20")
+        XCTAssertEqual(writer().spare("antigravity", name: "Antigravity", window: week, percent: 38, renewsAt: hours(12)).title, "Antigravity Claude/GPT vai sobrar 38%")
+        XCTAssertEqual(writer().low("antigravity", name: "Antigravity", window: window, left: 10, renewsAt: nil).short, "Antigravity está no fim", "na ilha cabe pouco")
     }
 
     func test_signedOut_tellsTheLastGoodNumber() {

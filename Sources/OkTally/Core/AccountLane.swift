@@ -45,13 +45,18 @@ struct Quota: Equatable, Identifiable {
     /// Mais curto quando todas são do mesmo grupo: "Claude/GPT (weekly)" sozinha é só "Semanal".
     func title(among quotas: [Quota]) -> String {
         guard let group = Self.group(label), quotas.allSatisfy({ Self.group($0.label) == group }) else { return title }
-        return Self.words(String(label.dropFirst(group.count).trimmingCharacters(in: CharacterSet(charactersIn: " ()"))))
+        return Self.words(Self.ungrouped(label))
     }
 
     /// "Claude/GPT" em "Claude/GPT (weekly)".
     static func group(_ label: String) -> String? {
         guard label.hasSuffix(")"), let open = label.lastIndex(of: "(") else { return nil }
         return label[..<open].trimmingCharacters(in: .whitespaces)
+    }
+
+    /// "weekly" em "Claude/GPT (weekly)".
+    static func ungrouped(_ label: String) -> String {
+        group(label).map { String(label.dropFirst($0.count)).trimmingCharacters(in: CharacterSet(charactersIn: " ()")) } ?? label
     }
 
     /// Cota de um pedaço do plano: um modelo, ou as ferramentas.

@@ -184,4 +184,15 @@ final class UsageYearTests: XCTestCase {
         XCTAssertEqual(pt.streak((3, 94)), "3 dias seguidos")
         XCTAssertEqual(en.streak((0, 12)), "Record: 12 days in a row")
     }
+
+    // MARK: - Os cinco maiores dias
+
+    /// As barras começam no mesmo lugar, e nenhuma data encosta nelas.
+    @MainActor
+    func testTheDatesHaveRoom() {
+        XCTAssertEqual(TopDay.dateWidth(["seg, 2 de nov"]), 84, "o lugar de sempre")
+        let long = "dom, 30 de ago"
+        XCTAssertGreaterThan(OkFont.width(of: long, 12.5), 84)
+        XCTAssertEqual(TopDay.dateWidth(["seg, 2 de nov", long]), OkFont.width(of: long, 12.5))
+    }
 }
