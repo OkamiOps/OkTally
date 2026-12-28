@@ -132,7 +132,7 @@ Für Kiro mit `kiro-cli login` anmelden und **Add account → Kiro → Bring fro
 
 ### DMG (empfohlen)
 
-Erfordert macOS 26 (Tahoe) oder neuer. Ältere macOS-Versionen werden nicht mehr unterstützt und erhalten keine Updates mehr.
+Erfordert einen Mac mit Apple-Chip (M1 oder neuer) und macOS 26 (Tahoe) oder neuer. Ältere macOS-Versionen werden nicht mehr unterstützt und erhalten keine Updates mehr.
 
 1. Die `.dmg` der [neuesten Version](https://github.com/OkamiOps/OkTally/releases/latest) laden.
 2. Öffnen und **OkTally** nach Programme ziehen.

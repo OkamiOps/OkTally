@@ -177,7 +177,7 @@ A previsão usa o que você gastou nas últimas 24 horas. Nas horas em que o Mac
 
 ### DMG (recomendado)
 
-Requer macOS 26 (Tahoe) ou mais recente. Versões anteriores do macOS não são mais suportadas e não recebem atualizações.
+Requer um Mac com chip Apple (M1 ou mais novo) e macOS 26 (Tahoe) ou mais recente. Versões anteriores do macOS não são mais suportadas e não recebem atualizações.
 
 1. Baixe o `.dmg` da [versão mais recente](https://github.com/OkamiOps/OkTally/releases/latest).
 2. Abra e arraste **OkTally** para Aplicativos.
