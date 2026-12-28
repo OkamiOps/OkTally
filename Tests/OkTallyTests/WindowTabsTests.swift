@@ -2,7 +2,7 @@ import SwiftUI
 import XCTest
 @testable import OkTally
 
-/// Cliques de verdade, numa janela igual à do app, fora da tela.
+/// Cliques de verdade, numa janela igual à do app, invisível.
 @MainActor
 final class WindowTabsTests: XCTestCase {
     /// A tela de baixo já cobriu as abas uma vez: de Consumo não se saía mais.
@@ -10,7 +10,9 @@ final class WindowTabsTests: XCTestCase {
         let model = try await DemoData.model(tokens: true), router = WindowRouter()
         let center = AccountsCenter(appModel: model, services: .forTest())
         let window = WindowController.frame(WindowView(appModel: model, router: router, center: center, fixedNow: DemoData.now))
-        window.setFrame(CGRect(x: -20000, y: -20000, width: 1240, height: 840), display: true)
+        // O macOS traz para a tela uma janela com barra de título, onde quer que ela seja posta.
+        window.alphaValue = 0
+        window.setFrame(CGRect(x: 0, y: 0, width: 1240, height: 840), display: true)
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }
         for start in WindowTab.allCases {
