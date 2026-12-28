@@ -137,7 +137,8 @@ enum DemoData {
 /// Fotografa uma view numa janela fora da tela.
 @MainActor
 enum Snapshot {
-    static func png(_ view: some View, size: CGSize, dark: Bool = true, scale: Double = 2, settle: Double = 0.9) throws -> Data {
+    /// - Parameter click: um clique antes da foto, contado do canto de cima, para o que só se vê depois dele.
+    static func png(_ view: some View, size: CGSize, dark: Bool = true, scale: Double = 2, settle: Double = 0.9, click: CGPoint? = nil) throws -> Data {
         let host = NSHostingView(rootView: view.frame(width: size.width, height: size.height).environment(\.colorScheme, dark ? .dark : .light))
         host.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: CGRect(x: -20000, y: -20000, width: size.width, height: size.height), styleMask: [.borderless], backing: .buffered, defer: false)
@@ -148,6 +149,10 @@ enum Snapshot {
         window.orderFrontRegardless()
         defer { window.orderOut(nil) }
         RunLoop.main.run(until: Date().addingTimeInterval(settle))
+        if let click {
+            window.click(at: CGPoint(x: click.x, y: size.height - click.y))
+            RunLoop.main.run(until: Date().addingTimeInterval(settle))
+        }
         host.layoutSubtreeIfNeeded()
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int((size.width * scale).rounded()), pixelsHigh: Int((size.height * scale).rounded()), bitsPerSample: 8,
                                    samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0)!

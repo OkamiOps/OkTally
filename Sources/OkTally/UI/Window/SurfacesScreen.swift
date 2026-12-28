@@ -38,6 +38,8 @@ struct SurfacesScreen: View {
                         }
                     }
                 }
+                // Tudo o que o painel deixar. Só com as contas, a pilha dava metade da largura a cada um.
+                .frame(maxWidth: .infinity)
                 SurfacePanel(appModel: appModel, surface: surface, lanes: lanes, moment: moment)
             }
         }
@@ -116,7 +118,7 @@ private struct SurfaceStage: View {
     }
 
     private func bar(_ zoom: Zoom) -> some View {
-        let items = appModel.surfaceItems(.bar), setup = appModel.display.bar, ink = MenuBarItem.ink(onDarkBar: true)
+        let items = appModel.surfaceItems(.bar, lanes: appModel.lanes(now: moment.now)), setup = appModel.display.bar, ink = MenuBarItem.ink(onDarkBar: true)
         return HStack(spacing: zoom(16)) {
             HStack(spacing: zoom(12)) {
                 if items.isEmpty { BrandMark(size: 14) }
@@ -148,7 +150,7 @@ private struct NotchPreview: View {
     private var ok: OkInk { IslandInk.ok }
 
     var body: some View {
-        let setup = appModel.display.island, items = appModel.surfaceItems(.island), half = (items.count + 1) / 2, edge = setup.look == .edge && !items.isEmpty
+        let setup = appModel.display.island, items = appModel.surfaceItems(.island, lanes: appModel.lanes(now: moment.now)), half = (items.count + 1) / 2, edge = setup.look == .edge && !items.isEmpty
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 side(Array(items.prefix(half)), items.count, setup).frame(maxWidth: .infinity, alignment: .leading)

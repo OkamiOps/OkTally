@@ -24,9 +24,9 @@ final class DesignShots: XCTestCase {
     override func tearDown() { UserDefaults.standard.removeObject(forKey: "AppleFontSmoothing") }
 
     /// `isPanel`: menu e ilha têm tamanho próprio, e não o de uma janela.
-    private func shoot(_ name: String, _ view: some View, _ size: CGSize, dark: Bool = true, isPanel: Bool = true) throws {
+    private func shoot(_ name: String, _ view: some View, _ size: CGSize, dark: Bool = true, isPanel: Bool = true, click: CGPoint? = nil) throws {
         let zoom = Zoom(factor: isPanel || !keepsWindow ? self.size.factor : 1)
-        try Snapshot.png(view, size: CGSize(width: zoom(size.width), height: zoom(size.height)), dark: dark, scale: 2 / zoom.factor)
+        try Snapshot.png(view, size: CGSize(width: zoom(size.width), height: zoom(size.height)), dark: dark, scale: 2 / zoom.factor, click: click)
             .write(to: folder.appending(path: name + ".png"))
     }
 
@@ -55,7 +55,7 @@ final class DesignShots: XCTestCase {
     func testIsland() async throws {
         let model = try await demo(), moment = Moment(now: DemoData.now)
         try shoot("ilha-aberta", IslandOpen(appModel: model, moment: moment, open: { _ in }, adjust: {}, initialHover: "kiro").padding(Zoom(factor: size.factor)(20)).background(Color(hex: 0x0E303C))
-            .zoomed(model, on: .monitor), CGSize(width: 724, height: 430))
+            .zoomed(model, on: .monitor), CGSize(width: 724, height: 458))
         func pill(_ picks: [String], _ look: SurfaceSetup.Look = .bars, _ ending: SurfaceSetup.Ending = .whenShort) -> some View {
             IslandPill(appModel: model, setup: SurfaceSetup(picks: picks, look: look, ending: ending), moment: moment)
         }
@@ -71,7 +71,7 @@ final class DesignShots: XCTestCase {
         }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(hex: 0x0E303C)).zoomed(model, on: .monitor), CGSize(width: 620, height: 460))
     }
 
-    private func shootWindow(_ name: String, _ tab: WindowTab, _ size: CGSize = CGSize(width: 1440, height: 986), dark: Bool = true, broken: Set<String> = [],
+    private func shootWindow(_ name: String, _ tab: WindowTab, _ size: CGSize = CGSize(width: 1440, height: 986), dark: Bool = true, broken: Set<String> = [], click: CGPoint? = nil,
                              _ prepare: (AppModel, WindowRouter) async throws -> Void = { _, _ in }) async throws {
         let model = try await demo(tokens: true, broken: broken), router = WindowRouter()
         router.tab = tab
@@ -81,7 +81,7 @@ final class DesignShots: XCTestCase {
         let center = AccountsCenter(appModel: model, services: services)
         center.findLocalLogins()
         try await Task.sleep(for: .milliseconds(60))
-        try shoot(name, WindowView(appModel: model, router: router, center: center, fixedNow: DemoData.now), size, dark: dark, isPanel: false)
+        try shoot(name, WindowView(appModel: model, router: router, center: center, fixedNow: DemoData.now), size, dark: dark, isPanel: false, click: click)
     }
 
     func testHorizon() async throws {
@@ -105,6 +105,10 @@ final class DesignShots: XCTestCase {
 
     func testSurfaces() async throws {
         try await shootWindow("superficies", .surfaces, CGSize(width: 1440, height: 930)) { model, _ in model.display.islandPlace = 0.5 }
+        // A outra metade desta tela, com um clique em "Barra de menu". A barra de título não muda de tamanho.
+        try await shootWindow("superficies-barra", .surfaces, CGSize(width: 1440, height: 930), click: CGPoint(x: 130 * size.factor, y: 54 + 221 * size.factor)) { model, _ in
+            model.display.bar.picks = ["cursor", "antigravity"]
+        }
         try await shootWindow("superficies-claro", .surfaces, CGSize(width: 980, height: 700), dark: false) { model, _ in
             model.display.island = SurfaceSetup(picks: ["codex", "codex#aaaaaa", "devin", SurfaceSetup.worst], shortFor: ["codex#aaaaaa"], look: .edge, ending: .always)
             model.display.islandPlace = 0.345
