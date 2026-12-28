@@ -572,3 +572,10 @@
 "Antes de acabar" = "Before it runs out";
 "Avisar quando for acabar antes de renovar" = "Warn when a quota will run out before it renews";
 "Pelo ritmo das últimas 24 horas, até um dia antes, uma vez por renovação. O aviso diz quem ainda tem sobra." = "Based on the pace of the last 24 hours, up to a day ahead, once per renewal. The warning says who still has quota left.";
+
+/* Quotas for AI agents */
+"Agentes de IA" = "AI agents";
+"Mostrar as cotas aos agentes" = "Show quotas to agents";
+"Um comando diz ao Claude Code, ao Codex e aos outros quanto sobra em cada conta, para eles escolherem sozinhos. Cole a instrução no CLAUDE.md ou no AGENTS.md." = "A command tells Claude Code, Codex and others how much each account has left, so they can choose on their own. Paste the instruction into CLAUDE.md or AGENTS.md.";
+"Copiar instrução" = "Copy instruction";
+"Copiada" = "Copied";

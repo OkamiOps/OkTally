@@ -1,12 +1,12 @@
 #!/bin/bash
 # Scripts/release.sh — corta uma release a partir deste Mac.
 #
-#   bash Scripts/release.sh 0.14.0-beta             ensaio: testa, constrói, assina e confere
+#   bash Scripts/release.sh 0.14.0-beta             ensaio: testa, constrói, notariza e confere
 #   bash Scripts/release.sh 0.14.0-beta --publish   o mesmo, e publica no GitHub
 #
 # Publicar é atualizar: todo OkTally instalado lê o appcast.xml da release "latest" e se troca
-# por ela em até uma hora. Por isso ela só sai de um Mac com o certificado do time e a chave
-# do Sparkle no Keychain. Uma release feita por outro caminho fica sem appcast.xml, e ninguém
+# por ela em até uma hora. Por isso ela só sai de um Mac com o Developer ID do time, o perfil
+# do notarytool (ver notarize.sh) e a chave do Sparkle no Keychain. Uma release feita por outro caminho fica sem appcast.xml, e ninguém
 # se atualiza até a próxima.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +15,7 @@ VERSION="${1:?uso: bash Scripts/release.sh <versão, ex.: 0.14.0-beta> [--publis
 MODE="${2:-}"
 REPO="OkamiOps/OkTally"
 TEAM="7U9S5DB9K9"
+export OKTALLY_IDENTITY="Developer ID Application"
 OUT=".build/release-$VERSION"
 APP=".build/OkTally.app"
 
@@ -33,6 +34,7 @@ BUILD="$(plist CFBundleVersion)"
 LIVE="$(published_build || true)"
 [ -z "$LIVE" ] || [ "$BUILD" -gt "$LIVE" ] \
   || fail "CFBundleVersion ($BUILD) precisa passar do publicado ($LIVE): é por ele que o app sabe que há versão nova"
+security find-identity -v -p codesigning | grep -q "$OKTALLY_IDENTITY" || fail "este Mac não tem o certificado $OKTALLY_IDENTITY"
 rm -rf "$OUT" && mkdir -p "$OUT"
 awk -v ver="$VERSION" '
   $0 ~ "^## \\[" ver "\\]" { on = 1; next }
@@ -52,7 +54,13 @@ swift build --build-tests
 swift test --skip-build --parallel --skip "$OCR"
 swift test --skip-build --filter "$OCR"
 
-bash Scripts/make_dmg.sh
+# O app é notarizado antes do .dmg: a cópia que alguém arrasta para Aplicativos leva a própria
+# aprovação e abre sem internet.
+bash Scripts/build_app.sh
+bash Scripts/notarize.sh "$APP"
+bash Scripts/make_dmg.sh --no-build
+codesign --sign "$OKTALLY_IDENTITY" --timestamp ".build/OkTally-$SHORT.dmg"
+bash Scripts/notarize.sh ".build/OkTally-$SHORT.dmg"
 mv ".build/OkTally-$SHORT.dmg" "$OUT/"
 (cd "$OUT" && shasum -a 256 "OkTally-$SHORT.dmg" > "OkTally-$SHORT.dmg.sha256")
 bash Scripts/make_update.sh "$APP" "$OUT" \
@@ -65,6 +73,9 @@ ditto -x -k "$OUT/OkTally-$SHORT.zip" "$CHECK"
 codesign --verify --deep --strict "$CHECK/OkTally.app"
 codesign --verify -R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM\"" "$CHECK/OkTally.app" \
   || fail "o app não saiu assinado pelo time $TEAM: quem atualizasse perderia os logins"
+spctl --assess --type execute "$CHECK/OkTally.app" || fail "o macOS bloquearia o app"
+spctl --assess --type open --context context:primary-signature "$OUT/OkTally-$SHORT.dmg" || fail "o macOS bloquearia o .dmg"
+"$CHECK/OkTally.app/Contents/Helpers/oktally" --help > /dev/null || fail "o comando oktally não roda"
 
 if [ "$MODE" != "--publish" ]; then
   echo "Ensaio ok, nada foi publicado. Arquivos em $OUT"

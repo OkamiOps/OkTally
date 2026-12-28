@@ -1682,6 +1682,9 @@ private struct GeneralPane: View {
                 if let loginItem = appModel.loginItem {
                     LoginItemSection(loginItem: loginItem)
                 }
+                if AgentInstructions.isAvailable(in: Bundle.main.bundleURL) {
+                    AgentsSection(app: Bundle.main.bundleURL)
+                }
                 if let updates = appModel.updates {
                     UpdatesSection(updates: updates)
                 } else {

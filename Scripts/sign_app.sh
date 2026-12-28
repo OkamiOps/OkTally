@@ -18,6 +18,7 @@ SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
 sign "$SPARKLE/Versions/B/Autoupdate"
 sign "$SPARKLE/Versions/B/Updater.app"
 sign "$SPARKLE"
+sign --identifier com.oktally.app.command "$APP/Contents/Helpers/oktally"
 sign "$APP"
 
 # O requisito padrão cita o certificado que assinou, e o Keychain guarda esse requisito em

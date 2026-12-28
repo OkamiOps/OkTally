@@ -1,5 +1,6 @@
 #!/bin/bash
-# Scripts/build_app.sh
+# Scripts/build_app.sh — monta e assina .build/OkTally.app.
+# OKTALLY_IDENTITY escolhe o certificado; as releases usam o Developer ID (ver release.sh).
 set -euo pipefail
 swift build -c release
 APP_NAME="OkTally"
@@ -20,6 +21,10 @@ cp Resources/AppIcon.icns "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 # desta máquina: copiar o .app para outro lugar (ou apagar o .build) derrubava o app no
 # primeiro texto traduzido.
 cp -R "$BUILD_DIR/${APP_NAME}_${APP_NAME}.bundle" "$APP_BUNDLE/Contents/Resources/${APP_NAME}_${APP_NAME}.bundle"
+# O comando `oktally`, que mostra as cotas a agentes e scripts. Em Helpers e não em MacOS: o
+# disco não diferencia maiúsculas, e ele seria o próprio OkTally.
+mkdir -p "$APP_BUNDLE/Contents/Helpers"
+cp "$BUILD_DIR/oktally-quotas" "$APP_BUNDLE/Contents/Helpers/oktally"
 # Sparkle (atualização automática): o SwiftPM liga o app contra o framework mas não o põe no
 # bundle. Os XPCServices dele só servem a apps em sandbox, e este não é.
 SPARKLE="$APP_BUNDLE/Contents/Frameworks/Sparkle.framework"
@@ -31,11 +36,11 @@ install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP_BUNDLE/Conte
 # forces relogin (Claude/Codex/SuperGrok/API keys) after each update. Prefer a stable
 # identity: a local self-signed "OkTally Dev" first, then a real Apple Development
 # certificate (present whenever the machine has an Apple Developer account set up).
-IDENTITY=""
+IDENTITY="${OKTALLY_IDENTITY:-}"
 for CANDIDATE in "OkTally Dev" "Apple Development"; do
+  [ -z "$IDENTITY" ] || break
   if security find-identity -v -p codesigning 2>/dev/null | grep -q "$CANDIDATE"; then
     IDENTITY="$CANDIDATE"
-    break
   fi
 done
 if [ -n "$IDENTITY" ]; then
