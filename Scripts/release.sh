@@ -6,8 +6,8 @@
 #
 # Publicar é atualizar: todo OkTally instalado lê o appcast.xml da release "latest" e se troca
 # por ela em até uma hora. Por isso ela só sai de um Mac com o Developer ID do time, o perfil
-# do notarytool (ver notarize.sh) e a chave do Sparkle no Keychain. Uma release feita por outro caminho fica sem appcast.xml, e ninguém
-# se atualiza até a próxima.
+# do notarytool (ver notarize.sh) e a chave do Sparkle no Keychain. Uma release feita por outro
+# caminho fica sem appcast.xml, e ninguém se atualiza até a próxima.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -48,11 +48,8 @@ if [ "$MODE" = "--publish" ]; then
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || fail "HEAD não é o origin/master"
 fi
 
-# A classe de OCR vai sozinha: o modelo de texto do macOS falha com vários processos juntos.
-OCR="PreferencesLoginLayoutTests"
 swift build --build-tests
-swift test --skip-build --parallel --skip "$OCR"
-swift test --skip-build --filter "$OCR"
+swift test --skip-build --parallel
 
 # O app é notarizado antes do .dmg: a cópia que alguém arrasta para Aplicativos leva a própria
 # aprovação e abre sem internet.

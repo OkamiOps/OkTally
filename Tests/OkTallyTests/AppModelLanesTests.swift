@@ -110,6 +110,35 @@ final class AppModelLanesTests: XCTestCase {
         XCTAssertEqual(store.islandSetup.picks, ["devin"], "a escolha nova vale mais que a antiga")
     }
 
+    // MARK: - O círculo "na ilha"
+
+    func testTheCirclePutsAnAccountOnTheIslandAndTakesItOff() throws {
+        let model = try model(["claude", "codex", "devin"])
+        model.display.island.picks = ["claude"]
+        XCTAssertTrue(model.toggle("codex", on: .island))
+        XCTAssertEqual(model.surfaceItems(.island).map(\.lane.id), ["claude", "codex"])
+        XCTAssertFalse(model.isOn(.bar, "codex"), "a barra tem a escolha dela")
+        XCTAssertTrue(model.toggle("codex", on: .island))
+        XCTAssertFalse(model.isOn(.island, "codex"))
+    }
+
+    /// Quem está na ilha por ser o pior aparece marcado; desmarcar tira a regra, e não põe a conta.
+    func testUncheckingTheWorstOffStopsFollowingIt() throws {
+        let model = try model(["claude", "codex", "devin"])
+        model.display.island.picks = [SurfaceSetup.worst]
+        XCTAssertTrue(model.isOn(.island, "devin"), "o que tem menos é o pior")
+        XCTAssertTrue(model.toggle("devin", on: .island))
+        XCTAssertEqual(model.display.island.picks, [])
+        XCTAssertFalse(model.isOn(.island, "devin"))
+    }
+
+    func testAFifthAccountDoesNotFit() throws {
+        let model = try model(["claude", "codex", "devin", "kiro", "cursor"])
+        model.display.island.picks = ["claude", "codex", "devin", "kiro"]
+        XCTAssertFalse(model.toggle("cursor", on: .island))
+        XCTAssertEqual(model.display.island.picks, ["claude", "codex", "devin", "kiro"])
+    }
+
     func testRemovingAnAccountLeavesNoTraceOfItsLook() throws {
         let defaults = UserDefaults.forTest()
         let model = AppModel.forTest(defaults: defaults)
