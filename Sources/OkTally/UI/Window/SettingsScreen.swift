@@ -492,7 +492,10 @@ private struct NoticePreview: View {
                 let who = appModel.lanes(now: moment.now).first(where: \.isBalanceOnly)
                 return writer.lowBalance(who?.id ?? AccountKind.openrouter.rawValue, name: who?.name ?? AccountKind.openrouter.shortName, window: nil,
                                          amount: Decimal(alerts.lowBalance) - Decimal(string: "0.8")!, limit: Decimal(alerts.lowBalance))
-            case .signedOut: return writer.signedOut(lane(3).id, name: lane(3).name, lastGood: moment.now.addingTimeInterval(-20 * 3600))
+            case .signedOut:
+                // O login do GrokBot é o do Cursor, e é dele o aviso.
+                let own = lanes.filter { $0.kind != .grokbot }, who = own.isEmpty ? first : own[3 % own.count]
+                return writer.signedOut(who.id, name: who.name, lastGood: moment.now.addingTimeInterval(-20 * 3600))
             }
         }
     }
