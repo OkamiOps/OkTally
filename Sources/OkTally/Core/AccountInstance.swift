@@ -124,14 +124,6 @@ struct AccountDirectory {
         return siblings.firstIndex { $0.id == account.id }.map { $0 + 1 }
     }
 
-    /// Glifo do tipo, com o ordinal a partir da SEGUNDA conta. Quem tem uma conta só de
-    /// cada tipo vê exatamente os glifos de sempre.
-    func glyph(for id: String) -> String {
-        let base = ProviderPalette.baseGlyph(forId: id)
-        guard let ordinal = ordinal(of: id), ordinal > 1 else { return base }
-        return "\(base)\(ordinal)"
-    }
-
     /// Rótulo curto para onde a largura é pouca (notch): o apelido, ou o começo do
     /// e-mail, ou o rótulo automático — só quando há irmãs do mesmo tipo para distinguir.
     func shortLabel(for id: String) -> String? {
@@ -147,22 +139,8 @@ struct AccountDirectory {
         return ordinal(of: id).map { "#\($0)" }
     }
 
-    /// Nome para lugares estreitos (linhas do notch): o nome do tipo mais o rótulo curto.
-    func compactName(for id: String, baseName: String) -> String {
-        shortLabel(for: id).map { "\(baseName) · \($0)" } ?? baseName
-    }
-
-    /// A cota principal escolhida para a conta dona deste provedor, ou `nil` =
-    /// automático. É por aqui que o código estático (barra de menu e notch, desenhados
-    /// dentro de um `ImageRenderer`, sem acesso ao `AppModel`) enxerga a escolha.
+    /// A cota principal escolhida para a conta dona deste provedor, ou `nil` = automático.
     func primaryWindowLabel(forProviderId id: String) -> String? {
         account(forProviderId: id)?.primaryWindowLabel
     }
-}
-
-/// O diretório vigente, para código estático que não recebe o modelo (a paleta é
-/// chamada de dentro do `ImageRenderer` da barra de menu). Mesmo padrão do
-/// `UsageColorScaleHolder`: só o `AppModel` escreve aqui.
-enum AccountDirectoryHolder {
-    static var current: AccountDirectory = .empty
 }

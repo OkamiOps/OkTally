@@ -13,7 +13,6 @@ final class MetaAPIUsageProviderTests: XCTestCase {
         XCTAssertEqual(snapshot.providerId, "meta-api#abc123")
         XCTAssertTrue(snapshot.quotas.isEmpty)
         XCTAssertNotNil(snapshot.connectionNote)
-        XCTAssertNil(ProviderPresentationPolicy.recoveryAction(for: nil))
     }
 
     func test_snapshotFromBeforeConnectionNoteStillDecodes() throws {

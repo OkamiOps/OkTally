@@ -77,23 +77,4 @@ final class CodexAnalyticsTests: XCTestCase {
         ])
         XCTAssertEqual(analytics.tokensLast30Days(now: now), 300)
     }
-
-    func test_heatLevels_quartileBands_zeroOmitted() {
-        let buckets = [
-            DailyTokens(day: "d0", tokens: 0),
-            DailyTokens(day: "d1", tokens: 10),
-            DailyTokens(day: "d2", tokens: 20),
-            DailyTokens(day: "d3", tokens: 30),
-            DailyTokens(day: "d4", tokens: 40),
-        ]
-        let analytics = TokenAnalytics(
-            lifetimeTokens: nil, peakDailyTokens: nil, currentStreakDays: nil,
-            longestStreakDays: nil, longestRunningTurnSeconds: nil, dailyBuckets: buckets
-        )
-        let levels = analytics.heatLevels()
-        XCTAssertNil(levels["d0"])
-        XCTAssertEqual(levels["d1"], 1)
-        XCTAssertEqual(levels["d4"], 4)
-        XCTAssertEqual(Set(levels.values).subtracting([1, 2, 3, 4]), [])
-    }
 }

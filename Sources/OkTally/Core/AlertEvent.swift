@@ -10,4 +10,5 @@ struct AlertEvent: Equatable {
     let currentRemaining: Decimal?
     let resetAt: Date?
     let isEstimated: Bool
+    var currency: String?
 }

@@ -6,16 +6,17 @@ struct AlertEngine {
     /// without rebuilding the engine — it's constructed once at app init.
     private let percentThresholds: () -> [Double]
     private let lowBalanceLimit: () -> Decimal
-    private let isEnabled: () -> Bool
+    /// Este aviso vale para esta conta?
+    private let allows: (AlertKind, String) -> Bool
 
     init(
         percentThresholds: @escaping () -> [Double] = { [0.7, 0.9, 1.0] },
         lowBalanceLimit: @escaping () -> Decimal = { 5 },
-        isEnabled: @escaping () -> Bool = { true }
+        allows: @escaping (AlertKind, String) -> Bool = { _, _ in true }
     ) {
         self.percentThresholds = percentThresholds
         self.lowBalanceLimit = lowBalanceLimit
-        self.isEnabled = isEnabled
+        self.allows = allows
     }
 
     func evaluate(
@@ -25,7 +26,6 @@ struct AlertEngine {
         current: ProviderSnapshot,
         thresholds: [String: [AlertThreshold]]
     ) -> [AlertEvent] {
-        guard isEnabled() else { return [] }
         var events: [AlertEvent] = []
         for window in current.quotas {
             let previousWindow = previous?.quotas.first { $0.label == window.label }
@@ -54,6 +54,7 @@ struct AlertEngine {
     ) -> AlertEvent? {
         switch threshold {
         case .percentage(let pct):
+            guard allows(.low, providerId) else { return nil }
             guard let currentPercent = window.shape.usedPercent else { return nil }
             let thresholdPercent = pct * 100
             let previousPercent = previousWindow?.shape.usedPercent
@@ -70,7 +71,7 @@ struct AlertEngine {
                 isEstimated: window.shape.isEstimated
             )
         case .lowBalance(let limit):
-            guard case .creditBalance(let remaining, _) = window.shape else { return nil }
+            guard allows(.balance, providerId), case .creditBalance(let remaining, let currency) = window.shape else { return nil }
             var previousRemaining: Decimal?
             if case .creditBalance(let r, _) = previousWindow?.shape { previousRemaining = r }
             let wasAboveOrFirstObservation = previousRemaining == nil || previousRemaining! >= limit
@@ -83,7 +84,8 @@ struct AlertEngine {
                 currentPercent: nil,
                 currentRemaining: remaining,
                 resetAt: nil,
-                isEstimated: window.shape.isEstimated
+                isEstimated: window.shape.isEstimated,
+                currency: currency
             )
         }
     }

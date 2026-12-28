@@ -8,7 +8,7 @@ enum ProviderAPIError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingCredential(let name): return LF("Configure a credencial de %@ nas Preferências.", name)
+        case .missingCredential(let name): return LF("Ponha a chave de %@ em Contas.", name)
         case .rejectedCredential(let name): return LF("%@ recusou a credencial — conecte a conta novamente.", name)
         case .response(let name, let code):
             return LF("%@ respondeu com erro (código %@).", name, code.map(String.init) ?? L("desconhecido"))

@@ -20,6 +20,7 @@ final class WindowLabelCatalogTests: XCTestCase {
         XCTAssertEqual(WindowLabelCatalog.displayLabel("chat"), L("Chat"))
         XCTAssertEqual(WindowLabelCatalog.displayLabel("completions"), L("Autocomplete"))
         XCTAssertEqual(WindowLabelCatalog.displayLabel("premium"), L("Premium"))
+        XCTAssertEqual(WindowLabelCatalog.displayLabel("Credit"), L("Créditos"))
     }
 
     func test_parenthesizedSuffix_translatesOnlyTheWindowKind() {

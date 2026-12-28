@@ -44,6 +44,16 @@ final class SQLiteStorageTests: XCTestCase {
         XCTAssertEqual(result, [t100, t200])
     }
 
+    /// O bastante para ver um mês sem abrir milhares de leituras.
+    func test_history_keepsTheLastReadingOfEachStretch() throws {
+        let storage = try SQLiteStorage(path: ":memory:")
+        for (id, seconds) in [("claude", 100.0), ("claude", 1_000), ("claude", 3_500), ("codex", 3_550), ("claude", 3_700), ("claude", 9_000)] {
+            try storage.save(ProviderSnapshot(providerId: id, fetchedAt: Date(timeIntervalSinceReferenceDate: seconds), quotas: [], usageDetail: nil))
+        }
+        let kept = try storage.history(providerId: "claude", since: Date(timeIntervalSinceReferenceDate: 500), every: 3_600)
+        XCTAssertEqual(kept.map(\.fetchedAt.timeIntervalSinceReferenceDate), [3_500, 3_700, 9_000])
+    }
+
     func test_save_preservesFullPrecisionFetchedAt() throws {
         let storage = try SQLiteStorage(path: ":memory:")
         let preciseDate = Date(timeIntervalSinceReferenceDate: 12345.123456789)

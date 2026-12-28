@@ -58,6 +58,6 @@ enum NotchPhysicalCutout {
     /// (overlap 0) sai ~10pt; na tela escalada do dono, ~18pt.
     static func shelf(physicalHeight: CGFloat, safeTop: CGFloat) -> CGFloat {
         let overlap = max(0, physicalHeight - safeTop)
-        return (overlap + NotchBottomRule.bottomGap + NotchBottomRule.thickness + clearance).rounded(.up)
+        return (overlap + NotchBarSpan.bottomGap + NotchBarSpan.thickness + clearance).rounded(.up)
     }
 }

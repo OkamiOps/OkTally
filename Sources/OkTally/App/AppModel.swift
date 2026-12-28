@@ -1,4 +1,5 @@
 // Sources/OkTally/App/AppModel.swift
+import Combine
 import Foundation
 import os
 
@@ -12,21 +13,17 @@ final class AppModel: ObservableObject {
     /// as a real fetch failure.
     @Published private(set) var errorKindByProvider: [String: ProviderErrorPresentation] = [:]
 
-    /// 24h de histórico por provider (worst-window used%), para o sparkline dos cards.
-    /// Recomputado a partir do SQLite no seed inicial e após cada fetch bem-sucedido.
-    @Published private(set) var historyByProvider: [String: [UsageHistoryPoint]] = [:]
-
     /// Previsões por janela renovável, calculadas a partir dos snapshots persistidos das
     /// últimas 24h. Uma falha de leitura nunca limpa o último resultado publicado.
     @Published private(set) var forecastsByWindow: [ForecastWindowID: UsageForecast] = [:]
 
+    /// O caminho de cada cota nos últimos dias, para o começo dos gráficos. Só os pontos em que
+    /// ela mudou.
+    @Published var trails: [ForecastWindowID: [UsageHistoryPoint]] = [:]
+
     /// Custo estimado (USD) por provider, calculado quando um snapshot traz `usageDetail`
     /// e o `PricingEngine` conhece os modelos. Ausente = sem dados para precificar.
     @Published private(set) var estimatedCostByProvider: [String: Decimal] = [:]
-
-    /// Deep-link das Preferências: setado pelos botões "Reconectar"/"Configurar" do
-    /// popover imediatamente antes de abrir Ajustes; `PreferencesView` consome e zera.
-    @Published var requestedPreferencesPane: String?
 
     /// As atualizações do próprio app (injetado pelo app). `nil` num build que não se
     /// atualiza: testes, `swift run` e o `.app` que sai do `build_app.sh`.
@@ -34,8 +31,12 @@ final class AppModel: ObservableObject {
     /// Abrir junto com o Mac. `nil` quando o app roda de um lugar que não vai existir no
     /// próximo login (ver `SystemLoginItem.canStay`).
     var loginItem: LoginItemController?
+    /// As cotas para os agentes deste Mac. `nil` quando o comando não vem com o app.
+    var agentSkill: AgentSkill?
     /// Avisa que uma cota vai acabar antes de renovar (injetado pelo app).
     var forecastAlerter: ForecastAlerter?
+    /// Avisa que uma cota voltou, que vai sobrar, ou que um login caiu (injetado pelo app).
+    var accountWatch: AccountWatch?
     /// Onde agentes e scripts leem as cotas. `nil` = não grava.
     var quotaReportFile: URL?
     var quotaReportTask: Task<Void, Never>?
@@ -144,72 +145,52 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Lê o histórico persistido da conta e deriva consumo de quota sem sair do MainActor
-    /// por muito tempo: são poucos snapshots por provider, ao contrário do corpus do Claude.
-    func quotaUsageStatistics(providerId: String, windowLabel: String, days: Int = 7) -> QuotaUsageStatistics? {
-        guard let storage else { return nil }
-        let since = Date().addingTimeInterval(-Double(days + 1) * 24 * 3600)
-        guard let snapshots = try? storage.snapshots(providerId: providerId, since: since) else { return nil }
-        return QuotaUsageStatistics.derive(snapshots: snapshots, windowLabel: windowLabel, days: days)
-    }
-
-    /// The quota windows shown in the menu bar, in the order they were pinned. Empty =
-    /// automatic (worst window across all providers). Persisted across relaunches.
-    @Published var menuBarPins: [MenuBarPin] {
-        didSet {
-            let joined = menuBarPins.map(\.stored).joined(separator: "\u{2}")
-            if joined.isEmpty {
-                defaults.removeObject(forKey: Self.menuBarPinsKey)
-            } else {
-                defaults.set(joined, forKey: Self.menuBarPinsKey)
-            }
-        }
-    }
-    /// Escolha de exibição de cada lugar: as duas asas do notch fechado e o número da
-    /// barra de menu. `@Published` (e não lido do store a cada acesso) porque as views do
-    /// notch observam este modelo — trocar o picker nas Preferências tem que repintar a
-    /// asa na hora, sem reabrir nada. A gravação vai para o `PreferencesStore`, que é onde
-    /// mora toda a preferência do app.
-    @Published var notchLeadingSlot: QuotaSlot { didSet { preferences.notchLeadingSlot = notchLeadingSlot } }
-    @Published var notchTrailingSlot: QuotaSlot { didSet { preferences.notchTrailingSlot = notchTrailingSlot } }
-    @Published var notchBottomSlot: QuotaSlot { didSet { preferences.notchBottomSlot = notchBottomSlot } }
-    @Published var menuBarSlot: QuotaSlot { didSet { preferences.menuBarSlot = menuBarSlot } }
-    /// O card-herói do popover — quinto lugar escolhível, junto dos quatro acima. Mora
-    /// aqui e não só no `PreferencesStore` pelo mesmo motivo dos outros quatro: o
-    /// popover observa este modelo, e trocar o picker tem que repintar o card na hora.
-    @Published var popoverHeroSlot: QuotaSlot { didSet { preferences.popoverHeroSlot = popoverHeroSlot } }
-
-    /// Alvo do card de previsão. A escolha manual continua persistida mesmo quando a
-    /// janela some temporariamente; `selectedForecast` então cai para automático.
-    @Published var forecastSlot: ForecastSlot { didSet { preferences.forecastSlot = forecastSlot } }
-
-    /// Ordem das contas na sidebar / popover / análise. Vazio = nunca arrastou,
-    /// e `orderedProviders` cai na lista histórica das Preferências.
+    /// Ordem das contas no app inteiro. Vazio = nunca arrastou, e `orderedProviders` cai na lista de
+    /// sempre.
     @Published var providerOrder: [String] {
         didSet { preferences.providerOrder = providerOrder }
     }
 
-    /// Contas escondidas do POPOVER — só ele. Pinos da barra de menu, notch e alertas
-    /// continuam enxergando a conta normalmente; esconder é puramente "não quero ver
-    /// isso na lista do menu", não "pare de acompanhar".
+    @Published var accountSort: AccountSort { didSet { preferences.accountSort = accountSort } }
+    /// A ordem de antes da última mudança, por alguns segundos.
+    @Published var orderToRestore: (order: [String], sort: AccountSort)?
+    var forgetOrderTask: Task<Void, Never>?
+
+    /// A conta aberta no menu. Clicar numa linha da ilha abre o menu nela.
+    @Published var menuSelection: String?
+    /// O aviso que a ilha está mostrando agora.
+    @Published private(set) var islandNews: IslandNews?
+    private var newsTask: Task<Void, Never>?
+
+    /// A ilha mostra o aviso por alguns segundos e volta ao que era.
+    /// - Parameter isSample: pedido em Ajustes, vale mesmo com os avisos da ilha desligados.
+    func tellOnIsland(_ news: IslandNews, isSample: Bool = false) {
+        guard isSample || (display.showsIsland && display.islandTellsNews) else { return }
+        islandNews = news
+        newsTask?.cancel()
+        newsTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4.2))
+            guard !Task.isCancelled else { return }
+            self?.islandNews = nil
+        }
+    }
+
+    /// Tema, cores, ilha e barra.
+    let display: Display
+    let alerts: AlertSettings
+    private var observers: [AnyCancellable] = []
+
+    /// Instalação nova: o menu mostra primeiro o que achou neste Mac.
+    @Published var isWelcoming: Bool { didSet { preferences.isWelcoming = isWelcoming } }
+
+    /// Contas fora do menu, da ilha aberta e do Horizonte. Continuam acompanhadas e avisando.
     @Published var popoverHiddenProviders: Set<String> {
         didSet { preferences.popoverHiddenProviders = popoverHiddenProviders }
     }
 
-    /// A escala de cor do uso. `@Published` pelo mesmo motivo dos slots: editar as
-    /// paradas em Preferências tem que repintar TODA a tela na hora, e as views observam
-    /// este modelo.
-    ///
-    /// O `didSet` mantém três coisas em sincronia: o disco (`PreferencesStore`), o holder
-    /// global que `QuotaPresentation` consulta (`UsageColorScaleHolder`, que é o único
-    /// caminho possível para um enum estático chamado de dentro do `ImageRenderer` da
-    /// barra de menu) e a própria publicação. A fonte de verdade é esta propriedade;
-    /// ninguém mais escreve no holder.
+    /// A escala de cor por quanto resta, usada quando a cor das barras mostra isso.
     @Published var usageColorScale: UsageColorScale {
-        didSet {
-            preferences.usageColorScale = usageColorScale
-            UsageColorScaleHolder.current = usageColorScale
-        }
+        didSet { preferences.usageColorScale = usageColorScale }
     }
 
     /// O idioma escolhido, `nil` = o do sistema. Trocar refaz as telas na hora
@@ -228,9 +209,7 @@ final class AppModel: ObservableObject {
 
     /// As contas acompanhadas. Espelho publicado de `PreferencesStore.accounts` — a
     /// escrita passa sempre por aqui para disco e tela ficarem juntos.
-    @Published private(set) var accounts: [AccountInstance] {
-        didSet { AccountDirectoryHolder.current = AccountDirectory(accounts: accounts) }
-    }
+    @Published private(set) var accounts: [AccountInstance]
 
     /// Monta os provedores de uma conta nova (injetado pelo app com o `ProviderFactory`).
     var providerFactory: ((AccountInstance) -> [UsageProvider])?
@@ -261,25 +240,6 @@ final class AppModel: ObservableObject {
     var persistedAccounts: [AccountInstance] { preferences.accounts }
 
     private static let log = Logger(subsystem: "com.oktally.app", category: "accounts")
-    private static let menuBarPinsKey = "menuBarPins"
-    private static let legacyMenuBarPinKey = "menuBarPin"
-    private let defaults: UserDefaults
-
-    struct MenuBarPin: Equatable {
-        let providerId: String
-        let windowLabel: String
-        var stored: String { "\(providerId)\u{1}\(windowLabel)" }
-        init(providerId: String, windowLabel: String) {
-            self.providerId = providerId
-            self.windowLabel = windowLabel
-        }
-        init?(stored: String?) {
-            guard let parts = stored?.split(separator: "\u{1}", maxSplits: 1), parts.count == 2 else { return nil }
-            self.providerId = String(parts[0])
-            self.windowLabel = String(parts[1])
-        }
-    }
-
     private let registry: PluginRegistry
     private let scheduler: Scheduler
     private let storage: StorageManaging?
@@ -301,31 +261,20 @@ final class AppModel: ObservableObject {
         self.storage = storage
         self.tokenHistory = tokenHistory
         self.pricingEngine = pricingEngine
-        self.defaults = defaults
         // Sobre os MESMOS `defaults` do modelo: um store construído à parte apontaria
         // para `UserDefaults.standard` e um teste com suite própria vazaria para a
         // preferência real do dono.
         let preferences = preferences ?? PreferencesStore(store: defaults)
         self.preferences = preferences
-        self.notchLeadingSlot = preferences.notchLeadingSlot
-        self.notchTrailingSlot = preferences.notchTrailingSlot
-        self.notchBottomSlot = preferences.notchBottomSlot
-        self.menuBarSlot = preferences.menuBarSlot
-        self.popoverHeroSlot = preferences.popoverHeroSlot
-        self.forecastSlot = preferences.forecastSlot
         self.providerOrder = preferences.providerOrder
         self.popoverHiddenProviders = preferences.popoverHiddenProviders
+        self.accountSort = preferences.accountSort
+        self.isWelcoming = preferences.isWelcoming
+        self.display = Display(preferences: preferences)
+        self.alerts = AlertSettings(preferences: preferences)
         self.accounts = preferences.accounts
         self.usageColorScale = preferences.usageColorScale
         self.language = preferences.language
-        if let joined = defaults.string(forKey: Self.menuBarPinsKey) {
-            self.menuBarPins = joined.split(separator: "\u{2}").compactMap { MenuBarPin(stored: String($0)) }
-        } else if let legacy = MenuBarPin(stored: defaults.string(forKey: Self.legacyMenuBarPinKey)) {
-            self.menuBarPins = [legacy]
-            defaults.removeObject(forKey: Self.legacyMenuBarPinKey)
-        } else {
-            self.menuBarPins = []
-        }
         // Seed from the last persisted snapshot per provider so a relaunch (or a provider
         // whose next fetch fails) shows the last known usage instead of nothing. Each
         // snapshot carries its own `fetchedAt`, so the UI can label it as stale.
@@ -336,35 +285,20 @@ final class AppModel: ObservableObject {
                     snapshotsByProvider[provider.id] = snapshot
                     seededForecastProviderIds.append(provider.id)
                 }
-                refreshHistory(providerId: provider.id)
             }
         }
-        // O holder só é povoado depois de `self` estar inteiro (o `didSet` não roda para
-        // atribuições feitas dentro do `init`).
-        UsageColorScaleHolder.current = usageColorScale
-        AccountDirectoryHolder.current = AccountDirectory(accounts: accounts)
+        // O `didSet` não roda para atribuições feitas dentro do `init`.
         AppLanguage.current = language ?? .automatic()
         for providerId in seededForecastProviderIds {
             Task { [weak self] in
                 await self?.recomputeForecasts(providerId: providerId)
             }
         }
+        observers = [display.objectWillChange, alerts.objectWillChange].map { $0.sink { [weak self] in self?.objectWillChange.send() } }
         scheduler.onResult = { [weak self] result in
             Task { @MainActor in self?.apply(result) }
         }
-    }
-
-    func togglePin(providerId: String, windowLabel: String) {
-        let pin = MenuBarPin(providerId: providerId, windowLabel: windowLabel)
-        if let index = menuBarPins.firstIndex(of: pin) {
-            menuBarPins.remove(at: index)
-        } else {
-            menuBarPins.append(pin)
-        }
-    }
-
-    func isPinned(providerId: String, windowLabel: String) -> Bool {
-        menuBarPins.contains(MenuBarPin(providerId: providerId, windowLabel: windowLabel))
+        loadTrails(of: registry.providers.map(\.id), from: storage)
     }
 
     /// - Parameter collectTokensAfter: a primeira leitura dos tokens espera a abertura do
@@ -418,7 +352,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Remove uma conta e tudo o que é dela: loop, provedores, credencial, histórico,
-    /// pinos, slots, ordem e estado publicado. Contas presas a um app instalado recusam.
+    /// ordem, aparência e estado publicado. Contas presas a um app instalado recusam.
     func removeAccount(id: String) throws {
         guard AccountRemoval.canRemove(id) else { throw AccountError.cannotRemove(id) }
         guard let account = accounts.first(where: { $0.id == id }) else { throw AccountError.unknownAccount(id) }
@@ -444,20 +378,7 @@ final class AppModel: ObservableObject {
             }
         }
 
-        let cleaned = AccountRemoval.cleanup(
-            removedIds: removed,
-            pins: menuBarPins,
-            slots: [notchLeadingSlot, notchTrailingSlot, notchBottomSlot, menuBarSlot, popoverHeroSlot],
-            order: providerOrder
-        )
-        if cleaned.pins != menuBarPins { menuBarPins = cleaned.pins }
-        if cleaned.slots[0] != notchLeadingSlot { notchLeadingSlot = cleaned.slots[0] }
-        if cleaned.slots[1] != notchTrailingSlot { notchTrailingSlot = cleaned.slots[1] }
-        if cleaned.slots[2] != notchBottomSlot { notchBottomSlot = cleaned.slots[2] }
-        if cleaned.slots[3] != menuBarSlot { menuBarSlot = cleaned.slots[3] }
-        if cleaned.slots[4] != popoverHeroSlot { popoverHeroSlot = cleaned.slots[4] }
-        if cleaned.order != providerOrder { providerOrder = cleaned.order }
-        if case .window(let providerId, _) = forecastSlot, removed.contains(providerId) { forecastSlot = .automatic }
+        if !removed.isDisjoint(with: providerOrder) { providerOrder.removeAll(where: removed.contains) }
         if !popoverHiddenProviders.isDisjoint(with: removed) { popoverHiddenProviders.subtract(removed) }
 
         for providerId in ids {
@@ -465,13 +386,16 @@ final class AppModel: ObservableObject {
             lastErrors[providerId] = nil
             errorsByProvider[providerId] = nil
             errorKindByProvider[providerId] = nil
-            historyByProvider[providerId] = nil
             estimatedCostByProvider[providerId] = nil
             analyticsByProvider[providerId] = nil
             analyticsLoadedAt[providerId] = nil
             analyticsLoaders[providerId] = nil
         }
         forecastsByWindow = forecastsByWindow.filter { !removed.contains($0.key.providerId) }
+        trails = trails.filter { !removed.contains($0.key.providerId) }
+        display.forget(removed)
+        alerts.forget(removed)
+        accountWatch?.forget(removed)
         for providerId in ids {
             preferences.resetAccountPreferences(instanceId: providerId)
             identityAttempted.remove(providerId)
@@ -487,12 +411,9 @@ final class AppModel: ObservableObject {
         updateAccount(id: id) { $0.nickname = (trimmed?.isEmpty ?? true) ? nil : trimmed }
     }
 
-    /// A cota principal desta conta — a barra grande do menu, a asa do notch e o número
-    /// da barra de menu em modo automático. `nil` volta para automático.
+    /// A cota que fala pela conta em todo lugar. `nil` = automático.
     ///
-    /// Recebe um `providerId` e não um id de conta porque quem chama é a linha do
-    /// popover, que só conhece o provedor (e o GrokBot pertence à conta do Cursor dele —
-    /// o diretório resolve isso).
+    /// Recebe um `providerId`: o GrokBot pertence à conta do Cursor dele, e o diretório resolve isso.
     func setPrimaryWindow(providerId: String, windowLabel: String?) {
         guard let account = AccountDirectory(accounts: accounts).account(forProviderId: providerId)
         else { return }
@@ -500,12 +421,6 @@ final class AppModel: ObservableObject {
         updateAccount(id: account.id) {
             $0.primaryWindowLabel = (trimmed?.isEmpty ?? true) ? nil : trimmed
         }
-    }
-
-    /// A escolha vigente, `nil` = automático. As views leem por aqui (e não pelo
-    /// `AccountDirectoryHolder`) para recompor no mesmo quadro em que a conta muda.
-    func primaryWindowLabel(forProviderId id: String) -> String? {
-        AccountDirectory(accounts: accounts).primaryWindowLabel(forProviderId: id)
     }
 
     /// E-mail e chave de dedup descobertos depois do login.
@@ -559,6 +474,11 @@ final class AppModel: ObservableObject {
         _ = await scheduler.fetchAll()
     }
 
+    /// Lê uma conta (e o GrokBot, se for a do Cursor dele) sem esperar a vez dela.
+    func readNow(_ id: String) {
+        for providerId in AccountRemoval.cascadeIds(for: id) { Task { await scheduler.fetch(id: providerId) } }
+    }
+
     /// A successful read used to validate a new key is already a real snapshot.
     /// Publish it after enrollment instead of polling every provider again.
     func recordValidatedSnapshot(_ snapshot: ProviderSnapshot) {
@@ -568,127 +488,11 @@ final class AppModel: ObservableObject {
         apply(SchedulerFetchResult(providerId: snapshot.providerId, outcome: .success(snapshot)))
     }
 
-    /// O único número da barra de menu — o do slot escolhido, ou o mais crítico quando
-    /// o slot é automático.
-    var menuBarSegment: MenuBarSegment {
-        MenuBarLabelModel.segment(
-            slot: menuBarSlot,
-            pins: menuBarPins,
-            snapshots: snapshotsByProvider,
-            hasAnyError: !errorsByProvider.isEmpty
-        )
-    }
-
-    /// As duas asas do notch fechado. Resolvidas juntas para que, em automático, elas não
-    /// mostrem a mesma cota dos dois lados.
-    var notchWings: (leading: MenuBarSegment?, trailing: MenuBarSegment?) {
-        let pair = QuotaSlotResolver.wings(
-            leading: notchLeadingSlot,
-            trailing: notchTrailingSlot,
-            pins: menuBarPins,
-            snapshots: snapshotsByProvider,
-            providerOrder: orderedProviders.map(\.id)
-        )
-        return (pair.leading.map(MenuBarLabelModel.segment(for:)),
-                pair.trailing.map(MenuBarLabelModel.segment(for:)))
-    }
-
-    /// A barra fina da borda inferior do notch fechado. `nil` quando não há nenhuma
-    /// janela com percentual — a barra some em vez de inventar um preenchimento.
-    var notchBottomBar: NotchBottomBar? {
-        QuotaSlotResolver.bottomBar(
-            slot: notchBottomSlot,
-            pins: menuBarPins,
-            snapshots: snapshotsByProvider,
-            providerOrder: orderedProviders.map(\.id)
-        )
-    }
-
-    /// As janelas que os `Picker`s das Preferências oferecem, além de "Automático".
-    var availableQuotaSlots: [QuotaSlot] {
-        QuotaSlotResolver.availableWindows(
-            snapshots: snapshotsByProvider,
-            providerOrder: orderedProviders.map(\.id)
-        )
-    }
-
-    /// Janelas que podem alimentar uma previsão, na mesma ordem estável da lista de
-    /// provedores. Ao contrário de `availableQuotaSlots`, não inclui 5h, saldo, shapes
-    /// estimados ou ciclos sem um reset futuro real.
-    var availableForecastSlots: [ForecastSlot] {
-        let now = Date()
-        let providerOrder = orderedProviders.map(\.id)
-        let orderedIds = providerOrder + snapshotsByProvider.keys.sorted().filter { !providerOrder.contains($0) }
-        return orderedIds.flatMap { providerId in
-            (snapshotsByProvider[providerId]?.quotas ?? []).compactMap { window in
-                guard UsageForecastEngine.isEligible(current: window, now: now) else { return nil }
-                return ForecastSlot.window(providerId: providerId, windowLabel: window.label)
-            }
-        }
-    }
-
-    /// O alvo efetivamente apresentado: preferência manual quando ela ainda existe, ou a
-    /// decisão automática quando a janela foi removida/transitoriamente indisponível.
-    var selectedForecast: UsageForecast? {
-        UsageForecastSelection.select(preferred: forecastSlot, forecasts: forecastsByWindow)
-    }
-
-    /// As cotas do painel do notch — as mesmas fechado e expandido.
-    var notchEntries: [NotchQuotaEntry] {
-        NotchHUDModel.entries(
-            pins: menuBarPins,
-            snapshots: snapshotsByProvider,
-            providerOrder: orderedProviders.map(\.id)
-        )
-    }
-
     var orderedProviders: [UsageProvider] {
         let known = registry.providers
         let ids = ProviderOrder.resolved(saved: providerOrder, known: known.map(\.id))
         let byId = Dictionary(uniqueKeysWithValues: known.map { ($0.id, $0) })
         return ids.compactMap { byId[$0] }
-    }
-
-    /// `orderedProviders` menos as contas escondidas do popover. É a única lista que o
-    /// popover consulta — pinos da barra, notch e Preferências continuam usando
-    /// `orderedProviders` sem filtro nenhum.
-    var popoverProviders: [UsageProvider] {
-        orderedProviders.filter { !popoverHiddenProviders.contains($0.id) }
-    }
-
-    /// Move a conta arrastada para a posição do alvo e persiste a lista visível
-    /// inteira. `false` quando o arrasto não muda nada (`PinReorder` devolve nil).
-    @discardableResult
-    func moveProvider(dragging: String, onto target: String) -> Bool {
-        let current = orderedProviders.map(\.id)
-        guard let next = PinReorder.reordered(current, dragging: dragging, onto: target) else {
-            return false
-        }
-        providerOrder = next
-        return true
-    }
-
-    /// Série sob demanda com janela arbitrária (a janela principal mostra 7 dias; o
-    /// popover usa o `historyByProvider` de 24h já publicado).
-    func history(providerId: String, hours: Int, now: Date = Date()) -> [UsageHistoryPoint] {
-        guard let storage else { return [] }
-        let since = now.addingTimeInterval(-Double(hours) * 3600)
-        guard let snapshots = try? storage.snapshots(providerId: providerId, since: since) else { return [] }
-        return UsageHistory.worstUsedSeries(snapshots)
-    }
-
-    /// Previsões atualmente publicadas de um provider, mantendo a ordem das janelas no
-    /// snapshot atual para que listas/gráficos não mudem de posição a cada dicionário.
-    func forecasts(providerId: String) -> [UsageForecast] {
-        let currentIds = (snapshotsByProvider[providerId]?.quotas ?? []).map {
-            ForecastWindowID(providerId: providerId, windowLabel: $0.label)
-        }
-        var result = currentIds.compactMap { forecastsByWindow[$0] }
-        let knownIds = Set(currentIds)
-        result += forecastsByWindow.values
-            .filter { $0.id.providerId == providerId && !knownIds.contains($0.id) }
-            .sorted { lhs, rhs in lhs.id.windowLabel < rhs.id.windowLabel }
-        return result
     }
 
     /// Reads persisted history and performs the engine calculation off the MainActor.
@@ -697,7 +501,7 @@ final class AppModel: ObservableObject {
     /// without touching either forecasts or the provider's fetch-error presentation.
     func recomputeForecasts(providerId: String, now: Date = Date()) async {
         guard let storage, let capturedSnapshot = snapshotsByProvider[providerId] else { return }
-        let since = now.addingTimeInterval(-24 * 3_600)
+        let since = now.addingTimeInterval(-24 * 3_600), month = now.addingTimeInterval(-31 * 24 * 3_600)
 
         let recomputed = await Task.detached(priority: .utility) { () -> [ForecastWindowID: UsageForecast]? in
             guard let persistedSnapshots = try? storage.snapshots(providerId: providerId, since: since) else {
@@ -711,12 +515,15 @@ final class AppModel: ObservableObject {
                 ? persistedSnapshots
                 : persistedSnapshots + [capturedSnapshot]
 
+            let history = ((try? storage.history(providerId: providerId, since: month, every: 3 * 3_600)) ?? []) + [capturedSnapshot]
+
             var forecasts: [ForecastWindowID: UsageForecast] = [:]
             for window in capturedSnapshot.quotas where UsageForecastEngine.isEligible(current: window, now: now) {
                 let forecast = UsageForecastEngine.forecast(
                     providerId: providerId,
                     current: window,
                     snapshots: snapshots,
+                    usualPerDay: UsagePace.usual(window, history: history, now: now),
                     now: now
                 )
                 forecasts[forecast.id] = forecast
@@ -733,19 +540,9 @@ final class AppModel: ObservableObject {
         merged.merge(recomputed) { _, newest in newest }
         forecastsByWindow = merged
         publishQuotaReport()
-        if let forecastAlerter, let provider = registry.providers.first(where: { $0.id == providerId }) {
-            await forecastAlerter.consider(Array(recomputed.values), accountName: provider.displayName,
-                                           report: { quotaReport(now: now) }, now: now)
-        }
-    }
-
-    private func refreshHistory(providerId: String, now: Date = Date()) {
-        guard let storage else { return }
-        let since = now.addingTimeInterval(-24 * 3600)
-        guard let snapshots = try? storage.snapshots(providerId: providerId, since: since) else { return }
-        let series = UsageHistory.worstUsedSeries(snapshots)
-        // Só publica séries plotáveis; um ponto único não desenha linha.
-        historyByProvider[providerId] = series.count >= 2 ? series : []
+        guard registry.providers.contains(where: { $0.id == providerId }) else { return }
+        await forecastAlerter?.consider(Array(recomputed.values), accountName: accountName(providerId), report: { quotaReport(now: now) }, now: now)
+        if let accountWatch, let lane = lanes(now: now).first(where: { $0.id == providerId }) { await accountWatch.consider(lane, now: now) }
     }
 
     private func refreshEstimatedCost(for snapshot: ProviderSnapshot) {
@@ -767,11 +564,13 @@ final class AppModel: ObservableObject {
         guard registry.providers.contains(where: { $0.id == result.providerId }) else { return }
         switch result.outcome {
         case .success(let snapshot):
+            let before = snapshotsByProvider[result.providerId]
             snapshotsByProvider[result.providerId] = snapshot
+            if let accountWatch { Task { await accountWatch.saw(snapshot, before: before, name: accountName(result.providerId)) } }
             lastErrors[result.providerId] = nil
             errorsByProvider[result.providerId] = nil
             errorKindByProvider[result.providerId] = nil
-            refreshHistory(providerId: result.providerId)
+            extendTrails(with: snapshot)
             Task { [weak self] in
                 await self?.recomputeForecasts(providerId: result.providerId)
             }
@@ -780,7 +579,12 @@ final class AppModel: ObservableObject {
         case .failure(let error):
             lastErrors[result.providerId] = error
             errorsByProvider[result.providerId] = error.localizedDescription
-            errorKindByProvider[result.providerId] = ProviderErrorPresentation.classify(error)
+            let kind = ProviderErrorPresentation.classify(error)
+            errorKindByProvider[result.providerId] = kind
+            if let accountWatch {
+                let lastGood = snapshotsByProvider[result.providerId]?.fetchedAt
+                Task { await accountWatch.failed(result.providerId, kind, name: accountName(result.providerId), lastGood: lastGood) }
+            }
             publishQuotaReport()
         }
     }

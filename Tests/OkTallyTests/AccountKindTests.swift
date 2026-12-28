@@ -43,7 +43,6 @@ final class AccountKindTests: XCTestCase {
         let id = AccountID.make(kind: .claude)
         XCTAssertFalse(id.contains("\u{1}"))
         XCTAssertFalse(id.contains("\u{2}"))
-        XCTAssertEqual(AppModel.MenuBarPin(stored: AppModel.MenuBarPin(providerId: id, windowLabel: "5h").stored)?.providerId, id)
         XCTAssertEqual(QuotaSlot(stored: QuotaSlot.window(providerId: id, windowLabel: "weekly").stored),
                        .window(providerId: id, windowLabel: "weekly"))
     }

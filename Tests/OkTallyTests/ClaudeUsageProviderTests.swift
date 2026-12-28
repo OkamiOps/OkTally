@@ -147,8 +147,9 @@ final class ClaudeUsageProviderTests: XCTestCase {
         XCTAssertEqual(snapshot.quotas.count, 2)
         let fiveHour = try XCTUnwrap(snapshot.quotas.first { $0.label == "5h" })
         XCTAssertEqual(fiveHour.shape.usedPercent, 0)
-        // Synthetic reset anchored at fetch time: no countdown is rendered for it.
-        XCTAssertNil(QuotaPresentation.resetText(fiveHour.shape))
+        // Sem hora de renovar, a sessão parada não vira gráfico nem contagem.
+        XCTAssertNil(AccountLane.build(id: "claude", name: "Claude", snapshot: snapshot, errorKind: nil, preferredLabel: nil,
+                                       forecast: { _ in nil }, trail: { _ in [] }, now: snapshot.fetchedAt.addingTimeInterval(1))?.short?.course.reset)
     }
 
     func test_importLegacyCredentials_savesTokenWhenLegacyExists() throws {

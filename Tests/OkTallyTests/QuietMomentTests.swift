@@ -52,8 +52,8 @@ final class QuietMomentTests: XCTestCase {
     func test_islandAlwaysOnScreen_isQuiet_butItsPopoverIsNot() throws {
         let screen = try XCTUnwrap(NSScreen.main)
         let model = Self.emptyModel()
-        let island = NotchIslandPanel(appModel: model, preferences: model.preferencesForTesting, onOpen: { _ in })
-        let popover = NotchPopoverPanel(appModel: model)
+        let island = NotchIslandPanel(appModel: model, preferences: model.preferencesForTesting, onOpen: { _, _ in }, onAdjust: {}, onExpand: {}, onMove: {})
+        let popover = NotchPopoverPanel(appModel: model, actions: AppActions())
         let before = Set(NSApplication.shared.windows)
         func ours() -> [NSWindow] { NSApplication.shared.windows.filter { !before.contains($0) } }
 

@@ -2,7 +2,7 @@ import Foundation
 @testable import OkTally
 
 struct SilentNotifications: NotificationSending {
-    func send(title: String, body: String) async {}
+    func send(_ notice: Notice) async {}
 }
 
 extension UserDefaults {
@@ -51,5 +51,30 @@ extension AppModel {
                                   alertDispatcher: AlertDispatcher(sender: SilentNotifications()))
         return AppModel(registry: registry, scheduler: scheduler, storage: storage, tokenHistory: tokenHistory,
                         defaults: defaults)
+    }
+}
+
+/// Um login que nunca chega à rede.
+struct NoOAuth: OAuthManaging {
+    func validAccessToken(providerId: String, config: OAuthConfig) async throws -> String { throw URLError(.notConnectedToInternet) }
+    func exchangeCode(_ code: String, verifier: String, config: OAuthConfig) async throws -> OAuthToken { throw URLError(.notConnectedToInternet) }
+    func exchangeManualCode(code: String, state: String, verifier: String, config: OAuthConfig) async throws -> OAuthToken { throw URLError(.notConnectedToInternet) }
+    func refresh(providerId: String, config: OAuthConfig) async throws -> OAuthToken { throw URLError(.notConnectedToInternet) }
+}
+
+final class FakeMiMoSession: MiMoSessionStoring {
+    var isLoggedIn = false
+}
+
+extension AccountsCenter.Services {
+    /// Nada daqui toca o Keychain, a rede ou o navegador.
+    static func forTest(
+        preferences: PreferencesStore = PreferencesStore(store: UserDefaults.forTest(), secretStore: FakeSecretStore()),
+        tokens: TokenStoring = InMemoryTokenStore(),
+        oauth: OAuthManaging = NoOAuth(),
+        readyHere: Set<AccountKind> = []
+    ) -> Self {
+        .init(preferences: preferences, tokens: tokens, browser: BrowserOAuthFlow(manager: oauth), manual: ManualCodeOAuthFlow(manager: oauth),
+              device: DeviceCodeFlow(tokenStore: tokens), mimo: FakeMiMoSession(), isReadyHere: { readyHere.contains($0) }, openURL: { _ in })
     }
 }

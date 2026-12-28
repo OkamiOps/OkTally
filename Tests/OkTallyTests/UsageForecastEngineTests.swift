@@ -55,6 +55,7 @@ final class UsageForecastEngineTests: XCTestCase {
         currentUsed: Double = 40,
         resetInHours: Double = 24,
         cadence: RenewalCadence? = .weekly,
+        usual: Double? = nil,
         samples: [(Double, Double)]
     ) -> UsageForecast {
         let resetAt = now.addingTimeInterval(resetInHours * hour)
@@ -62,8 +63,32 @@ final class UsageForecastEngineTests: XCTestCase {
             providerId: "claude",
             current: window(used: currentUsed, resetAt: resetAt, cadence: cadence),
             snapshots: samples.map { snapshot(hoursFromNow: $0.0, used: $0.1, resetAt: resetAt) },
+            usualPerDay: usual,
             now: now
         )
+    }
+
+    /// O app acabou de abrir, ou a cota acabou de renovar: vale o gasto de costume.
+    func test_forecast_withoutReadings_usesTheUsualPace() {
+        let forecast = forecast(currentUsed: 40, resetInHours: 72, usual: 30, samples: [(0, 40)])
+        assertApproximatelyEqual(forecast.ratePerDay, 30)
+        XCTAssertEqual(forecast.exhaustionAt, now.addingTimeInterval(48 * hour))
+        XCTAssertEqual(forecast.state, .slowDown)
+    }
+
+    /// As horas que faltam para completar um dia de leituras são preenchidas com o de costume.
+    func test_forecast_fillsTheMissingHoursWithTheUsualPace() {
+        assertApproximatelyEqual(forecast(usual: 8, samples: risingSamples).ratePerDay, 30 + 8 * 0.75)
+    }
+
+    func test_forecast_withADayOfReadings_ignoresTheUsualPace() {
+        assertApproximatelyEqual(forecast(usual: 80, samples: [(-24, 10), (-18, 15), (-12, 20), (-6, 25), (-3, 30), (0, 40)]).ratePerDay, 30)
+    }
+
+    func test_forecast_anUnusedQuotaDoesNotRunOut() {
+        let forecast = forecast(currentUsed: 0, resetInHours: 168, usual: 0, samples: [(0, 0)])
+        XCTAssertEqual(forecast.state, .noExhaustion)
+        assertApproximatelyEqual(forecast.ratePerDay, 0)
     }
 
     func test_forecast_slowDown_whenExhaustionIsMoreThanSixHoursBeforeReset() {

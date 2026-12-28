@@ -82,7 +82,7 @@ final class AppModelQuotaReportTests: XCTestCase {
     func test_forecastReachesTheAlerter_once() async throws {
         actor Inbox: NotificationSending {
             private(set) var titles: [String] = []
-            func send(title: String, body: String) async { titles.append(title) }
+            func send(_ notice: Notice) async { titles.append(notice.title) }
         }
         let inbox = Inbox()
         let storage = try SQLiteStorage(path: ":memory:")
@@ -94,7 +94,7 @@ final class AppModelQuotaReportTests: XCTestCase {
             ], usageDetail: nil))
         }
         let model = AppModel.forTest(providers: [fake("claude", "Claude Code")], storage: storage)
-        model.forecastAlerter = ForecastAlerter(sender: inbox, defaults: .forTest(), isEnabled: { true })
+        model.forecastAlerter = ForecastAlerter(sender: inbox, defaults: .forTest(), allows: { _ in true })
 
         await model.recomputeForecasts(providerId: "claude", now: now)
         await model.recomputeForecasts(providerId: "claude", now: now)

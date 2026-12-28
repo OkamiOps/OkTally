@@ -173,23 +173,6 @@ struct TokenAnalytics: Equatable {
         return dailyBuckets.filter { $0.day >= first }.reduce(0) { $0 + $1.tokens }
     }
 
-    /// Intensidade 0–4 por dia para o heatmap: 0 = sem uso; 1–4 = quartis dos dias com
-    /// uso (padrão GitHub contributions).
-    ///
-    /// Os cortes saem de `ChartHover.quartiles`, e não de uma cópia local: o tooltip do
-    /// heatmap descreve o MESMO dia em palavras ("top 25% dos dias"), e duas contas
-    /// paralelas acabariam discordando — célula na cor mais forte com texto de quartil
-    /// mais fraco.
-    func heatLevels() -> [String: Int] {
-        let active = dailyBuckets.filter { $0.tokens > 0 }.map(\.tokens)
-        guard let quartiles = ChartHover.quartiles(active) else { return [:] }
-        var levels: [String: Int] = [:]
-        for bucket in dailyBuckets where bucket.tokens > 0 {
-            levels[bucket.day] = ChartHover.quartileLevel(tokens: bucket.tokens, quartiles: quartiles)
-        }
-        return levels
-    }
-
     // MARK: - Agregação
 
     /// Soma várias fontes num painel só: baldes somados por dia; lifetime = soma dos

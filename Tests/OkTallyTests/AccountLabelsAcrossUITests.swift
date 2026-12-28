@@ -4,11 +4,6 @@ import XCTest
 /// O rótulo da conta chega a todo lugar que mostra um provedor: alertas, pickers e o
 /// notch (em versão compacta).
 final class AccountLabelsAcrossUITests: XCTestCase {
-    override func tearDown() {
-        AccountDirectoryHolder.current = .empty
-        super.tearDown()
-    }
-
     private func twoClaudes() -> (PreferencesStore, [AccountInstance]) {
         let preferences = PreferencesStore(store: FakeKeyValueStore(), secretStore: FakeSecretStore())
         var extra = AccountInstance(id: "claude#abc123", kind: .claude); extra.nickname = "Trabalho"
@@ -27,16 +22,11 @@ final class AccountLabelsAcrossUITests: XCTestCase {
         registry.register(ProviderFactory.labeled(fake, account: accounts[1], all: accounts, preferences: preferences))
         let sender = FakeNotificationSender()
         let scheduler = Scheduler(registry: registry, storage: FakeStorage(), alertEngine: AlertEngine(),
-                                  alertDispatcher: AlertDispatcher(sender: sender))
+                                  alertDispatcher: AlertDispatcher(sender: sender, name: { AccountDirectory(accounts: accounts).name(for: $0, fallback: "") }))
 
         _ = await scheduler.fetchAll()
 
-        XCTAssertEqual(sender.sentMessages.first?.title, "Claude Code · Trabalho — " + L("Sessão 5h"))
-    }
-
-    func test_slotPickerText_isAccountLabelThenWindow() {
-        XCTAssertEqual(QuotaSlotLabel.text(providerName: "Claude Code · Trabalho", windowLabel: "5h"),
-                       "Claude Code · Trabalho · \(WindowLabelCatalog.displayLabel("5h"))")
+        XCTAssertEqual(sender.sentMessages.first?.title, LF("%@: restam %d%% da sessão", "Claude Trabalho", 25))
     }
 
     func test_shortLabel_nicknameOrEmailLocalPart_onlyWhenItHelps() {
@@ -46,28 +36,6 @@ final class AccountLabelsAcrossUITests: XCTestCase {
         XCTAssertEqual(dir.shortLabel(for: "claude"), "me")
         let single = AccountDirectory(accounts: [AccountInstance(id: "codex", kind: .codex, email: "c@x.test")])
         XCTAssertNil(single.shortLabel(for: "codex"))
-    }
-
-    func test_compactName_forTheNotch() {
-        let (_, accounts) = twoClaudes()
-        let dir = AccountDirectory(accounts: accounts)
-        XCTAssertEqual(dir.compactName(for: "claude#abc123", baseName: "Claude Code"), "Claude Code · Trabalho")
-        XCTAssertEqual(dir.compactName(for: "claude", baseName: "Claude Code"), "Claude Code · me")
-        XCTAssertEqual(AccountDirectory.empty.compactName(for: "codex", baseName: "Codex"), "Codex")
-    }
-
-    /// O botão "adicionar outra conta" é o ÚNICO lugar da tela de conta que fala do
-    /// TIPO e não daquela conta. Com o nome rotulado ele lia "Adicionar outra conta
-    /// Codex · OkamiOps" — ou seja, prometia outra conta da OkamiOps, quando o que ele
-    /// abre é um login vazio para outra pessoa.
-    func test_addAnotherAccountButton_namesTheKindAndNotTheAccount() {
-        let title = PreferencesView.addAnotherAccountTitle(.codex)
-        XCTAssertEqual(title, LF("Adicionar outra conta %@", "Codex"))
-        XCTAssertFalse(title.contains("·"), "o rótulo da conta vazou para o botão: \(title)")
-        for kind in AccountKind.addableKinds {
-            XCTAssertTrue(PreferencesView.addAnotherAccountTitle(kind)
-                .contains(PreferencesView.kindName(kind)), kind.rawValue)
-        }
     }
 
     func test_baseName_unwrapsLabeledProvider() {

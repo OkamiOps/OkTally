@@ -35,9 +35,6 @@ final class PreferencesStore {
         static let menuBarSlot = "menuBarSlot"
         static let notchLeadingSlot = "notchLeadingSlot"
         static let notchTrailingSlot = "notchTrailingSlot"
-        static let notchBottomSlot = "notchBottomSlot"
-        static let popoverHeroSlot = "popoverHeroSlot"
-        static let forecastSlot = "forecastSlot"
         static let usageColorScale = "usageColorScale"
         static let alertPercentThresholds = "alertPercentThresholds"
         static let alertLowBalanceThreshold = "alertLowBalanceThreshold"
@@ -45,6 +42,18 @@ final class PreferencesStore {
         static let popoverHiddenProviders = "popoverHiddenProviders"
         static let accounts = "accounts.v1"
         static let language = "language"
+        static let theme = "theme"
+        static let colorsBy = "colorsBy"
+        static let accountPaints = "accountPaints"
+        static let accountSort = "accountSort"
+        static let islandSetup = "surface.island"
+        static let barSetup = "surface.bar"
+        static let islandOpensOnClick = "islandOpensOnClick"
+        static let islandOnEveryScreen = "islandOnEveryScreen"
+        static let islandTellsNews = "islandTellsNews"
+        static let alertKinds = "alertKinds"
+        static let mutedAlerts = "mutedAlerts"
+        static let isWelcoming = "welcome.pending"
         static func refreshInterval(_ providerId: String) -> String { "refreshInterval.\(providerId)" }
         /// Região do MiniMax de uma conta EXTRA. A legada continua em `minimaxRegionRaw`.
         static func minimaxRegionRaw(_ instanceId: String) -> String { "minimaxRegionRaw.\(instanceId)" }
@@ -253,59 +262,23 @@ final class PreferencesStore {
         store.set(value.map { String($0) }, forKey: Keys.islandFraction(screenId))
     }
 
-    // MARK: - Slots de exibição
+    // MARK: - Escolhas de versões anteriores
 
-    /// Qual cota aparece ao lado do símbolo na barra de menu.
-    ///
-    /// `.automatic` (o padrão) é a regra antiga — a janela mais apertada entre as que o
-    /// dono acompanha — e continua sendo a única que reage sozinha quando a cota que
-    /// aperta muda ao longo do dia. A escolha explícita existe porque "automático" tira do
-    /// dono justamente o número que ele quer olhar o dia inteiro.
+    // Até a 0.13 escolhia-se uma cota para cada lado do notch e uma para a barra. Só servem para
+    // montar `islandSetup` e `barSetup` de quem atualiza.
     var menuBarSlot: QuotaSlot {
         get { QuotaSlot(stored: store.string(forKey: Keys.menuBarSlot)) }
         set { store.set(newValue.stored.isEmpty ? nil : newValue.stored, forKey: Keys.menuBarSlot) }
     }
 
-    /// A asa ESQUERDA do notch fechado (o lado da marca, antes do recorte).
     var notchLeadingSlot: QuotaSlot {
         get { QuotaSlot(stored: store.string(forKey: Keys.notchLeadingSlot)) }
         set { store.set(newValue.stored.isEmpty ? nil : newValue.stored, forKey: Keys.notchLeadingSlot) }
     }
 
-    /// A asa DIREITA do notch fechado.
     var notchTrailingSlot: QuotaSlot {
         get { QuotaSlot(stored: store.string(forKey: Keys.notchTrailingSlot)) }
         set { store.set(newValue.stored.isEmpty ? nil : newValue.stored, forKey: Keys.notchTrailingSlot) }
-    }
-
-    /// A BARRA fina da borda inferior do notch fechado.
-    ///
-    /// Em automático ela é a cota mais apertada — sem a exclusão que a asa direita faz.
-    /// As asas dividem duas informações entre si; a barra é o alarme, e alarme é sempre
-    /// sobre a pior cota, ainda que isso a faça coincidir com a asa esquerda.
-    var notchBottomSlot: QuotaSlot {
-        get { QuotaSlot(stored: store.string(forKey: Keys.notchBottomSlot)) }
-        set { store.set(newValue.stored.isEmpty ? nil : newValue.stored, forKey: Keys.notchBottomSlot) }
-    }
-
-    /// O card-herói do popover — o bloco grande em gradiente no topo.
-    ///
-    /// Nasceu travado na pior janela, sem escolha nenhuma: o dono não conseguia colocar
-    /// outro uso no card principal, só olhar o que já era o mais crítico. Em automático
-    /// continua sendo essa mesma regra (a pior janela entre TODAS, não uma por
-    /// provedor); a escolha explícita é o que faltava.
-    var popoverHeroSlot: QuotaSlot {
-        get { QuotaSlot(stored: store.string(forKey: Keys.popoverHeroSlot)) }
-        set { store.set(newValue.stored.isEmpty ? nil : newValue.stored, forKey: Keys.popoverHeroSlot) }
-    }
-
-    // MARK: - Alvo da previsão
-
-    /// A janela usada para a previsão de uso. Sem escolha persistida, o engine decide
-    /// automaticamente qual é a mais relevante.
-    var forecastSlot: ForecastSlot {
-        get { ForecastSlot(stored: store.string(forKey: Keys.forecastSlot)) }
-        set { store.set(newValue.stored.isEmpty ? nil : newValue.stored, forKey: Keys.forecastSlot) }
     }
 
     // MARK: - Escala de cor do uso
@@ -331,6 +304,25 @@ final class PreferencesStore {
     var warnsBeforeRunningOut: Bool {
         get { store.string(forKey: Keys.warnsBeforeRunningOut) != "false" }
         set { store.set(newValue ? "true" : "false", forKey: Keys.warnsBeforeRunningOut) }
+    }
+
+    /// Os avisos ligados. Quem vem de antes tinha uma chave geral e outra para o ritmo.
+    var alertKinds: Set<AlertKind> {
+        get {
+            if let saved = json(Keys.alertKinds, as: Set<AlertKind>.self) { return saved }
+            guard alertsEnabled else { return [] }
+            var kinds: Set<AlertKind> = [.pace, .low, .back, .balance, .signedOut]
+            if !warnsBeforeRunningOut { kinds.remove(.pace) }
+            if alertPercentThresholds.isEmpty { kinds.remove(.low) }
+            return kinds
+        }
+        set { setJSON(newValue, Keys.alertKinds) }
+    }
+
+    /// `AlertSettings.key`: um aviso calado numa conta.
+    var mutedAlerts: Set<String> {
+        get { json(Keys.mutedAlerts, as: Set<String>.self) ?? [] }
+        set { setJSON(newValue.isEmpty ? nil : newValue, Keys.mutedAlerts) }
     }
 
     /// Percentage crossings that trigger a notification, as fractions (0.7 = 70% usado).
@@ -396,6 +388,89 @@ final class PreferencesStore {
     var language: AppLanguage? {
         get { store.string(forKey: Keys.language).flatMap(AppLanguage.init) }
         set { store.set(newValue?.rawValue, forKey: Keys.language) }
+    }
+
+    // MARK: - Aparência
+
+    var theme: Display.Theme {
+        get { store.string(forKey: Keys.theme).flatMap(Display.Theme.init) ?? .automatic }
+        set { store.set(newValue.rawValue, forKey: Keys.theme) }
+    }
+
+    var colorsBy: Display.ColorsBy {
+        get { store.string(forKey: Keys.colorsBy).flatMap(Display.ColorsBy.init) ?? .account }
+        set { store.set(newValue.rawValue, forKey: Keys.colorsBy) }
+    }
+
+    /// As cores trocadas à mão. Quem não está aqui usa a do provedor.
+    var accountPaints: [String: AccountPaint] {
+        get { (json(Keys.accountPaints, as: [String: String].self) ?? [:]).compactMapValues(AccountPaint.init(stored:)) }
+        set { setJSON(newValue.isEmpty ? nil : newValue.mapValues(\.stored), Keys.accountPaints) }
+    }
+
+    /// A tela de primeira vez ainda não foi respondida. Quem já usava o app nunca a vê.
+    var isWelcoming: Bool {
+        get { store.string(forKey: Keys.isWelcoming) == "true" }
+        set { store.set(newValue ? "true" : nil, forKey: Keys.isWelcoming) }
+    }
+
+    var accountSort: AccountSort {
+        get { store.string(forKey: Keys.accountSort).flatMap(AccountSort.init) ?? .mine }
+        set { store.set(newValue.rawValue, forKey: Keys.accountSort) }
+    }
+
+    // MARK: - Ilha e barra de menu
+
+    /// Quem vem de uma versão anterior escolhia uma cota para cada lado do notch; as duas viram as
+    /// contas da ilha.
+    var islandSetup: SurfaceSetup {
+        get { json(Keys.islandSetup, as: SurfaceSetup.self) ?? migrated([notchLeadingSlot, notchTrailingSlot], into: .island) }
+        set { setJSON(newValue, Keys.islandSetup) }
+    }
+
+    var barSetup: SurfaceSetup {
+        get { json(Keys.barSetup, as: SurfaceSetup.self) ?? migrated([menuBarSlot], into: .bar) }
+        set { setJSON(newValue, Keys.barSetup) }
+    }
+
+    private func migrated(_ slots: [QuotaSlot], into setup: SurfaceSetup) -> SurfaceSetup {
+        var setup = setup
+        setup.picks = []
+        for slot in slots {
+            switch slot {
+            case .automatic:
+                if !setup.picks.contains(SurfaceSetup.worst) { setup.picks.append(SurfaceSetup.worst) }
+            case .window(let id, let label):
+                if !setup.picks.contains(id) { setup.picks.append(id) }
+                if label.contains("5h") { setup.shortFor.insert(id) }
+            }
+        }
+        return setup
+    }
+
+    var islandOpensOnClick: Bool {
+        get { store.string(forKey: Keys.islandOpensOnClick) == "true" }
+        set { store.set(newValue ? "true" : "false", forKey: Keys.islandOpensOnClick) }
+    }
+
+    var islandOnEveryScreen: Bool {
+        get { store.string(forKey: Keys.islandOnEveryScreen) == "true" }
+        set { store.set(newValue ? "true" : "false", forKey: Keys.islandOnEveryScreen) }
+    }
+
+    var islandTellsNews: Bool {
+        get { store.string(forKey: Keys.islandTellsNews) != "false" }
+        set { store.set(newValue ? "true" : "false", forKey: Keys.islandTellsNews) }
+    }
+
+    private func json<T: Decodable>(_ key: String, as type: T.Type) -> T? {
+        store.string(forKey: key).flatMap { try? JSONDecoder().decode(type, from: Data($0.utf8)) }
+    }
+
+    private func setJSON<T: Encodable>(_ value: T?, _ key: String) {
+        guard let value else { return store.set(nil as String?, forKey: key) }
+        guard let data = try? JSONEncoder().encode(value) else { return }
+        store.set(String(decoding: data, as: UTF8.self), forKey: key)
     }
 
     // MARK: - Contas

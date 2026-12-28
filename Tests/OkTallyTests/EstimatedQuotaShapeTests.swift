@@ -29,20 +29,4 @@ final class EstimatedQuotaShapeTests: XCTestCase {
         let decoded = try JSONDecoder().decode(QuotaShape.self, from: JSONEncoder().encode(shape))
         XCTAssertEqual(decoded, shape)
     }
-
-    func test_formatter_estimated_prefixesTilde() {
-        let shape = QuotaShape.estimated(used: 42, limit: 100, basis: .localTokenCount, resetAt: nil)
-        XCTAssertEqual(QuotaDisplayFormatter.valueText(for: shape), "~42%")
-    }
-
-    func test_formatter_estimated_noLimit_showsUsedWithBasis() {
-        let shape = QuotaShape.estimated(used: 3, limit: nil, basis: .reactiveRateLimit, resetAt: nil)
-        XCTAssertEqual(QuotaDisplayFormatter.valueText(for: shape), "~ (limite atingido)")
-    }
-
-    func test_alertFormatter_estimatedEvent_prefixesBody() {
-        let event = AlertEvent(providerId: "mimo", providerDisplayName: "MiMo", windowLabel: "mensal", threshold: .percentage(0.9), currentPercent: 91, currentRemaining: nil, resetAt: nil, isEstimated: true)
-        let (_, body) = AlertNotificationFormatter.format(event)
-        XCTAssertTrue(body.hasPrefix(L("Estimado: ")))
-    }
 }

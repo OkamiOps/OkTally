@@ -70,7 +70,7 @@ extension MiniMaxError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingAPIKey:
-            return L("Configure sua chave de API do MiniMax nas Preferências.")
+            return L("Ponha a chave do MiniMax em Contas.")
         case .badResponse(let statusCode):
             return LF("MiniMax respondeu com erro (código %@).", statusCode.map(String.init) ?? L("desconhecido"))
         }

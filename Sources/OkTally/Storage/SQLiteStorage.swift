@@ -84,6 +84,16 @@ final class SQLiteStorage: StorageManaging {
         }
     }
 
+    func history(providerId: String, since: Date, every: TimeInterval) throws -> [ProviderSnapshot] {
+        try dbQueue.read { db in
+            try SnapshotRecord.fetchAll(db, sql: """
+                SELECT * FROM snapshots WHERE id IN (
+                    SELECT MAX(id) FROM snapshots WHERE providerId = :id AND fetchedAt >= :since GROUP BY CAST(fetchedAt / :every AS INTEGER))
+                ORDER BY fetchedAt
+                """, arguments: ["id": providerId, "since": since.timeIntervalSinceReferenceDate, "every": every]).map { try Self.decode($0) }
+        }
+    }
+
     func prune(olderThan cutoff: Date) throws {
         // Same encoding-strategy caveat as `snapshots(providerId:since:)`: compare the
         // numeric column against the numerically encoded date, not Date's default string.

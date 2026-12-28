@@ -260,20 +260,4 @@ final class UsageColorScaleTests: XCTestCase {
     }
 
     // MARK: - O ponto único do app
-
-    /// `QuotaPresentation.color` é o ponto único: trocar a escala tem que trocar a cor
-    /// que o app inteiro pinta.
-    func test_pontoUnicoSegueOHolder() {
-        defer { UsageColorScaleHolder.reset() }
-        let flat = UsageColorScale(stops: [
-            UsageColorStop(percent: 0, hex: 0xFF00FF),
-            UsageColorStop(percent: 100, hex: 0xFF00FF)
-        ])
-        UsageColorScaleHolder.current = flat
-        // Comparação pelo hex: a ida-e-volta por HSB devolve 0,9999999 no lugar de 1, e
-        // o que precisa ser igual é a COR desenhada, não o `Double`.
-        XCTAssertEqual(UsageColorScaleHolder.current.color(atRemaining: 0.42).hexString, "FF00FF")
-        UsageColorScaleHolder.reset()
-        XCTAssertEqual(UsageColorScaleHolder.current, .standard)
-    }
 }

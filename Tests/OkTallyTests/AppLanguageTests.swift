@@ -38,7 +38,7 @@ final class AppLanguageTests: XCTestCase {
     func test_everyTextOnScreenHasAnEnglishVersion() throws {
         let sources = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appending(path: "Sources/OkTally")
-        let call = #/\bLF?\(\s*"((?:[^"\\]|\\.)*)"/#
+        let call = #/\b(?:LF?|text)\(\s*"((?:[^"\\]|\\.)*)"/#
         let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)?
             .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
         XCTAssertGreaterThan(files.count, 100)
@@ -72,16 +72,12 @@ final class AppLanguageTests: XCTestCase {
         let portuguese = AppLanguage.portuguese.locale(on: mac)
         XCTAssertEqual(portuguese.language.languageCode?.identifier, "pt")
         XCTAssertEqual(portuguese.region?.identifier, "DE")
-        XCTAssertEqual(ChartHover.dayLabel(Date(timeIntervalSince1970: 1_798_459_200), locale: portuguese), "Seg., 28 de dez.")
 
         XCTAssertEqual(AppLanguage.english.locale(on: mac), mac)
     }
 
     func test_locale_keepsTheClockOfTheMac() {
-        let noon = Date(timeIntervalSince1970: 1_798_466_400)
-        let utc = TimeZone(identifier: "UTC")!
-        let brazil = AppLanguage.english.locale(on: Locale(identifier: "pt_BR"))
-        XCTAssertEqual(ChartHover.timeLabel(noon, locale: brazil, timeZone: utc), "14:00")
+        XCTAssertEqual(AppLanguage.english.locale(on: Locale(identifier: "pt_BR")).hourCycle, .zeroToTwentyThree)
     }
 
     // MARK: - A escolha
@@ -131,10 +127,10 @@ final class AppLanguageTests: XCTestCase {
         model.language = .portuguese
         await model.refreshNow()
         for _ in 0..<200 where model.errorsByProvider.isEmpty { await Task.yield() }
-        XCTAssertEqual(model.errorsByProvider["codex"], "Não configurado — adicione suas credenciais nas Preferências.")
+        XCTAssertEqual(model.errorsByProvider["codex"], "Sem login. Entre em Contas.")
 
         model.language = .english
 
-        XCTAssertEqual(model.errorsByProvider["codex"], "Not configured — add your credentials in Preferences.")
+        XCTAssertEqual(model.errorsByProvider["codex"], "Signed out. Sign in from Accounts.")
     }
 }

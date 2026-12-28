@@ -58,7 +58,7 @@ final class AppModelTests: XCTestCase {
         providerId: String = "claude",
         now: Date
     ) -> [ProviderSnapshot] {
-        let resetAt = now.addingTimeInterval(24 * forecastHour)
+        let resetAt = now.addingTimeInterval(72 * forecastHour)
         return [(-6.0, 10.0), (-5, 15), (-4, 20), (-3, 25), (-2, 30), (0, 40)].map { hoursAgo, used in
             ProviderSnapshot(
                 providerId: providerId,
@@ -141,34 +141,6 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.errorKindByProvider["openrouter"], .notConfigured)
     }
 
-    func test_history_readsWorstSeriesFromStorageWindow() throws {
-        let provider = FakeUsageProvider(id: "claude", displayName: "Claude Code")
-        let registry = PluginRegistry()
-        registry.register(provider)
-        let storage = FakeStorage()
-        let now = Date()
-        let window = { (used: Double) in
-            [QuotaWindow(label: "5h", shape: .rollingWindow(used: used, limit: 100, windowStart: now, resetAt: now.addingTimeInterval(3600)))]
-        }
-        try storage.save(ProviderSnapshot(providerId: "claude", fetchedAt: now.addingTimeInterval(-8 * 24 * 3600), quotas: window(99), usageDetail: nil))
-        try storage.save(ProviderSnapshot(providerId: "claude", fetchedAt: now.addingTimeInterval(-3600), quotas: window(20), usageDetail: nil))
-        try storage.save(ProviderSnapshot(providerId: "claude", fetchedAt: now, quotas: window(35), usageDetail: nil))
-        let scheduler = Scheduler(
-            registry: registry,
-            storage: storage,
-            alertEngine: AlertEngine(),
-            alertDispatcher: AlertDispatcher(sender: FakeNotificationSender())
-        )
-        let model = AppModel(registry: registry, scheduler: scheduler, storage: storage)
-
-        let series = model.history(providerId: "claude", hours: 7 * 24, now: now)
-
-        // O ponto de 8 dias atrás fica fora da janela de 7 dias.
-        XCTAssertEqual(series.count, 2)
-        XCTAssertEqual(series[0].usedPercent, 20, accuracy: 0.0001)
-        XCTAssertEqual(series[1].usedPercent, 35, accuracy: 0.0001)
-    }
-
     private func makeModel(defaults: UserDefaults) -> AppModel {
         let registry = PluginRegistry()
         let scheduler = Scheduler(
@@ -183,38 +155,6 @@ final class AppModelTests: XCTestCase {
     private func freshDefaults(_ name: String) -> UserDefaults {
         let defaults = UserDefaults.forTest()
         return defaults
-    }
-
-    func test_togglePin_appendsAndRemoves_keepingOrder() {
-        let model = makeModel(defaults: freshDefaults(#function))
-        model.togglePin(providerId: "claude", windowLabel: "5h")
-        model.togglePin(providerId: "codex", windowLabel: "semanal")
-        model.togglePin(providerId: "claude", windowLabel: "5h")
-        XCTAssertEqual(model.menuBarPins, [.init(providerId: "codex", windowLabel: "semanal")])
-        XCTAssertTrue(model.isPinned(providerId: "codex", windowLabel: "semanal"))
-        XCTAssertFalse(model.isPinned(providerId: "claude", windowLabel: "5h"))
-    }
-
-    func test_pins_persist_roundTrip() {
-        let defaults = freshDefaults(#function)
-        let model = makeModel(defaults: defaults)
-        model.togglePin(providerId: "claude", windowLabel: "5h")
-        model.togglePin(providerId: "cursor", windowLabel: "percent")
-
-        let reloaded = makeModel(defaults: defaults)
-        XCTAssertEqual(reloaded.menuBarPins, [
-            .init(providerId: "claude", windowLabel: "5h"),
-            .init(providerId: "cursor", windowLabel: "percent")
-        ])
-    }
-
-    func test_legacySinglePin_migratesToList() {
-        let defaults = freshDefaults(#function)
-        defaults.set(AppModel.MenuBarPin(providerId: "codex", windowLabel: "semanal").stored, forKey: "menuBarPin")
-
-        let model = makeModel(defaults: defaults)
-        XCTAssertEqual(model.menuBarPins, [.init(providerId: "codex", windowLabel: "semanal")])
-        XCTAssertNil(defaults.string(forKey: "menuBarPin"), "legacy key must be cleared after migration")
     }
 
     /// Persistence regression: a relaunch must come up showing the last usage each
@@ -272,85 +212,6 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.snapshotsByProvider["claude"], persisted)
     }
 
-    func test_menuBarSegment_reflectsWorstSnapshot() async {
-        let provider = FakeUsageProvider(id: "claude", displayName: "Claude Code")
-        provider.snapshotToReturn = ProviderSnapshot(
-            providerId: "claude",
-            fetchedAt: Date(),
-            quotas: [QuotaWindow(label: "5h", shape: .rollingWindow(used: 88, limit: 100, windowStart: Date(), resetAt: Date()))],
-            usageDetail: nil
-        )
-        let registry = PluginRegistry()
-        registry.register(provider)
-        let scheduler = Scheduler(
-            registry: registry,
-            storage: FakeStorage(),
-            alertEngine: AlertEngine(),
-            alertDispatcher: AlertDispatcher(sender: FakeNotificationSender())
-        )
-        let model = AppModel(registry: registry, scheduler: scheduler)
-
-        await model.refreshNow()
-
-        // 88% usado → 12% restante, faixa de alerta. A barra carrega UM segmento só.
-        XCTAssertEqual(model.menuBarSegment,
-                       MenuBarSegment(glyph: "C", providerId: "claude", text: "12", danger: .warn, remaining: 0.12))
-        // E o painel do notch, a mesma cota — a barra é um recorte do painel, não outra
-        // fonte de verdade.
-        XCTAssertEqual(model.notchEntries.map(\.providerId), ["claude"])
-        XCTAssertEqual(model.notchEntries.first?.danger, .warn)
-    }
-
-    func test_forecastSlotPersistsAndAvailableSlotsOnlyIncludeCurrentEligibleWindows() throws {
-        let now = Date()
-        let provider = FakeUsageProvider(id: "claude", displayName: "Claude Code")
-        let registry = PluginRegistry()
-        registry.register(provider)
-        let storage = FakeStorage()
-        let snapshot = ProviderSnapshot(
-            providerId: "claude",
-            fetchedAt: now,
-            quotas: [
-                QuotaWindow(
-                    label: "weekly",
-                    shape: .periodicCounter(used: 40, limit: 100, resetAt: now.addingTimeInterval(24 * forecastHour)),
-                    renewalCadence: .weekly
-                ),
-                QuotaWindow(
-                    label: "5h",
-                    shape: .rollingWindow(used: 40, limit: 100, windowStart: now, resetAt: now.addingTimeInterval(forecastHour))
-                ),
-                QuotaWindow(
-                    label: "estimated",
-                    shape: .estimated(used: 40, limit: 100, basis: .localTokenCount, resetAt: now.addingTimeInterval(24 * forecastHour)),
-                    renewalCadence: .monthly
-                )
-            ],
-            usageDetail: nil
-        )
-        try storage.save(snapshot)
-        let defaults = freshDefaults(#function)
-        let model = AppModel(
-            registry: registry,
-            scheduler: forecastScheduler(registry: registry, storage: storage),
-            storage: storage,
-            defaults: defaults
-        )
-
-        XCTAssertEqual(model.availableForecastSlots, [.window(providerId: "claude", windowLabel: "weekly")])
-
-        let preferred = ForecastSlot.window(providerId: "claude", windowLabel: "weekly")
-        model.forecastSlot = preferred
-        let reloaded = AppModel(
-            registry: registry,
-            scheduler: forecastScheduler(registry: registry, storage: storage),
-            storage: storage,
-            defaults: defaults
-        )
-
-        XCTAssertEqual(reloaded.forecastSlot, preferred)
-    }
-
     func test_recomputeForecastsPublishesForecastFromPersisted24HourHistory() async throws {
         let now = Date()
         let provider = FakeUsageProvider(id: "claude", displayName: "Claude Code")
@@ -374,8 +235,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(forecast.state, .slowDown)
         XCTAssertEqual(forecast.samples.count, 6)
         XCTAssertEqual(forecast.currentUsedPercent, 40, accuracy: 0.0001)
-        XCTAssertEqual(model.forecasts(providerId: "claude").map(\.id), [id])
-        XCTAssertEqual(model.selectedForecast?.id, id)
+        XCTAssertEqual(model.lanes(now: now).first?.runsOut, true)
     }
 
     func test_recomputeForecastsIncludesCapturedSnapshotOnceWhenHistoryLagsWrite() async throws {
@@ -513,53 +373,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.orderedProviders.map(\.id), ["claude", "openrouter", "mimo"])
     }
 
-    func test_moveProvider_persistsFullResolvedOrder() {
-        let registry = PluginRegistry()
-        for id in ["claude", "codex", "mimo"] {
-            registry.register(FakeUsageProvider(id: id, displayName: id))
-        }
-        let defaults = isolatedProviderOrderDefaults()
-        let scheduler = providerOrderScheduler(registry: registry)
-        let model = AppModel(registry: registry, scheduler: scheduler, defaults: defaults)
-        XCTAssertTrue(model.moveProvider(dragging: "mimo", onto: "claude"))
-        XCTAssertEqual(model.orderedProviders.map(\.id), ["mimo", "claude", "codex"])
-        XCTAssertEqual(model.providerOrder, ["mimo", "claude", "codex"])
-
-        let reloaded = AppModel(registry: registry, scheduler: scheduler, defaults: defaults)
-        XCTAssertEqual(reloaded.orderedProviders.map(\.id), ["mimo", "claude", "codex"])
-    }
-
-    func test_moveProvider_droppingOnSelf_returnsFalseAndDoesNotWrite() {
-        let registry = PluginRegistry()
-        registry.register(FakeUsageProvider(id: "claude", displayName: "Claude"))
-        registry.register(FakeUsageProvider(id: "mimo", displayName: "MiMo"))
-        let defaults = isolatedProviderOrderDefaults()
-        let model = AppModel(
-            registry: registry,
-            scheduler: providerOrderScheduler(registry: registry),
-            defaults: defaults
-        )
-        XCTAssertFalse(model.moveProvider(dragging: "claude", onto: "claude"))
-        XCTAssertEqual(model.providerOrder, [])
-    }
-
     // MARK: - Popover hidden providers
-
-    /// `popoverProviders` é o único lugar filtrado: pinos, notch e a lista completa de
-    /// `orderedProviders` continuam enxergando a conta escondida.
-    func test_popoverProviders_excludesHiddenProvider_butOrderedProvidersKeepsIt() {
-        let registry = PluginRegistry()
-        for id in ["claude", "codex", "mimo"] {
-            registry.register(FakeUsageProvider(id: id, displayName: id))
-        }
-        let defaults = isolatedProviderOrderDefaults()
-        let model = AppModel(registry: registry, scheduler: providerOrderScheduler(registry: registry), defaults: defaults)
-
-        model.popoverHiddenProviders = ["codex"]
-
-        XCTAssertEqual(model.popoverProviders.map(\.id), ["claude", "mimo"])
-        XCTAssertEqual(model.orderedProviders.map(\.id), ["claude", "codex", "mimo"])
-    }
 
     /// A escolha sobrevive a um relançamento, igual aos pinos e à ordem das contas.
     func test_popoverHiddenProviders_persist_roundTrip() {
@@ -574,7 +388,8 @@ final class AppModelTests: XCTestCase {
 
         let reloaded = AppModel(registry: registry, scheduler: scheduler, defaults: defaults)
         XCTAssertEqual(reloaded.popoverHiddenProviders, ["mimo"])
-        XCTAssertEqual(reloaded.popoverProviders.map(\.id), ["claude"])
+        XCTAssertTrue(reloaded.isShown("claude"))
+        XCTAssertFalse(reloaded.isShown("mimo"))
     }
     // MARK: - Contas
 
@@ -655,17 +470,15 @@ final class AppModelTests: XCTestCase {
         try tokens.save(OAuthToken(accessToken: "t", refreshToken: nil, expiresAt: nil, extra: [:]), providerId: "claude#abc123")
         let model = makeAccountsModel(extra: [extra], storage: storage, tokens: tokens)
         XCTAssertNotNil(model.snapshotsByProvider["claude#abc123"])
-        model.togglePin(providerId: "claude#abc123", windowLabel: "5h")
-        model.menuBarSlot = .window(providerId: "claude#abc123", windowLabel: "5h")
-        model.forecastSlot = .window(providerId: "claude#abc123", windowLabel: "5h")
+        model.display.bar.picks = ["claude#abc123"]
+        model.display.paints["claude#abc123"] = .swatch(.pink)
         model.popoverHiddenProviders = ["claude#abc123"]
 
         try model.removeAccount(id: "claude#abc123")
 
         XCTAssertNil(model.snapshotsByProvider["claude#abc123"])
-        XCTAssertFalse(model.isPinned(providerId: "claude#abc123", windowLabel: "5h"))
-        XCTAssertEqual(model.menuBarSlot, .automatic)
-        XCTAssertEqual(model.forecastSlot, .automatic)
+        XCTAssertEqual(model.display.bar.picks, [])
+        XCTAssertEqual(model.display.paints, [:])
         XCTAssertFalse(model.popoverHiddenProviders.contains("claude#abc123"))
         XCTAssertNil(tokens.load(providerId: "claude#abc123"))
         XCTAssertTrue(try storage.snapshots(providerId: "claude#abc123", since: .distantPast).isEmpty)

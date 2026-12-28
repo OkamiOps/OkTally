@@ -72,6 +72,10 @@ enum AccountID {
         suffix(of: grokBotId).map { make(kind: .cursor, suffix: $0) } ?? AccountKind.cursor.rawValue
     }
 
+    /// A conta dona de um provedor: o GrokBot pertence à conta do Cursor dele, e login, apelido e
+    /// remoção ficam nela.
+    static func owner(of id: String) -> String { kind(of: id) == .grokbot ? cursorId(forGrokBot: id) : id }
+
     static func randomSuffix() -> String {
         String(UUID().uuidString.lowercased().filter(\.isHexDigit).prefix(6))
     }

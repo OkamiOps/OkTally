@@ -5,24 +5,19 @@ import OkTallyQuotas
 @main
 struct OkTallyApp: App {
     @StateObject private var appModel: AppModel
-    private let preferencesStore = PreferencesStore()
-    private let tokenStore: TokenStoring
-    private let browserFlow: BrowserOAuthFlow
-    private let manualFlow: ManualCodeOAuthFlow
-    private let deviceCodeFlow: DeviceCodeFlow
-    private let claudeProvider: ClaudeUsageProvider?
-    private let mimoSessionStore = MiMoSessionStore()
-    /// O painel do notch. Criado aqui e mantido vivo pelo `App`: ele não pertence a cena
-    /// nenhuma (é uma janela flutuante própria), então precisa de um dono com o mesmo
-    /// tempo de vida do app.
+    /// A janela e a ilha não pertencem a cena nenhuma: precisam de um dono com o tempo de vida do app.
+    private let windowController: WindowController
     private let notchController: NotchHUDController
 
     init() {
+        OkFont.useThinStrokes()
         let appSupportDir = NSHomeDirectory() + "/Library/Application Support/OkTally"
         try? FileManager.default.createDirectory(atPath: appSupportDir, withIntermediateDirectories: true)
 
         let registry = PluginRegistry()
         let preferencesStore = PreferencesStore()
+        // Sem banco, é a primeira abertura neste Mac.
+        if !FileManager.default.fileExists(atPath: appSupportDir + "/usage.sqlite") { preferencesStore.isWelcoming = true }
         let storage = DatabaseRecovery.open(appSupportDir + "/usage.sqlite") { try SQLiteStorage(path: $0) }
             ?? (try! SQLiteStorage(path: ":memory:"))
         let tokenHistory = DatabaseRecovery.open(appSupportDir + "/token-history.sqlite") { try TokenHistoryStore(path: $0) }
@@ -33,10 +28,14 @@ struct OkTallyApp: App {
         let alertEngine = AlertEngine(
             percentThresholds: { preferencesStore.alertPercentThresholds },
             lowBalanceLimit: { Decimal(preferencesStore.alertLowBalanceThreshold) },
-            isEnabled: { preferencesStore.alertsEnabled }
+            allows: { kind, id in
+                preferencesStore.alertKinds.contains(kind) && !preferencesStore.mutedAlerts.contains(AlertSettings.key(kind, id))
+            }
         )
-        let notificationSender = UNNotificationSender()
-        let alertDispatcher = AlertDispatcher(sender: notificationSender)
+        let notificationSender = UNNotificationSender(), notices = NoticeCenter(system: notificationSender)
+        let alertDispatcher = AlertDispatcher(sender: notices, name: { id in
+            AccountID.kind(of: id).map { AccountDirectory(accounts: preferencesStore.accounts).name(for: id, fallback: $0.shortName) }
+        })
         let scheduler = Scheduler(
             registry: registry,
             storage: storage,
@@ -53,10 +52,7 @@ struct OkTallyApp: App {
         let browserFlow = BrowserOAuthFlow(manager: oauthManager)
         let manualFlow = ManualCodeOAuthFlow(manager: oauthManager)
         let deviceCodeFlow = DeviceCodeFlow(tokenStore: tokenStore)
-        self.tokenStore = tokenStore
-        self.browserFlow = browserFlow
-        self.manualFlow = manualFlow
-        self.deviceCodeFlow = deviceCodeFlow
+        let mimoSessionStore = MiMoSessionStore()
 
         // O registry nasce das contas persistidas. Sem nenhuma conta extra, isto rende
         // exatamente os mesmos ids, na mesma ordem e com os mesmos nomes de antes.
@@ -78,7 +74,6 @@ struct OkTallyApp: App {
         claudeProvider?.importLegacyCredentialsIfAvailable(credentialProvider: ClaudeCredentialProvider(
             keychainReader: KeychainCredentialReader(allowInteraction: false)
         ))
-        self.claudeProvider = claudeProvider
 
         let pricingEngine = PricingEngine(source: OpenRouterPricingSource())
         let model = AppModel(registry: registry, scheduler: scheduler, storage: storage, tokenHistory: tokenHistory, pricingEngine: pricingEngine,
@@ -128,7 +123,7 @@ struct OkTallyApp: App {
                 }
             case .claude where AccountID.isLegacy(id):
                 return {
-                    guard let analytics = await Task.detached(priority: .utility) { claudeScanner.analytics() }.value else { return nil }
+                    guard let analytics = await Task.detached(priority: .utility, operation: { claudeScanner.analytics() }).value else { return nil }
                     guard let details = analytics.usageDetails, !details.isEmpty else { return analytics }
                     // Claude não informa custo de assinatura. Quando a tabela pública
                     // conhece o modelo, calculamos equivalência de API e marcamos como tal.
@@ -162,7 +157,13 @@ struct OkTallyApp: App {
         model.analyticsLoaderFactory = analyticsLoader
         _appModel = StateObject(wrappedValue: model)
 
-        let notchController = NotchHUDController(appModel: model, preferences: preferencesStore, isEnabled: { preferencesStore.notchHUDEnabled })
+        let center = AccountsCenter(appModel: model, services: .init(
+            preferences: preferencesStore, tokens: tokenStore, browser: browserFlow, manual: manualFlow, device: deviceCodeFlow, mimo: mimoSessionStore,
+            importClaudeCode: { claudeProvider?.importLegacyCredentialsIfAvailable() ?? false }
+        ))
+        let windowController = WindowController(appModel: model, center: center)
+        self.windowController = windowController
+        let notchController = NotchHUDController(appModel: model, preferences: preferencesStore, actions: windowController.actions)
         self.notchController = notchController
 
         if SparkleUpdateEngine.canUpdate(bundleAt: Bundle.main.bundleURL) {
@@ -173,9 +174,16 @@ struct OkTallyApp: App {
         }
 
         model.quotaReportFile = QuotaReport.fileURL
-        model.forecastAlerter = ForecastAlerter(sender: notificationSender, defaults: .standard, isEnabled: {
-            preferencesStore.alertsEnabled && preferencesStore.warnsBeforeRunningOut
-        })
+        model.agentSkill = AgentSkill(app: Bundle.main.bundleURL, defaults: .standard)
+        notices.appModel = model
+        model.forecastAlerter = ForecastAlerter(sender: notices, defaults: .standard, allows: { model.alerts.allows(.pace, $0) })
+        model.accountWatch = AccountWatch(sender: notices, defaults: .standard, settings: model.alerts, read: { [weak model] in model?.readNow($0) })
+        notificationSender.onOpen = { id, signsIn in
+            if signsIn { windowController.actions.signIn(id) } else {
+                windowController.router.account = id
+                windowController.show(.horizon)
+            }
+        }
         if SystemLoginItem.canStay(bundleAt: Bundle.main.bundleURL) {
             model.loginItem = LoginItemController(item: SystemLoginItem(), defaults: .standard)
         }
@@ -187,8 +195,10 @@ struct OkTallyApp: App {
         // não estão disponíveis). Se o app já estiver ativo — recarga do SwiftUI —
         // começamos na hora.
         let afterLaunch: @MainActor () -> Void = {
+            model.display.applyTheme()
             notchController.start()
             model.updates?.start()
+            model.agentSkill?.refresh()
         }
         if NSApp?.isRunning == true {
             Task { @MainActor in afterLaunch() }
@@ -203,47 +213,15 @@ struct OkTallyApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            PopoverView(appModel: appModel)
+            MenuView(appModel: appModel, actions: windowController.actions)
         } label: {
-            MenuBarExtraLabel(appModel: appModel)
+            MenuBarLabel(appModel: appModel)
         }
         .menuBarExtraStyle(.window)
-
-        Window(L("OkTally — Visão geral"), id: "main") {
-            MainWindowView(appModel: appModel)
-        }
-        .defaultSize(width: 860, height: 560)
-
-        Settings {
-            PreferencesView(
-                preferencesStore: preferencesStore,
-                tokenStore: tokenStore,
-                browserFlow: browserFlow,
-                manualFlow: manualFlow,
-                deviceCodeFlow: deviceCodeFlow,
-                mimoSessionStore: mimoSessionStore,
-                appModel: appModel,
-                onImportClaudeLegacy: { claudeProvider?.importLegacyCredentialsIfAvailable() ?? false },
-                onNotchPreferenceChanged: { notchController.refresh() }
-            )
-        }
-        .defaultSize(width: 900, height: 620)
-        .windowResizability(.contentMinSize)
-    }
-
-    /// O rótulo da barra como VIEW, e não como `Image` solta no closure.
-    ///
-    /// É o que dá acesso ao `colorScheme` do ambiente — a barra de menu do macOS segue a
-    /// aparência do sistema, e o rótulo é um bitmap não-template que ninguém adapta por
-    /// nós (ver `MenuBarInk`). Como o ambiente muda quando o sistema troca de tema, a
-    /// imagem é remontada na hora, sem reiniciar o app.
-    private struct MenuBarExtraLabel: View {
-        @ObservedObject var appModel: AppModel
-        @Environment(\.colorScheme) private var colorScheme
-
-        var body: some View {
-            Image(nsImage: MenuBarLabelRenderer.image(for: appModel.menuBarSegment,
-                                                      onDarkBar: colorScheme == .dark))
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button(L("Ajustes…")) { windowController.show(.settings) }.keyboardShortcut(",")
+            }
         }
     }
 

@@ -5,7 +5,6 @@ import OkTallyQuotas
 extension AppModel {
     /// As cotas de agora para agentes e scripts (ver `QuotaReport`), sempre em inglês.
     func quotaReport(now: Date = Date()) -> QuotaReport {
-        let directory = AccountDirectory(accounts: accounts)
         let reported = orderedProviders.compactMap { provider -> QuotaReport.Account? in
             let id = provider.id
             let snapshot = snapshotsByProvider[id]
@@ -14,9 +13,9 @@ extension AppModel {
             let quotas = snapshot?.quotas ?? []
             return QuotaReport.Account(
                 id: id,
-                // O nome curto: apelido ou começo do e-mail. Isto vai parar na conversa de um
+                // O nome das telas: apelido ou começo do e-mail. Isto vai parar na conversa de um
                 // agente, e o e-mail inteiro não tem por que ir junto.
-                name: directory.compactName(for: id, baseName: AccountLabel.baseName(of: provider)),
+                name: accountName(id),
                 plan: snapshot?.planLabel,
                 windows: quotas.compactMap { reportWindow($0, providerId: id) },
                 balance: Self.reportBalance(quotas),

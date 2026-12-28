@@ -16,7 +16,7 @@ enum SchedulerError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return L("Não configurado — adicione suas credenciais nas Preferências.")
+            return L("Sem login. Entre em Contas.")
         }
     }
 }
@@ -66,6 +66,12 @@ final class Scheduler {
             results.append(await fetchOne(provider))
         }
         return results
+    }
+
+    /// Lê uma conta agora, fora do ritmo dela: acabou de entrar, ou de voltar.
+    func fetch(id: String) async {
+        guard let provider = registry.providers.first(where: { $0.id == id }) else { return }
+        _ = await fetchOne(provider)
     }
 
     private let loopsLock = NSLock()

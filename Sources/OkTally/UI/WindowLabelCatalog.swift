@@ -28,6 +28,7 @@ enum WindowLabelCatalog {
         "Monthly total": "Total mensal",
         "Monthly code": "Programação mensal",
         "Booster balance": "Saldo extra",
+        "Credit": "Créditos",
         "Monthly booster spend": "Gasto mensal extra",
     ]
 
@@ -45,13 +46,5 @@ enum WindowLabelCatalog {
             }
         }
         return raw
-    }
-}
-
-/// Texto de uma cota escolhível (pickers de slot, previsão, lista de pinos): o rótulo da
-/// conta e a janela. Com duas contas do mesmo provedor, é o rótulo que diz qual é qual.
-enum QuotaSlotLabel {
-    static func text(providerName: String, windowLabel: String) -> String {
-        "\(providerName) · \(WindowLabelCatalog.displayLabel(windowLabel))"
     }
 }

@@ -114,7 +114,6 @@ final class GrokBotUsageProviderTests: XCTestCase {
         }
         let kind = ProviderErrorPresentation.classify(CursorUsageError.sessionExpired)
         XCTAssertEqual(kind, .dependencyUnavailable)
-        XCTAssertNil(ProviderPresentationPolicy.recoveryAction(for: kind))
     }
 
     func test_scheduler_survivesTransientCursorTokenReadInsteadOfMarkingGrokBotUnconfigured() async {

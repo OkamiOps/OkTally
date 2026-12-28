@@ -6,7 +6,7 @@ import OkTallyQuotas
 final class ForecastAlerterTests: XCTestCase {
     private final class Inbox: NotificationSending {
         private(set) var messages: [(title: String, body: String)] = []
-        func send(title: String, body: String) async { messages.append((title, body)) }
+        func send(_ notice: Notice) async { messages.append((notice.title, notice.body)) }
     }
 
     private let defaults = UserDefaults.forTest()
@@ -19,7 +19,7 @@ final class ForecastAlerterTests: XCTestCase {
     override func tearDown() { AppLanguage.current = .automatic() }
 
     private func makeAlerter() -> ForecastAlerter {
-        ForecastAlerter(sender: inbox, defaults: defaults, isEnabled: { [unowned self] in isEnabled })
+        ForecastAlerter(sender: inbox, defaults: defaults, allows: { [unowned self] _ in isEnabled })
     }
 
     private func forecast(used: Double = 66, endsIn hours: Double? = 20, renewsIn: Double = 100,
@@ -32,7 +32,7 @@ final class ForecastAlerterTests: XCTestCase {
     }
 
     private func consider(_ forecast: UsageForecast, with alerter: ForecastAlerter? = nil, others: [QuotaReport.Account] = []) async {
-        await (alerter ?? makeAlerter()).consider([forecast], accountName: "Claude Code",
+        await (alerter ?? makeAlerter()).consider([forecast], accountName: "Claude",
                                                   report: { QuotaReport(generatedAt: self.now, accounts: others) }, now: now)
     }
 
@@ -98,13 +98,14 @@ final class ForecastAlerterTests: XCTestCase {
                                             account("cursor", 60), account("kiro", 90, runsOut: true)])
 
         let message = try XCTUnwrap(inbox.messages.first)
-        XCTAssertEqual(message.title, "Claude Code · Semanal acaba antes de renovar")
-        XCTAssertEqual(message.body, "No ritmo das últimas 24 h, acaba amanhã às 08:00 e só renova sex., 1 de jan. às 16:00. Com mais sobra agora: Supergrok (97%), Codex (88%).")
+        XCTAssertEqual(message.title, "Claude acaba amanhã às 8h")
+        XCTAssertEqual(message.body, "Só renova na sexta às 16h. Supergrok e Codex têm sobra.")
     }
 
     func test_message_skipsTheSuggestion_whenNobodyHasQuota() async throws {
         await consider(forecast(endsIn: 5))
-        XCTAssertEqual(try XCTUnwrap(inbox.messages.first).body,
-                       "No ritmo das últimas 24 h, acaba hoje às 17:00 e só renova sex., 1 de jan. às 16:00.")
+        let message = try XCTUnwrap(inbox.messages.first)
+        XCTAssertEqual(message.title, "Claude acaba hoje às 17h")
+        XCTAssertEqual(message.body, "Só renova na sexta às 16h.")
     }
 }

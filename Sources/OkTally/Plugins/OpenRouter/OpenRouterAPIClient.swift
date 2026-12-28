@@ -26,7 +26,7 @@ extension OpenRouterError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .missingAPIKey:
-            return L("Configure sua chave de API do OpenRouter nas Preferências.")
+            return L("Ponha a chave do OpenRouter em Contas.")
         case .badResponse(let statusCode):
             return LF("OpenRouter respondeu com erro (código %@).", statusCode.map(String.init) ?? L("desconhecido"))
         }

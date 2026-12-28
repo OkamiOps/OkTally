@@ -66,8 +66,18 @@ enum ProviderErrorPresentation: Equatable {
                 return .error
             }
         }
-        if let error = error as? OpenRouterError, error == .missingAPIKey { return .notConfigured }
-        if let error = error as? MiniMaxError, error == .missingAPIKey { return .notConfigured }
+        if let error = error as? OpenRouterError {
+            switch error {
+            case .missingAPIKey: return .notConfigured
+            case .badResponse(let status): return refusesKey(status) ? .needsReauth : .error
+            }
+        }
+        if let error = error as? MiniMaxError {
+            switch error {
+            case .missingAPIKey: return .notConfigured
+            case .badResponse(let status): return refusesKey(status) ? .needsReauth : .error
+            }
+        }
         if error is GrokBotUsageError { return .dependencyUnavailable }
         if let error = error as? CursorUsageError, error == .notDetected { return .notConfigured }
         // Sessão do IDE vencida: o remédio é abrir o Cursor, não reconectar no OkTally —
@@ -111,27 +121,7 @@ enum ProviderErrorPresentation: Equatable {
         }
         return .error
     }
-}
 
-enum ProviderRecoveryAction: Equatable {
-    case configure
-    case reconnect
-}
-
-enum ProviderPresentationPolicy {
-    static func showsSnapshot(
-        _ snapshot: ProviderSnapshot?,
-        errorKind: ProviderErrorPresentation?
-    ) -> Bool {
-        guard let snapshot, !snapshot.quotas.isEmpty else { return false }
-        return errorKind != .notConfigured
-    }
-
-    static func recoveryAction(for kind: ProviderErrorPresentation?) -> ProviderRecoveryAction? {
-        switch kind {
-        case .needsReauth: return .reconnect
-        case .notConfigured: return .configure
-        case .dependencyUnavailable, .error, nil: return nil
-        }
-    }
+    /// Uma chave recusada não volta sozinha.
+    private static func refusesKey(_ status: Int?) -> Bool { status == 401 || status == 403 }
 }

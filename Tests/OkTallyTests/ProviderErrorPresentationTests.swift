@@ -17,6 +17,16 @@ final class ProviderErrorPresentationTests: XCTestCase {
         XCTAssertEqual(ProviderErrorPresentation.classify(MiniMaxError.missingAPIKey), .notConfigured)
     }
 
+    /// Uma chave recusada não volta sozinha.
+    func test_classify_refusedAPIKeys_needTheOwner() {
+        for code in [401, 403] {
+            XCTAssertEqual(ProviderErrorPresentation.classify(OpenRouterError.badResponse(code)), .needsReauth)
+            XCTAssertEqual(ProviderErrorPresentation.classify(MiniMaxError.badResponse(code)), .needsReauth)
+        }
+        XCTAssertEqual(ProviderErrorPresentation.classify(MiniMaxError.badResponse(500)), .error)
+        XCTAssertEqual(ProviderErrorPresentation.classify(MiniMaxError.badResponse(nil)), .error)
+    }
+
     func test_classify_notDetectedErrors_areNotConfigured() {
         XCTAssertEqual(ProviderErrorPresentation.classify(CursorUsageError.notDetected), .notConfigured)
         XCTAssertEqual(ProviderErrorPresentation.classify(OpenCodeError.notDetected), .notConfigured)
@@ -41,48 +51,23 @@ final class ProviderErrorPresentationTests: XCTestCase {
         XCTAssertEqual(ProviderErrorPresentation.classify(CodexUsageError.badResponse(500)), .error)
     }
 
-    func test_mimoNotLoggedIn_isNeedsReauth_andOffersReconnect() {
+    func test_mimoNotLoggedIn_isNeedsReauth() {
         let kind = ProviderErrorPresentation.classify(MiMoConsoleError.notLoggedIn)
 
         XCTAssertEqual(kind, .needsReauth)
-        XCTAssertEqual(ProviderPresentationPolicy.recoveryAction(for: kind), .reconnect)
     }
 
-    func test_mimoSessionRecovering_isQuiet_andKeepsTheLastSnapshot() {
+    func test_mimoSessionRecovering_isQuiet() {
         // Enquanto a cadeia do SSO da Xiaomi se refaz não há nada para o dono fazer: pintar
         // de vermelho a cada tick é exatamente o "desconecta toda hora" que ele reclamava.
         let kind = ProviderErrorPresentation.classify(MiMoConsoleError.sessionRecovering)
 
         XCTAssertEqual(kind, .dependencyUnavailable)
-        XCTAssertNil(ProviderPresentationPolicy.recoveryAction(for: kind))
     }
 
-    func test_grokBotCursorDependencyFailure_isQuietAndHasNoReconnectAction() {
+    func test_grokBotCursorDependencyFailure_isQuiet() {
         let kind = ProviderErrorPresentation.classify(GrokBotUsageError.cursorSessionUnavailable)
 
         XCTAssertEqual(kind, .dependencyUnavailable)
-        XCTAssertNil(ProviderPresentationPolicy.recoveryAction(for: kind))
-    }
-
-    func test_dependencyFailure_keepsLastGoodSnapshotVisibleInPopoverAndOverview() {
-        let snapshot = ProviderSnapshot(
-            providerId: "cursor-grokbot",
-            fetchedAt: Date(),
-            quotas: [QuotaWindow(
-                label: "weekly",
-                shape: .periodicCounter(used: 22, limit: 100, resetAt: Date())
-            )],
-            usageDetail: nil,
-            planLabel: "Grok Bot Plan"
-        )
-
-        XCTAssertTrue(ProviderPresentationPolicy.showsSnapshot(
-            snapshot,
-            errorKind: .dependencyUnavailable
-        ))
-        XCTAssertFalse(ProviderPresentationPolicy.showsSnapshot(
-            snapshot,
-            errorKind: .notConfigured
-        ))
     }
 }

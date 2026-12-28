@@ -2,58 +2,32 @@ import XCTest
 @testable import OkTally
 
 final class AccountDirectoryTests: XCTestCase {
-    override func tearDown() {
-        AccountDirectoryHolder.current = .empty
-        super.tearDown()
-    }
-
     private let twoClaudes = AccountDirectory(accounts: [AccountInstance(id: "claude", kind: .claude),
                                                          AccountInstance(id: "claude#abc123", kind: .claude)])
 
-    func test_glyph_secondSiblingGetsOrdinal() {
-        XCTAssertEqual(twoClaudes.glyph(for: "claude"), "C")
-        XCTAssertEqual(twoClaudes.glyph(for: "claude#abc123"), "C2")
+    /// A posição entre as irmãs é o que dá a cada uma um tom diferente.
+    func test_ordinal_countsAmongAccountsOfTheSameKind() {
+        XCTAssertEqual(twoClaudes.ordinal(of: "claude"), 1)
+        XCTAssertEqual(twoClaudes.ordinal(of: "claude#abc123"), 2)
+        XCTAssertNil(twoClaudes.ordinal(of: "codex"))
     }
 
-    func test_glyph_singleAccountsAreUnchanged() {
-        let dir = AccountDirectory(accounts: AccountsCatalog.defaultAccounts)
-        for id in ["claude", "codex", "cursor", "cursor-grokbot", "openrouter", "mimo"] {
-            XCTAssertEqual(dir.glyph(for: id), AccountDirectory.empty.glyph(for: id), id)
-        }
-    }
-
-    func test_glyph_grokBotTwinFollowsItsCursorOrdinal() {
+    func test_ordinal_grokBotFollowsItsCursor() {
         let dir = AccountDirectory(accounts: [AccountInstance(id: "cursor", kind: .cursor),
                                               AccountInstance(id: "cursor#abc123", kind: .cursor)])
-        XCTAssertEqual(dir.glyph(for: "cursor-grokbot"), "GB")
-        XCTAssertEqual(dir.glyph(for: "cursor-grokbot#abc123"), "GB2")
+        XCTAssertEqual(dir.ordinal(of: "cursor-grokbot"), 1)
+        XCTAssertEqual(dir.ordinal(of: "cursor-grokbot#abc123"), 2)
     }
 
-    func test_paletteGlyph_consultsTheHolder() {
-        XCTAssertEqual(ProviderPalette.glyph(forId: "claude#abc123"), "C")
-        AccountDirectoryHolder.current = twoClaudes
-        XCTAssertEqual(ProviderPalette.glyph(forId: "claude#abc123"), "C2")
-    }
-
-    func test_menuBarSegment_usesDirectoryGlyph() {
-        AccountDirectoryHolder.current = twoClaudes
-        let shape = QuotaShape.rollingWindow(used: 50, limit: 100, windowStart: Date(), resetAt: Date().addingTimeInterval(3600))
-        XCTAssertEqual(MenuBarLabelModel.segment(providerId: "claude#abc123", shape: shape).glyph, "C2")
-        XCTAssertEqual(MenuBarLabelModel.segment(providerId: "claude", shape: shape).glyph, "C")
-    }
-
-    @MainActor
-    func test_appModel_publishesDirectoryWhenAccountsChange() throws {
-        let defaults = UserDefaults.forTest()
-        let preferences = PreferencesStore(store: defaults, secretStore: FakeSecretStore())
-        let registry = PluginRegistry()
-        let scheduler = Scheduler(registry: registry, storage: FakeStorage(), alertEngine: AlertEngine(),
-                                  alertDispatcher: AlertDispatcher(sender: FakeNotificationSender()))
-        let model = AppModel(registry: registry, scheduler: scheduler, defaults: defaults, preferences: preferences)
-        model.providerFactory = { _ in [] }
-        model.commitAccount(AccountInstance(id: "codex#abc123", kind: .codex))
-        XCTAssertEqual(ProviderPalette.glyph(forId: "codex#abc123"), "X2")
-        try model.removeAccount(id: "codex#abc123")
-        XCTAssertEqual(ProviderPalette.glyph(forId: "codex#abc123"), "X")
+    func test_name_saysTheProviderAndWhatSetsTheAccountApart() {
+        let dir = AccountDirectory(accounts: [
+            AccountInstance(id: "claude", kind: .claude), AccountInstance(id: "kiro", kind: .kiro, nickname: "Lab"),
+            AccountInstance(id: "codex", kind: .codex, email: "time@exemplo.com"), AccountInstance(id: "codex#abc123", kind: .codex, nickname: "Trabalho")
+        ])
+        XCTAssertEqual(dir.name(for: "claude", fallback: "?"), "Claude")
+        XCTAssertEqual(dir.name(for: "kiro", fallback: "?"), "Kiro Lab")
+        XCTAssertEqual(dir.name(for: "codex", fallback: "?"), "Codex time")
+        XCTAssertEqual(dir.name(for: "codex#abc123", fallback: "?"), "Codex Trabalho")
+        XCTAssertEqual(dir.name(for: "novo", fallback: "Novo"), "Novo")
     }
 }

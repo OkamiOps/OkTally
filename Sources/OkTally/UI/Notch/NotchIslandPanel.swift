@@ -28,8 +28,8 @@ import AppKit
 /// (ver `NotchHUDController.reanchor()`), não tem estado escondido e não some quando pedimos
 /// para ela ficar compacta.
 ///
-/// O conteúdo, esse sim, é 100% compartilhado com o modo notch: `NotchIslandView` monta as
-/// mesmas `NotchWing`, a mesma `NotchBottomRule` e a mesma `NotchExpandedView`.
+/// O conteúdo, esse sim, é compartilhado com o modo notch: os mesmos itens quando fechada, a mesma
+/// `IslandOpen` quando aberta.
 @MainActor
 final class NotchIslandPanel {
     /// Estado da ilha em forma observável.
@@ -45,8 +45,13 @@ final class NotchIslandPanel {
 
     private let appModel: AppModel
     private let preferences: PreferencesStore
-    /// Clique na pílula. O controller é quem sabe abrir o popover (e onde ancorá-lo).
-    private let onOpen: (NSScreen) -> Void
+    /// Abrir o menu, na conta clicada (ou na que estava). O controller é quem sabe onde ancorá-lo.
+    private let onOpen: (NSScreen, String?) -> Void
+    private let onAdjust: () -> Void
+    /// Ela abriu: o menu, que nasce embaixo dela, sai da frente.
+    private let onExpand: () -> Void
+    /// Mudou de lugar.
+    private let onMove: () -> Void
 
     private let state = State()
     private var panel: NSPanel?
@@ -54,6 +59,8 @@ final class NotchIslandPanel {
     private var screen: NSScreen?
     private var collapseTask: Task<Void, Never>?
     private var resizeTask: Task<Void, Never>?
+    /// Uma linha está sendo arrastada: sair com o mouse não fecha.
+    private var isHoldingRow = false
 
     /// Onde o dono largou a pílula NESTA tela, como fração de 0 a 1 da largura. Começa no
     /// centro e é recarregada a cada troca de tela.
@@ -88,10 +95,14 @@ final class NotchIslandPanel {
     /// cortaria a lista enquanto ela ainda está desaparecendo.
     private static let shrinkDelay: Duration = .milliseconds(360)
 
-    init(appModel: AppModel, preferences: PreferencesStore, onOpen: @escaping (NSScreen) -> Void) {
+    init(appModel: AppModel, preferences: PreferencesStore, onOpen: @escaping (NSScreen, String?) -> Void, onAdjust: @escaping () -> Void,
+         onExpand: @escaping () -> Void, onMove: @escaping () -> Void) {
         self.appModel = appModel
         self.preferences = preferences
         self.onOpen = onOpen
+        self.onAdjust = onAdjust
+        self.onExpand = onExpand
+        self.onMove = onMove
     }
 
     var isVisible: Bool { panel != nil }
@@ -103,6 +114,18 @@ final class NotchIslandPanel {
         guard let panel else { return nil }
         return panel.frame.minY + Self.shadowMargin
     }
+
+    /// Onde ela está na largura da tela, de 0 a 1.
+    var place: Double { Double(fraction) }
+
+    func move(to place: Double) {
+        fraction = NotchIslandGeometry.clampFraction(CGFloat(place))
+        persistFraction()
+        scheduleLayout()
+    }
+
+    /// O mesmo, com ela fechada: ao abrir o menu a partir da lista, a janela ainda está alta.
+    var closedBottomY: CGFloat? { screen.map { $0.frame.maxY - 36 } }
 
     /// Em que X o popover deve se centralizar. Deixou de ser o meio da tela no dia em que
     /// a pílula passou a poder ser arrastada: um popover no centro pendurado numa pílula
@@ -139,7 +162,7 @@ final class NotchIslandPanel {
     /// número do `NSScreen` é estável enquanto a tela estiver plugada, que é exatamente o
     /// tempo em que a posição importa; sem ele (caso que a documentação não promete que
     /// não acontece) todas as telas caem numa chave só, o que é pior mas não quebra.
-    private static func screenId(_ screen: NSScreen) -> String {
+    static func screenId(_ screen: NSScreen) -> String {
         let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
         return number.map { "display\($0.uint32Value)" } ?? "display-unknown"
     }
@@ -165,7 +188,14 @@ final class NotchIslandPanel {
             appModel: appModel,
             state: state,
             margin: Self.shadowMargin,
-            onOpen: { [weak self] in self?.openRequested() },
+            onTap: { [weak self] in self?.tapped() },
+            onOpen: { [weak self] in self?.openRequested($0) },
+            onAdjust: { [weak self] in
+                self?.collapse()
+                self?.onAdjust()
+            },
+            onHold: { [weak self] in self?.isHoldingRow = $0 },
+            onResize: { [weak self] in self?.contentResized() },
             onHover: { [weak self] in self?.hoverChanged($0) },
             onDragChanged: { [weak self] in self?.dragChanged() },
             onDragEnded: { [weak self] in self?.dragEnded() },
@@ -331,8 +361,6 @@ final class NotchIslandPanel {
 
     // MARK: - Hover e clique
 
-    /// Hover é o único gesto que abre — igual ao modo notch.
-    ///
     /// A janela CRESCE antes da animação e só ENCOLHE depois dela. Cortar isso pelo meio
     /// apararia a lista contra a borda da janela justamente enquanto ela entra ou sai.
     private func hoverChanged(_ hovering: Bool) {
@@ -341,36 +369,54 @@ final class NotchIslandPanel {
         // enquanto ela é arrastada — o gesto ficaria impossível de mirar.
         guard dragAnchorOffset == nil else { return }
         collapseTask?.cancel()
-        resizeTask?.cancel()
-        guard hovering != state.isExpanded else { return }
         if hovering {
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
-                state.isExpanded = true
-            }
-            scheduleLayout()
-            // Segunda medição um giro depois. `layoutSubtreeIfNeeded` costuma bastar para
-            // esvaziar a atualização pendente do SwiftUI, mas não é contratual: se ela
-            // ficar para o próximo ciclo, a primeira medida ainda é a da pílula fechada e
-            // a lista nasceria aparada. Medir de novo é barato; nascer cortado, não.
-            resizeTask = Task { [weak self] in
-                try? await Task.sleep(for: .milliseconds(50))
-                guard !Task.isCancelled else { return }
-                self?.scheduleLayout()
-            }
-        } else {
+            if !appModel.display.islandOpensOnClick { expand() }
+        } else if state.isExpanded {
             collapseTask = Task { [weak self] in
                 try? await Task.sleep(for: Self.collapseDelay)
                 guard !Task.isCancelled, let self else { return }
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
-                    self.state.isExpanded = false
-                }
-                self.resizeTask = Task { [weak self] in
-                    try? await Task.sleep(for: Self.shrinkDelay)
-                    guard !Task.isCancelled else { return }
-                    self?.scheduleLayout()
-                }
+                guard !isHoldingRow else { return hoverChanged(false) }
+                collapse()
             }
         }
+    }
+
+    private func expand() {
+        guard !state.isExpanded else { return }
+        onExpand()
+        resizeTask?.cancel()
+        withAnimation(.timingCurve(0.2, 0.85, 0.25, 1, duration: 0.3)) { state.isExpanded = true }
+        scheduleLayout()
+        // Segunda medição um giro depois. `layoutSubtreeIfNeeded` costuma bastar para
+        // esvaziar a atualização pendente do SwiftUI, mas não é contratual: se ela
+        // ficar para o próximo ciclo, a primeira medida ainda é a da pílula fechada e
+        // a lista nasceria aparada. Medir de novo é barato; nascer cortado, não.
+        resizeTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(50))
+            guard !Task.isCancelled else { return }
+            self?.scheduleLayout()
+        }
+    }
+
+    private func collapse() {
+        guard state.isExpanded else { return }
+        withAnimation(.timingCurve(0.4, 0, 0.6, 1, duration: 0.22)) { state.isExpanded = false }
+        resizeTask?.cancel()
+        resizeTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.shrinkDelay)
+            guard !Task.isCancelled else { return }
+            self?.scheduleLayout()
+        }
+    }
+
+    /// O que está escrito na pílula mudou de largura (um horário apareceu, uma conta entrou).
+    private func contentResized() {
+        guard resizeTask == nil || resizeTask?.isCancelled == true || !state.isExpanded else { return }
+        scheduleLayout()
+    }
+
+    private func tapped() {
+        if appModel.display.islandOpensOnClick, !state.isExpanded { expand() } else { openRequested(nil) }
     }
 
     // MARK: - Arrasto horizontal
@@ -424,53 +470,95 @@ final class NotchIslandPanel {
     private func persistFraction() {
         guard let screen else { return }
         preferences.setIslandFraction(Double(fraction), screenId: Self.screenId(screen))
+        onMove()
     }
 
-    private func openRequested() {
+    private func openRequested(_ account: String?) {
         guard let screen else { return }
-        onOpen(screen)
+        collapseTask?.cancel()
+        collapse()
+        onOpen(screen, account)
     }
 }
 
-/// A casca que o `NSHostingView` hospeda: a ilha mais a margem da sombra.
-///
-/// Separada da `NotchIslandView` porque a margem é assunto da JANELA (é o que impede a
-/// sombra de ser cortada), não do desenho da pílula — e a `NotchIslandView` também é usada
-/// pelo harness de PNG, onde janela nenhuma existe.
+/// O que o `NSHostingView` hospeda: a ilha mais a margem da sombra.
 struct NotchIslandContainer: View {
     @ObservedObject var appModel: AppModel
     @ObservedObject var state: NotchIslandPanel.State
     let margin: CGFloat
-    let onOpen: () -> Void
+    let onTap: () -> Void
+    let onOpen: (String?) -> Void
+    let onAdjust: () -> Void
+    let onHold: (Bool) -> Void
+    let onResize: () -> Void
     let onHover: (Bool) -> Void
     let onDragChanged: () -> Void
     let onDragEnded: () -> Void
     let onRecenter: () -> Void
 
     var body: some View {
-        NotchIslandView(
-            appModel: appModel,
-            isExpanded: state.isExpanded,
-            onOpen: onOpen,
-            onHover: onHover,
-            onDragChanged: onDragChanged,
-            onDragEnded: onDragEnded,
-            onRecenter: onRecenter
-        )
+        TimelineView(.periodic(from: .now, by: 30)) { timeline in
+            let moment = Moment(now: timeline.date)
+            ZStack(alignment: .top) {
+                if state.isExpanded {
+                    IslandOpen(appModel: appModel, moment: moment, open: { onOpen($0) }, adjust: onAdjust, holding: onHold)
+                        .transition(.modifier(active: IslandReveal(progress: 0), identity: IslandReveal(progress: 1)))
+                } else {
+                    IslandPill(appModel: appModel, news: appModel.islandNews, moment: moment)
+                        .overlay(IslandShape(radius: 14).stroke(.white.opacity(0.08), lineWidth: 1))
+                        .contentShape(Rectangle())
+                        // Declarado ANTES do clique simples de propósito: com os dois registrados, o
+                        // SwiftUI segura o simples até o intervalo do duplo passar, e o menu não abre
+                        // no primeiro clique de um duplo clique de recentrar.
+                        .onTapGesture(count: 2, perform: onRecenter)
+                        .onTapGesture(perform: onTap)
+                        // O limiar separa clique de arrasto: sem ele, o tremor da mão entre apertar e
+                        // soltar viraria um micro-arrasto e mataria o clique.
+                        .gesture(DragGesture(minimumDistance: NotchIslandGeometry.dragThreshold)
+                            .onChanged { _ in onDragChanged() }
+                            .onEnded { _ in onDragEnded() })
+                        .transition(.opacity.animation(.easeOut(duration: 0.12)))
+                        .animation(.easeOut(duration: 0.25), value: appModel.islandNews)
+                }
+            }
+            .compositingGroup()
+            .shadow(color: .black.opacity(0.45), radius: 10, y: 3)
+            .onHover(perform: onHover)
+        }
+        .inAppLanguage(appModel)
         // Margem só dos lados e embaixo. Em cima a pílula encosta na borda da janela,
         // que por sua vez encosta na borda da tela — ver `shadowMargin`.
         .padding(.horizontal, margin)
         .padding(.bottom, margin)
         .fixedSize()
+        .onGeometryChange(for: CGSize.self, of: \.size) { _ in onResize() }
         // ESTA linha é o conserto do "expande, se move e depois volta".
         //
-        // A janela muda de tamanho de uma vez (é um `setFrame`), o conteúdo cresce numa
-        // mola de 0,34s. Durante esses 0,34s a janela já está alta e a pílula ainda é
-        // pequena — e o `NSHostingView` centraliza o que sobra. O resultado é a pílula
-        // descendo até o meio de uma janela invisível e voltando: exatamente o pulo que o
-        // dono viu. Grudando o conteúdo no TOPO da janela (cuja borda de cima é fixa por
-        // construção), a única coisa que se mexe é a borda de baixo, que é o que crescer
-        // significa.
+        // A janela muda de tamanho de uma vez (é um `setFrame`), o conteúdo cresce animado. Enquanto
+        // isso a janela já está alta e a pílula ainda é pequena — e o `NSHostingView` centraliza o
+        // que sobra. O resultado é a pílula descendo até o meio de uma janela invisível e voltando.
+        // Grudando o conteúdo no TOPO da janela (cuja borda de cima é fixa por construção), a única
+        // coisa que se mexe é a borda de baixo, que é o que crescer significa.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+}
+
+/// Abre a partir da pílula: de uma faixa no meio até a lista inteira.
+private struct IslandReveal: ViewModifier, Animatable {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.mask(alignment: .top) {
+            GeometryReader { proxy in
+                IslandShape(radius: 14 + 8 * progress)
+                    .frame(width: proxy.size.width * (0.66 + 0.34 * progress), height: max(36, proxy.size.height * (0.1 + 0.9 * progress)))
+                    .frame(maxWidth: .infinity, alignment: .top)
+            }
+        }
     }
 }

@@ -2,13 +2,13 @@
 import SwiftUI
 import AppKit
 
-/// O popover completo do app, ancorado sob o notch.
+/// O menu do app, ancorado sob a ilha ou o notch.
 ///
 /// POR QUE UMA JANELA PRÓPRIA, e não o popover do `MenuBarExtra`: o `MenuBarExtra` não
 /// expõe nenhuma API para ser aberto por código — quem quer isso mexe no `NSStatusItem`
 /// escondido atrás dele, que é privado, muda de forma entre versões do macOS e some se a
 /// Apple trocar a implementação. Um clique no notch que às vezes não abre nada é pior do
-/// que não ter clique. Este painel hospeda a MESMA `PopoverView`, com o mesmo modelo, e
+/// que não ter clique. Este painel hospeda o MESMO `MenuView`, com o mesmo modelo, e
 /// não depende de detalhe interno nenhum.
 ///
 /// Ele NÃO ativa o app: a janela é `.nonactivatingPanel` e entra com
@@ -17,12 +17,16 @@ import AppKit
 /// global de clique: qualquer clique fora dele o dispensa.
 @MainActor
 final class NotchPopoverPanel {
+    private static let margin: CGFloat = 8
+
     private var panel: NSPanel?
     private var clickMonitor: Any?
     private let appModel: AppModel
+    private let actions: AppActions
 
-    init(appModel: AppModel) {
+    init(appModel: AppModel, actions: AppActions) {
         self.appModel = appModel
+        self.actions = actions
     }
 
     var isOpen: Bool { panel?.isVisible == true }
@@ -39,8 +43,10 @@ final class NotchPopoverPanel {
 
     func open(on screen: NSScreen, below anchorY: CGFloat? = nil, centeredOn anchorX: CGFloat? = nil) {
         close()
-        let host = NSHostingView(rootView: PopoverView(appModel: appModel)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.medium, style: .continuous)))
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        let host = NSHostingView(rootView: MenuView(appModel: appModel, actions: actions.closing { [weak self] in self?.close() })
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.11), lineWidth: 1)))
         host.frame = CGRect(origin: .zero, size: host.fittingSize)
 
         let panel = NSPanel(
@@ -86,11 +92,11 @@ final class NotchPopoverPanel {
         // Centralizado na âncora, mas contido na tela: uma pílula arrastada até a borda
         // não pode arrastar o popover inteiro para fora junto com ela.
         let desired = (anchorX ?? screen.frame.midX) - size.width / 2
-        let x = min(max(desired, screen.frame.minX + Theme.Space.sm),
-                    screen.frame.maxX - size.width - Theme.Space.sm)
+        let x = min(max(desired, screen.frame.minX + Self.margin),
+                    screen.frame.maxX - size.width - Self.margin)
         return CGPoint(
             x: screen.frame.width > size.width ? x : desired,
-            y: (anchorY ?? screen.visibleFrame.maxY) - size.height - Theme.Space.sm
+            y: (anchorY ?? screen.visibleFrame.maxY) - size.height - Self.margin
         )
     }
 }

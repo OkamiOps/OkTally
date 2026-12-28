@@ -40,11 +40,11 @@ import DynamicNotchKit
 @MainActor
 final class NotchHUDController {
     private let appModel: AppModel
-    /// Lido a cada avaliação (e não capturado uma vez) para o `Toggle` das Preferências
-    /// valer sem reiniciar o app.
-    private let isEnabled: () -> Bool
+    private let preferences: PreferencesStore
+    private let actions: AppActions
+    private func isEnabled() -> Bool { appModel.display.showsIsland }
 
-    private var notch: DynamicNotch<NotchExpandedView, NotchCompactLeading, NotchCompactTrailing>?
+    private var notch: DynamicNotch<NotchExpandedView, NotchCompactSide, NotchCompactSide>?
     private var hoverObserver: AnyCancellable?
     private var screenObserver: AnyCancellable?
     private var collapseTask: Task<Void, Never>?
@@ -56,18 +56,59 @@ final class NotchHUDController {
     /// `hide()` que estamos esperando. O painel sumiria e a reconstrução ficaria pendurada
     /// para sempre.
     private var isReanchoring = false
+    private var isHoldingRow = false
+    private var lookObserver: AnyCancellable?
     private let popover: NotchPopoverPanel
-    private var island: NotchIslandPanel!
+    /// Uma por tela sem recorte onde ela deve aparecer, pela identidade da tela.
+    private var islands: [String: NotchIslandPanel] = [:]
 
-    init(appModel: AppModel, preferences: PreferencesStore, isEnabled: @escaping () -> Bool) {
+    init(appModel: AppModel, preferences: PreferencesStore, actions: AppActions) {
         self.appModel = appModel
-        self.isEnabled = isEnabled
-        self.popover = NotchPopoverPanel(appModel: appModel)
-        // A ilha precisa das preferências por si: a posição horizontal em que o dono a
-        // largou é guardada POR TELA, e é ela quem sabe em que tela está.
-        self.island = NotchIslandPanel(appModel: appModel, preferences: preferences, onOpen: { [weak self] screen in
-            self?.openPopoverFromIsland(on: screen)
-        })
+        self.preferences = preferences
+        self.actions = actions
+        self.popover = NotchPopoverPanel(appModel: appModel, actions: actions)
+    }
+
+    /// A ilha precisa das preferências por si: a posição horizontal em que o dono a largou é guardada
+    /// POR TELA, e é ela quem sabe em que tela está.
+    private func makeIsland() -> NotchIslandPanel {
+        NotchIslandPanel(
+            appModel: appModel, preferences: preferences,
+            onOpen: { [weak self] screen, account in self?.openPopoverFromIsland(on: screen, account: account) },
+            onAdjust: { [actions] in actions.openWindow(.surfaces) },
+            onExpand: { [weak self] in self?.popover.close() },
+            onMove: { [weak self] in self?.publishPlace() }
+        )
+    }
+
+    /// Mostra uma ilha em cada uma destas telas, e em nenhuma outra.
+    private func showIslands(on screens: [NSScreen]) {
+        let wanted = Dictionary(screens.map { (NotchIslandPanel.screenId($0), $0) }, uniquingKeysWith: { a, _ in a })
+        for (id, island) in islands where wanted[id] == nil {
+            island.close()
+            islands[id] = nil
+        }
+        for (id, screen) in wanted {
+            let island = islands[id] ?? makeIsland()
+            islands[id] = island
+            island.show(on: screen)
+        }
+        publishPlace()
+    }
+
+    /// Conta aos ajustes onde a ilha da tela principal está.
+    private func publishPlace() {
+        let main = NSScreen.screens.first.flatMap { islands[NotchIslandPanel.screenId($0)] }
+        let place = (main ?? islands.values.first)?.place
+        if appModel.display.islandPlace != place { appModel.display.islandPlace = place }
+    }
+
+    /// As telas que ganham uma ilha: a principal, ou todas as que não têm recorte.
+    private func islandScreens(besides notch: NSScreen? = nil) -> [NSScreen] {
+        guard appModel.display.islandOnEveryScreen else {
+            return notch == nil ? [Self.placement()?.screen].compactMap { $0 } : []
+        }
+        return NSScreen.screens.filter { $0 !== notch }
     }
 
     /// Onde o painel vive AGORA: colado a um recorte físico, ou como ilha na tela
@@ -132,12 +173,14 @@ final class NotchHUDController {
             ),
             safeTop: safeTop
         )
-        notch?.compactBottomShelf = shelf
-        NotchBarSpan.shared.compactShelf = shelf
+        // Sem a linha de ponta a ponta não há o que pôr abaixo do recorte.
+        let used = appModel.display.island.look == .edge ? shelf : 0
+        notch?.compactBottomShelf = used
+        NotchBarSpan.shared.compactShelf = used
     }
 
     /// O cursor está em cima do painel, notch ou ilha.
-    var isExpanded: Bool { notch?.isHovering == true || island.isExpanded }
+    var isExpanded: Bool { notch?.isHovering == true || islands.values.contains(where: \.isExpanded) }
 
     /// Começa a observar telas e mostra o painel se houver notch. Idempotente: chamar de
     /// novo depois de mudar a preferência é a forma de aplicar a mudança.
@@ -146,6 +189,13 @@ final class NotchHUDController {
             screenObserver = NotificationCenter.default
                 .publisher(for: NSApplication.didChangeScreenParametersNotification)
                 .sink { [weak self] _ in self?.handleScreenChange() }
+        }
+        if lookObserver == nil {
+            appModel.display.islandChanged = { [weak self] in self?.refresh() }
+            appModel.display.moveIslands = { [weak self] place in self?.islands.values.forEach { $0.move(to: place) } }
+            // Trocar o formato muda a altura do painel colado no recorte.
+            lookObserver = appModel.display.$island.map(\.look).removeDuplicates().dropFirst()
+                .sink { [weak self] _ in Task { @MainActor in self?.refresh() } }
         }
         refresh()
     }
@@ -213,13 +263,13 @@ final class NotchHUDController {
             notch.windowController = nil
             guard !Task.isCancelled else { return }
             guard isEnabled(), let target else {
-                island.close()
+                showIslands(on: [])
                 return
             }
 
             switch target.mode {
             case .floating:
-                island.show(on: target.screen)
+                showIslands(on: islandScreens())
                 guard attempt == 0 else { return }
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled else { return }
@@ -228,7 +278,7 @@ final class NotchHUDController {
                 if notch.windowController == nil { return }
 
             case .notch:
-                island.close()
+                showIslands(on: islandScreens(besides: target.screen))
                 updateShelf(for: target.screen)
                 await notch.compact(on: target.screen)
                 guard !Task.isCancelled else { return }
@@ -246,13 +296,13 @@ final class NotchHUDController {
     func refresh() {
         guard isEnabled(), let target = Self.placement() else {
             popover.close()
-            island.close()
+            showIslands(on: [])
             teardownNotchWindow()
             return
         }
         switch target.mode {
         case .notch:
-            island.close()
+            showIslands(on: islandScreens(besides: target.screen))
             let notch = notch ?? makeNotch()
             updateShelf(for: target.screen)
             Task { await notch.compact(on: target.screen) }
@@ -260,7 +310,7 @@ final class NotchHUDController {
             // A janela do pacote some ANTES de a ilha aparecer: as duas no ar ao mesmo
             // tempo seriam dois painéis do mesmo app disputando o topo da tela.
             teardownNotchWindow()
-            island.show(on: target.screen)
+            showIslands(on: islandScreens())
         }
     }
 
@@ -284,7 +334,7 @@ final class NotchHUDController {
     /// morre — vira um zumbi que continua abrindo janelas em `screens[0]` para sempre, e a
     /// cada reconfiguração de telas nasceria mais um. Mantendo uma só, todo sequestro de
     /// janela acontece num objeto que ainda temos na mão e que `reanchor()` conserta.
-    private func makeNotch() -> DynamicNotch<NotchExpandedView, NotchCompactLeading, NotchCompactTrailing> {
+    private func makeNotch() -> DynamicNotch<NotchExpandedView, NotchCompactSide, NotchCompactSide> {
         let notch = DynamicNotch(
             // Sem `hapticFeedback`: o painel abre toda vez que o cursor cruza o topo da
             // tela indo para outra coisa, e um tec no trackpad a cada travessia é
@@ -295,11 +345,12 @@ final class NotchHUDController {
             // 22pt embaixo é o raio de "asa" que o dono pediu — o painel termina em duas
             // curvas largas, como se o próprio notch tivesse crescido.
             style: .notch(topCornerRadius: 12, bottomCornerRadius: 22),
-            expanded: { [appModel] in
-                NotchExpandedView(appModel: appModel, onOpen: { [weak self] in self?.openPopover() })
+            expanded: { [weak self, appModel] in
+                NotchExpandedView(appModel: appModel, onOpen: { self?.openPopover(account: $0) }, onAdjust: { self?.actions.openWindow(.surfaces) },
+                                  onHold: { self?.isHoldingRow = $0 })
             },
-            compactLeading: { [appModel] in NotchCompactLeading(appModel: appModel) },
-            compactTrailing: { [appModel] in NotchCompactTrailing(appModel: appModel) }
+            compactLeading: { [appModel] in NotchCompactSide(appModel: appModel, side: .leading) },
+            compactTrailing: { [appModel] in NotchCompactSide(appModel: appModel, side: .trailing) }
         )
         notch.transitionConfiguration = .init(
             openingAnimation: .bouncy(duration: 0.4),
@@ -335,26 +386,43 @@ final class NotchHUDController {
         // reabriria a janela que acabou de ser destruída (ou atropelaria a reconstrução).
         guard !isReanchoring, isEnabled(), let notch, let screen = Self.notchScreen() else { return }
         if hovering {
+            guard !appModel.display.islandOpensOnClick else { return }
+            popover.close()
             Task { await notch.expand(on: screen) }
         } else {
             collapseTask = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(220))
-                guard !Task.isCancelled, self?.isReanchoring == false else { return }
+                guard !Task.isCancelled, let self, !isReanchoring else { return }
+                // Uma linha está sendo arrastada: fechar agora a largaria no meio do caminho.
+                guard !isHoldingRow else { return hoverChanged(false) }
                 await notch.compact(on: screen)
             }
         }
     }
 
-    private func openPopover() {
+    private func openPopover(account: String?) {
         guard let screen = Self.notchScreen() else { return }
-        popover.toggle(on: screen)
+        show(account)
+        popover.open(on: screen)
+        if let notch { Task { await notch.compact(on: screen) } }
     }
 
-    /// Clique na ilha. Mesmo popover, ancoragem diferente nos DOIS eixos: a pílula termina
-    /// abaixo de onde o painel do notch termina (senão o popover nasceria atrás dela) e
-    /// pode ter sido arrastada para longe do centro (senão o popover apontaria para o
+    /// Clique na ilha. Mesmo menu, ancoragem diferente nos DOIS eixos: a pílula termina
+    /// abaixo de onde o painel do notch termina (senão o menu nasceria atrás dela) e
+    /// pode ter sido arrastada para longe do centro (senão o menu apontaria para o
     /// nada).
-    private func openPopoverFromIsland(on screen: NSScreen) {
-        popover.toggle(on: screen, below: island.anchorBottomY, centeredOn: island.anchorCenterX)
+    private func openPopoverFromIsland(on screen: NSScreen, account: String?) {
+        guard let island = islands[NotchIslandPanel.screenId(screen)] else { return }
+        show(account)
+        // Clicar na própria pílula com o menu aberto o fecha.
+        if account == nil {
+            popover.toggle(on: screen, below: island.anchorBottomY, centeredOn: island.anchorCenterX)
+        } else {
+            popover.open(on: screen, below: island.closedBottomY, centeredOn: island.anchorCenterX)
+        }
+    }
+
+    private func show(_ account: String?) {
+        if let account { appModel.menuSelection = account }
     }
 }

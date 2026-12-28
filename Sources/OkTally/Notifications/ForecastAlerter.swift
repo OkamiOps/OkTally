@@ -23,32 +23,29 @@ final class ForecastAlerter {
 
     private let sender: NotificationSending
     private let defaults: UserDefaults
-    private let isEnabled: () -> Bool
+    private let allows: (_ accountId: String) -> Bool
 
-    init(sender: NotificationSending, defaults: UserDefaults, isEnabled: @escaping () -> Bool) {
+    init(sender: NotificationSending, defaults: UserDefaults, allows: @escaping (_ accountId: String) -> Bool) {
         self.sender = sender
         self.defaults = defaults
-        self.isEnabled = isEnabled
+        self.allows = allows
     }
 
     func consider(_ forecasts: [UsageForecast], accountName: String, report: () -> QuotaReport, now: Date = Date()) async {
-        guard isEnabled() else { return }
         for forecast in forecasts {
-            guard case .slowDown = forecast.state,
+            guard allows(forecast.id.providerId), case .slowDown = forecast.state,
                   let lastReading = forecast.samples.last, now.timeIntervalSince(lastReading.date) < Self.freshFor,
                   let endsAt = forecast.exhaustionAt, let renewsAt = forecast.resetAt,
                   endsAt > now, endsAt.timeIntervalSince(now) <= Self.notice,
                   forecast.currentUsedPercent >= Self.minimumUsedPercent,
                   remember(forecast.id, renewsAt: renewsAt, now: now) else { continue }
 
-            let window = QuotaSlotLabel.text(providerName: accountName, windowLabel: forecast.id.windowLabel)
-            var body = LF("No ritmo das últimas 24 h, acaba %@ e só renova %@.", Self.moment(endsAt, now: now), Self.moment(renewsAt, now: now))
             let spare = report().accounts.filter { account in
                 account.id != forecast.id.providerId && account.leftPercent ?? 0 >= Self.minimumSparePercent
                     && account.windows.allSatisfy { $0.runsOutAt == nil }
-            }.prefix(2).map { "\($0.name) (\(Int(($0.leftPercent ?? 0).rounded()))%)" }
-            if !spare.isEmpty { body += " " + LF("Com mais sobra agora: %@.", spare.joined(separator: ", ")) }
-            await sender.send(title: LF("%@ acaba antes de renovar", window), body: body)
+            }.prefix(2).map(\.name)
+            await sender.send(NoticeWriter(moment: Moment(now: now)).runsOut(forecast.id.providerId, name: accountName, window: forecast.id.windowLabel,
+                                                                              endsAt: endsAt, renewsAt: renewsAt, spare: Array(spare)))
         }
     }
 
@@ -61,19 +58,5 @@ final class ForecastAlerter {
         warned[key] = renewsAt
         defaults.set(warned, forKey: Self.warnedKey)
         return true
-    }
-
-    /// "hoje às 17:00", "amanhã às 08:00", "sex., 1 de jan. às 16:00".
-    private static func moment(_ date: Date, now: Date) -> String {
-        let time = ChartHover.timeLabel(date)
-        let calendar = Calendar.current
-        if calendar.isDate(date, inSameDayAs: now) { return LF("hoje às %@", time) }
-        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now), calendar.isDate(date, inSameDayAs: tomorrow) {
-            return LF("amanhã às %@", time)
-        }
-        let formatter = DateFormatter()
-        formatter.locale = .app
-        formatter.setLocalizedDateFormatFromTemplate("EEE d MMM")
-        return LF("%@ às %@", formatter.string(from: date), time)
     }
 }

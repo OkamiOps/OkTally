@@ -419,23 +419,3 @@ struct UsageColorScale: Equatable {
 }
 
 // MARK: - Injeção
-
-/// Onde a escala corrente mora para quem não tem acesso ao `AppModel`.
-///
-/// `QuotaPresentation` é um enum estático consultado de dentro de dezenas de views, do
-/// `ImageRenderer` da barra de menu e do painel do notch — passar a escala por parâmetro
-/// significaria reescrever a assinatura de tudo que pinta um percentual. A escala é uma
-/// preferência global e de leitura constante, então ela vive num holder global.
-///
-/// Quem ESCREVE é um só: `AppModel.usageColorScale` (carregado do `PreferencesStore` no
-/// início e regravado quando a tela de Preferências edita). Como `AppModel` é
-/// `@Published`, a edição ao vivo já repinta toda view que observa o modelo; o holder só
-/// existe para o lookup, nunca como fonte de verdade.
-///
-/// O harness de render usa o mesmo caminho: `reset()` devolve o padrão entre testes, para
-/// uma suíte não contaminar a outra.
-enum UsageColorScaleHolder {
-    static var current: UsageColorScale = .standard
-
-    static func reset() { current = .standard }
-}

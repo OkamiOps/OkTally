@@ -4,6 +4,8 @@ import Foundation
 struct UsageHistoryPoint: Equatable {
     let date: Date
     let usedPercent: Double
+    /// Quando a cota renovaria, visto desta leitura.
+    var resetAt: Date?
 }
 
 /// Turns persisted snapshots into a plottable series. "Worst" mirrors the popover's card

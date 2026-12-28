@@ -5,6 +5,23 @@ enum ProviderConnectionInfo {
         kind == .mistral ? L("Chave administrativa da Mistral") : "API Key"
     }
 
+    /// O que vale saber de uma conta já ligada.
+    static func about(_ id: String) -> String? {
+        let isLegacy = AccountID.isLegacy(id)
+        switch AccountID.kind(of: id) {
+        case .claude where isLegacy: return L("Os tokens são contados nas conversas do Claude Code deste Mac.")
+        case .cursor where isLegacy: return L("Lida do app Cursor: com ele logado neste Mac, não há nada a configurar.")
+        case .cursor: return L("Sessão própria do OkTally: trocar de conta no Cursor não muda esta. Dura cerca de 60 dias.")
+        case .antigravity where isLegacy: return L("Lida do Antigravity: com ele logado neste Mac, não há nada a configurar.")
+        case .devin: return L("Lida do Devin CLI: com ele logado neste Mac, não há nada a configurar.")
+        case .copilot: return L("Lida do gh CLI: com ele logado neste Mac, não há nada a configurar.")
+        case .kimi: return L("Acompanha a assinatura Kimi Code. O saldo da Moonshot é outra conta.")
+        case .mimo: return L("A sessão se renova sozinha. Só pede login de novo se a conta Xiaomi sair de verdade.")
+        case let kind?: return note(for: kind)
+        case nil: return nil
+        }
+    }
+
     static func note(for kind: AccountKind) -> String? {
         switch kind {
         case .deepseek: return L("A chave da DeepSeek API acompanha o saldo da conta. A assinatura do chat não é incluída.")

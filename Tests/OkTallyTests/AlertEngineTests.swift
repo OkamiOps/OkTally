@@ -57,10 +57,16 @@ final class AlertEngineTests: XCTestCase {
         XCTAssertEqual(events.first?.threshold, .percentage(0.5))
     }
 
-    func test_disabledEngine_producesNoEvents() {
-        let disabled = AlertEngine(isEnabled: { false })
-        let events = disabled.evaluate(providerId: "claude", providerDisplayName: "Claude Code", previous: nil, current: snapshot(percent: 100), thresholds: [:])
-        XCTAssertTrue(events.isEmpty)
+    func test_silencedKindsAndAccounts_produceNoEvents() {
+        func events(_ allows: @escaping (AlertKind, String) -> Bool, _ current: ProviderSnapshot) -> [AlertEvent] {
+            AlertEngine(allows: allows).evaluate(providerId: "claude", providerDisplayName: "Claude Code", previous: nil, current: current, thresholds: [:])
+        }
+        XCTAssertTrue(events({ kind, _ in kind != .low }, snapshot(percent: 100)).isEmpty)
+        XCTAssertTrue(events({ _, id in id != "claude" }, snapshot(percent: 100)).isEmpty)
+        XCTAssertFalse(events({ kind, _ in kind == .low }, snapshot(percent: 100)).isEmpty)
+        let poor = ProviderSnapshot(providerId: "claude", fetchedAt: Date(), quotas: [QuotaWindow(label: "balance", shape: .creditBalance(remaining: 1, currency: "USD"))], usageDetail: nil)
+        XCTAssertTrue(events({ kind, _ in kind != .balance }, poor).isEmpty)
+        XCTAssertFalse(events({ kind, _ in kind == .balance }, poor).isEmpty)
     }
 
     func test_configuredPercentThresholds_replaceDefaults() {

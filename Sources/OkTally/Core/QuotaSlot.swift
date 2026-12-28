@@ -1,16 +1,8 @@
 // Sources/OkTally/Core/QuotaSlot.swift
 import Foundation
 
-/// O que ocupa UM lugar de exibição — uma asa do notch ou o número da barra de menu.
-///
-/// O app já sabia identificar uma janela de cota por `providerId` + `windowLabel` (é a
-/// identidade que o `MenuBarPin` usa). O que faltava era o dono poder dizer *qual* delas
-/// vai em *qual* lugar: até aqui o notch fechado mostrava um tracinho por cota e a barra
-/// mostrava sempre a mais crítica, sem escolha nenhuma.
-///
-/// `.automatic` continua sendo o padrão e o modo mais útil na maior parte do tempo — é o
-/// único que reage sozinho quando a cota que aperta muda ao longo do dia. A escolha
-/// explícita existe para quem sabe qual número quer ver o dia inteiro.
+/// Uma cota escolhida para um lugar da tela, como as versões até a 0.13 guardavam. Hoje só é lida
+/// para montar a ilha e a barra de quem atualiza (`PreferencesStore.islandSetup`).
 enum QuotaSlot: Equatable, Hashable {
     /// A pior janela disponível no momento (e, no caso da asa direita, a pior das que
     /// sobraram depois da esquerda).
