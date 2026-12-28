@@ -255,8 +255,7 @@ final class AnalyticsHoverStaticRenderTests: XCTestCase {
         for (id, name) in [("claude", "Claude Code"), ("codex", "Codex"), ("opencode", "OpenCode")] {
             registry.register(FakeUsageProvider(id: id, displayName: name))
         }
-        let defaults = UserDefaults(suiteName: "AnalyticsHoverStaticRenderTests")!
-        defaults.removePersistentDomain(forName: "AnalyticsHoverStaticRenderTests")
+        let defaults = UserDefaults.forTest()
         let storage = FakeStorage()
         let scheduler = Scheduler(
             registry: registry,

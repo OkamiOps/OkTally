@@ -55,8 +55,7 @@ final class PreferencesAddAccountStaticRenderTests: XCTestCase {
                 used: 22, limit: 100, windowStart: Date(), resetAt: Date().addingTimeInterval(9_700)))],
             usageDetail: nil)
         registry.register(claude)
-        let defaults = UserDefaults(suiteName: "PreferencesAddAccountStaticRenderTests")!
-        defaults.removePersistentDomain(forName: "PreferencesAddAccountStaticRenderTests")
+        let defaults = UserDefaults.forTest()
         let storage = FakeStorage()
         let scheduler = Scheduler(registry: registry, storage: storage,
                                   alertEngine: AlertEngine(),

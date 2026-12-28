@@ -18,21 +18,18 @@ final class FakeUpdateEngine: UpdateEngine {
 
 @MainActor
 final class UpdateControllerTests: XCTestCase {
-    private let suite = "UpdateControllerTests"
-    private var defaults: UserDefaults!
+    /// Um domínio por teste: o ensaio da release roda cada um num processo, ao mesmo tempo, e
+    /// com um nome só um apagava as preferências do outro.
+    private let defaults = UserDefaults.forTest()
     private var engine: FakeUpdateEngine!
     private var quiet = false
     private var clock = Date(timeIntervalSince1970: 1_798_000_000)
     private let v15 = UpdateRelease(version: "0.15.0", page: URL(string: "https://example.com/v0.15.0"))
 
     override func setUp() async throws {
-        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
         engine = FakeUpdateEngine()
         quiet = false
     }
-
-    override func tearDown() async throws { defaults.removePersistentDomain(forName: suite) }
 
     private func makeController(version: String = "0.14.0") -> UpdateController {
         UpdateController(engine: engine, defaults: defaults, currentVersion: version,

@@ -37,18 +37,10 @@ private final class FakeVault: SecretVault {
 }
 
 final class KeychainAccessUpgradeTests: XCTestCase {
-    private let suite = "KeychainAccessUpgradeTests"
-    private var defaults: UserDefaults!
+    private let defaults = UserDefaults.forTest()
     private let claude = "com.oktally.app.oauth.claude"
     private let codex = "com.oktally.app.oauth.codex#d11ebc"
     private let teamSigned = #"identifier "com.oktally.app" and anchor apple generic and certificate leaf[subject.OU] = "7U9S5DB9K9""#
-
-    override func setUpWithError() throws {
-        defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-    }
-
-    override func tearDown() { defaults.removePersistentDomain(forName: suite) }
 
     private func run(_ vault: FakeVault, signedAs requirement: String? = nil) {
         KeychainAccessUpgrade(vault: vault, defaults: defaults, requirement: requirement ?? teamSigned).run()

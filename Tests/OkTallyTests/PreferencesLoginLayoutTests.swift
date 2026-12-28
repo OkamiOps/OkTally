@@ -47,10 +47,7 @@ final class PreferencesLoginLayoutTests: XCTestCase {
         let storage = FakeStorage()
         let scheduler = Scheduler(registry: registry, storage: storage, alertEngine: AlertEngine(),
                                   alertDispatcher: AlertDispatcher(sender: FakeNotificationSender()))
-        let suite = "PreferencesAPIConnectionLayoutTests"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = UserDefaults.forTest()
         let model = AppModel(registry: registry, scheduler: scheduler, storage: storage, defaults: defaults, preferences: preferences)
         model.requestedPreferencesPane = "deepseek"
         let oauth = FakeOAuthManaging()
@@ -106,10 +103,7 @@ final class PreferencesLoginLayoutTests: XCTestCase {
         let storage = FakeStorage()
         let scheduler = Scheduler(registry: registry, storage: storage, alertEngine: AlertEngine(),
                                   alertDispatcher: AlertDispatcher(sender: FakeNotificationSender()))
-        let suite = "PreferencesLoginLayoutTests"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = UserDefaults.forTest()
         let model = AppModel(registry: registry, scheduler: scheduler, storage: storage, defaults: defaults)
         await model.refreshNow()
         XCTAssertEqual(model.errorKindByProvider["claude"], .needsReauth)

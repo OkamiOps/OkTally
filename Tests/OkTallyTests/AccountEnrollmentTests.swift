@@ -19,8 +19,7 @@ final class AccountEnrollmentTests: XCTestCase {
         let enrollment: AccountEnrollment
 
         @MainActor init(existing: [AccountInstance]) {
-            let suite = "oktally.tests.enrollment.\(UUID().uuidString)"
-            let defaults = UserDefaults(suiteName: suite)!
+            let defaults = UserDefaults.forTest()
             let preferences = PreferencesStore(store: defaults, secretStore: FakeSecretStore())
             let existingIds = Set(existing.map(\.id))
             preferences.accounts = AccountsCatalog.defaultAccounts.filter { !existingIds.contains($0.id) } + existing

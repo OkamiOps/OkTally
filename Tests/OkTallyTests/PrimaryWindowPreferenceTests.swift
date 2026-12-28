@@ -62,8 +62,7 @@ final class PrimaryWindowPreferenceTests: XCTestCase {
 
     @MainActor
     func test_appModel_setPrimaryWindow_persistsOnTheAccount() {
-        let suite = "oktally.tests.primary-window.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
+        let defaults = UserDefaults.forTest()
         let preferences = PreferencesStore(store: defaults, secretStore: FakeSecretStore())
         let registry = PluginRegistry()
         let scheduler = Scheduler(registry: registry, storage: FakeStorage(), alertEngine: AlertEngine(),

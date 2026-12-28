@@ -105,8 +105,7 @@ final class PrimaryWindowStaticRenderTests: XCTestCase {
             ],
             usageDetail: nil))
 
-        let suite = "oktally.tests.primary-window-render.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
+        let defaults = UserDefaults.forTest()
         let scheduler = Scheduler(registry: registry, storage: storage, alertEngine: AlertEngine(),
                                   alertDispatcher: AlertDispatcher(sender: FakeNotificationSender()))
         return AppModel(registry: registry, scheduler: scheduler, storage: storage, defaults: defaults)
@@ -150,8 +149,7 @@ final class PrimaryWindowStaticRenderTests: XCTestCase {
                     used: 80, limit: 100, windowStart: now, resetAt: now.addingTimeInterval(4 * 3600)))
             ],
             usageDetail: nil))
-        let suite = "oktally.tests.primary-window-prefs.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
+        let defaults = UserDefaults.forTest()
         let preferences = PreferencesStore(store: defaults, secretStore: FakeSecretStore())
         preferences.accounts = [AccountInstance(id: "codex", kind: .codex, nickname: "OkamiOps",
                                                 email: "ops@okami.example")]

@@ -181,8 +181,7 @@ final class AppModelTests: XCTestCase {
     }
 
     private func freshDefaults(_ name: String) -> UserDefaults {
-        let defaults = UserDefaults(suiteName: "AppModelTests.\(name)")!
-        defaults.removePersistentDomain(forName: "AppModelTests.\(name)")
+        let defaults = UserDefaults.forTest()
         return defaults
     }
 
@@ -487,9 +486,7 @@ final class AppModelTests: XCTestCase {
     // MARK: - Provider order
 
     private func isolatedProviderOrderDefaults() -> UserDefaults {
-        let suite = "oktally.tests.provider-order.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
+        let defaults = UserDefaults.forTest()
         return defaults
     }
 

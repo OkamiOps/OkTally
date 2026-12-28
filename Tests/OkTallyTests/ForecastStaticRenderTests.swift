@@ -220,8 +220,7 @@ final class ForecastStaticRenderTests: XCTestCase {
             }
         }
 
-        let defaults = UserDefaults(suiteName: "ForecastStaticRenderTests.Popover")!
-        defaults.removePersistentDomain(forName: "ForecastStaticRenderTests.Popover")
+        let defaults = UserDefaults.forTest()
         let scheduler = Scheduler(
             registry: registry,
             storage: storage,

@@ -74,7 +74,7 @@ final class QuietMomentTests: XCTestCase {
         let scheduler = Scheduler(registry: registry, storage: storage, alertEngine: AlertEngine(),
                                   alertDispatcher: AlertDispatcher(sender: FakeNotificationSender()))
         return AppModel(registry: registry, scheduler: scheduler, storage: storage,
-                        defaults: UserDefaults(suiteName: "QuietMomentTests")!,
+                        defaults: .forTest(),
                         preferences: PreferencesStore(store: FakeKeyValueStore(), secretStore: FakeSecretStore()))
     }
 }
