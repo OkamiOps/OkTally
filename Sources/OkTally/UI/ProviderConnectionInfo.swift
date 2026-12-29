@@ -5,6 +5,11 @@ enum ProviderConnectionInfo {
         kind == .mistral ? L("Chave administrativa da Mistral") : "API Key"
     }
 
+    /// Os dois campos de quem usa `TwoPartKey`.
+    static func placeholders(for kind: AccountKind) -> (first: String, second: String) {
+        kind == .alibaba ? ("AccessKey ID", "AccessKey Secret") : ("https://api.exemplo.com/v1", "API Key")
+    }
+
     /// O que vale saber de uma conta já ligada.
     static func about(_ id: String) -> String? {
         let isLegacy = AccountID.isLegacy(id)
@@ -32,6 +37,8 @@ enum ProviderConnectionInfo {
         case .mistralAPI: return L("Use a chave comum da Mistral API. Para acompanhar gastos da organização, adicione Mistral Organização com a chave Admin API.")
         case .metaAPI: return L("Esta chave conecta a Meta Model API. O saldo e o uso total são consultados no portal. O acompanhamento da assinatura Muse Code ainda não está disponível.")
         case .qwen: return L("Use uma chave Global: sk-sp- para Coding Plan ou sk-/sk-ws- para API por consumo. A conexão valida o acesso; as cotas e os gastos exigem o console da Alibaba Cloud.")
+        case .alibaba: return L("Acompanha os cupons de crédito da conta Alibaba Cloud internacional. Crie um usuário RAM só com a permissão bss:DescribeCoupons e use o AccessKey dele; a chave do Model Studio (sk-) não lê cupons.")
+        case .compatible: return L("Aceita qualquer endereço compatível com a OpenAI ou a Anthropic; o OkTally descobre qual é. Gasto e limite aparecem quando o serviço os informa, como o LiteLLM e o New API; nos outros, só a conexão é validada.")
         case .elevenlabs: return L("Use uma chave de API da ElevenLabs. Se ela for restrita, libere a permissão User → Read, que dá acesso aos créditos do plano.")
         case .higgsfield: return L("O login usa o servidor MCP oficial do Higgsfield e só lê o saldo e o extrato — nenhum crédito é gasto. O total do ciclo e a renovação vêm da última recarga do plano.")
         default: return nil
@@ -45,6 +52,7 @@ enum ProviderConnectionInfo {
         case .kimiAPI: url = "https://platform.kimi.ai/console/info"
         case .zai, .zaiAPI: url = "https://z.ai/manage-apikey/apikey-list"
         case .mistral, .mistralAPI: url = "https://console.mistral.ai/"
+        case .alibaba: url = "https://ram.console.alibabacloud.com/users"
         case .elevenlabs: url = "https://elevenlabs.io/app/settings/api-keys"
         case .metaAPI: url = "https://dev.meta.ai/"
         case .qwen: url = "https://bailian.console.alibabacloud.com/"

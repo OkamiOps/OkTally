@@ -48,7 +48,7 @@ struct SurfaceItemView: View {
     private var number: String {
         if isOut { return "?" }
         guard let quota = item.quota else { return item.lane.balance ?? "–" }
-        return "\(Int(quota.course.left.rounded()))" + (look == .numbers ? "%" : "")
+        return "\(quota.course.left.wholeLeft)" + (look == .numbers ? "%" : "")
     }
 
     private var when: String? {
@@ -287,14 +287,14 @@ struct IslandOpen: View {
     private func gauges(_ lane: AccountLane, _ tone: ToneInk) -> some View {
         if let main = lane.main {
             GaugeBar(reading: GaugeReading(main.course.at(0)), tone: tone, height: 6, track: IslandInk.track).frame(width: zoom(96)).opacity(lane.isReliable ? 1 : 0.45)
-            ColumnNumber(text: lane.isReliable || main.isAssumed ? "\(Int(main.course.left.rounded()))" : "?", size: 15.5, width: 27)
+            ColumnNumber(text: lane.isReliable || main.isAssumed ? "\(main.course.left.wholeLeft)" : "?", size: 15.5, width: 27)
                 .foregroundStyle(lane.runsOut ? ok.bad : ok.ink)
         } else {
             Text(lane.balance ?? "").okNumber(15.5, 580).frame(width: zoom(132), alignment: .leading)
         }
         if let other = lane.prefersShort ? lane.long : lane.short, lane.main != nil {
             GaugeBar(reading: GaugeReading(other.course.at(0)), tone: tone, height: 4, track: IslandInk.track).frame(width: zoom(44)).padding(.leading, zoom(11)).opacity(lane.isReliable ? 1 : 0.45)
-            ColumnNumber(text: "\(Int(other.course.left.rounded()))", size: 13.5, width: 23)
+            ColumnNumber(text: "\(other.course.left.wholeLeft)", size: 13.5, width: 23)
                 .foregroundStyle(lane.isReliable && other.course.endsAt != nil ? ok.bad : ok.ink2)
         } else {
             Color.clear.frame(width: zoom(11) + zoom(44) + gap + zoom(23), height: 1)

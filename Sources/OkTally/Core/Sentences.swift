@@ -60,7 +60,7 @@ struct Sentences {
                 ? text("%@ acabou e volta %@.", lane.name, dayAndTime(reset))
                 : text("%@ acaba %@ e volta %@.", lane.name, dayAndTime(end), dayAndTime(reset))
         }
-        guard course.pace != nil, let reset = course.reset else { return text("%@: restam %d%%.", lane.name, Int(course.left.rounded())) }
+        guard course.pace != nil, let reset = course.reset else { return text("%@: restam %d%%.", lane.name, course.left.wholeLeft) }
         return course.spare >= 5
             ? text("%@: vão sobrar %d%% quando renovar, %@.", lane.name, Int(course.spare.rounded()), day(reset))
             : text("%@ chega justo até renovar, %@.", lane.name, day(reset))

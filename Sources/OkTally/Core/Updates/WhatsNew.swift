@@ -5,12 +5,13 @@
 /// Uma linha curta por novidade que dá para perceber usando o app; o resto fica no CHANGELOG.
 /// Troca junto com `CFBundleShortVersionString` (há teste para isso).
 enum WhatsNew {
-    static let version = "0.15.0"
+    static let version = "0.16.0"
 
     static var lines: [String] {
         [
-            L("Higgsfield: créditos do mês e quando renovam. Entre em Contas → Adicionar conta."),
-            L("ElevenLabs: créditos do plano e quando renovam, com uma chave de API.")
+            L("Alibaba Cloud: quanto resta dos cupons de crédito. Entre em Contas → Adicionar conta."),
+            L("API compatível: ligue um serviço no padrão da OpenAI ou da Anthropic."),
+            L("100% agora é só quando nada foi gasto. No Kiro, um uso pequeno sumia no arredondamento.")
         ]
     }
 }

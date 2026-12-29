@@ -55,8 +55,27 @@ final class AccountsCenterTests: XCTestCase {
         XCTAssertEqual(AccountsCenter.kind(ofKey: " sk-or-v1-abc "), .openrouter)
         XCTAssertNil(AccountsCenter.kind(ofKey: "sk-abc"), "vários provedores usam este começo")
         XCTAssertTrue(AccountsCenter.looksLikeKey("sk-abc"))
+        XCTAssertEqual(AccountsCenter.kind(ofKey: "LTAI5tExample"), .alibaba)
+        XCTAssertTrue(AccountsCenter.looksLikeKey("https://api.exemplo.com"))
+        XCTAssertEqual(AccountsCenter.kind(ofKey: "https://api.exemplo.com"), .compatible)
+        XCTAssertEqual(AccountsCenter.credential(pasted: "https://a.com", for: .compatible), "https://a.com\n")
+        XCTAssertEqual(AccountsCenter.credential(pasted: "sk-1", for: .compatible), "\nsk-1")
+        XCTAssertEqual(AccountsCenter.credential(pasted: "sk-1", for: .qwen), "sk-1")
         XCTAssertFalse(AccountsCenter.looksLikeKey("OpenRouter"))
         XCTAssertFalse(AccountsCenter.looksLikeKey("Kimi Code"))
+    }
+
+    func testHalfACredentialIsNotTestedNorSaved() throws {
+        let bench = try bench(), id = bench.center.add(.alibaba)
+        for half in ["LTAI5tExample\n", "\nsegredo"] {
+            bench.center.keys[id] = half
+            XCTAssertFalse(bench.center.hasNewKey(id))
+            bench.center.saveKey(id)
+            XCTAssertFalse(bench.center.isBusy(id))
+            XCTAssertFalse(bench.center.hasSavedKey(id))
+        }
+        bench.center.keys[id] = "LTAI5tExample\nsegredo"
+        XCTAssertTrue(bench.center.hasNewKey(id))
     }
 
     // MARK: - Logins deste Mac

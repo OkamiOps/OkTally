@@ -94,7 +94,7 @@ struct AlertEngine {
 
     func defaultThresholds(for shape: QuotaShape) -> [AlertThreshold] {
         switch shape {
-        case .rollingWindow, .periodicCounter, .estimated:
+        case .rollingWindow, .periodicCounter, .allotment, .estimated:
             return percentThresholds().map { .percentage($0) }
         case .creditBalance:
             return [.lowBalance(lowBalanceLimit())]

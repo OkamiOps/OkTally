@@ -24,7 +24,7 @@ struct AlertDispatcher {
         if let amount = event.currentRemaining, case .lowBalance(let limit) = event.threshold {
             return writer.lowBalance(event.providerId, name: name, window: event.windowLabel, amount: amount, currency: event.currency ?? "USD", limit: limit)
         }
-        return writer.low(event.providerId, name: name, window: event.windowLabel, left: max(0, Int((100 - (event.currentPercent ?? 100)).rounded())),
+        return writer.low(event.providerId, name: name, window: event.windowLabel, left: max(0, (100 - (event.currentPercent ?? 100)).wholeLeft),
                           renewsAt: event.resetAt, isEstimated: event.isEstimated)
     }
 }

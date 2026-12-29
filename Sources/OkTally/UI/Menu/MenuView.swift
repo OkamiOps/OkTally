@@ -262,7 +262,7 @@ struct MenuHero: View {
     @ViewBuilder
     private var number: some View {
         if let quota {
-            let point = quota.course.at(time), left = Int(point.left.rounded())
+            let point = quota.course.at(time), left = point.left.wholeLeft
             let alarmed = lane.isReliable && (left == 0 || quota.course.lasts(from: time)?.runsOut == true)
             HStack(alignment: .firstTextBaseline, spacing: zoom(2)) {
                 Text(verbatim: (quota.isEstimated ? "~" : "") + "\(left)").okNumber(64).foregroundStyle(alarmed ? ok.bad : ok.ink)
@@ -338,7 +338,7 @@ struct QuotaTabs: View {
             }, selection: selected.label, pick: pick)
             if !rest.isEmpty {
                 Menu {
-                    ForEach(rest) { quota in Button("\(quota.title): \(Int(quota.course.left.rounded()))%") { pick(quota.label) } }
+                    ForEach(rest) { quota in Button("\(quota.title): \(quota.course.left.wholeLeft)%") { pick(quota.label) } }
                 } label: {
                     Text(verbatim: "+\(rest.count)").font(OkFont.text(12, 550))
                 }
@@ -352,7 +352,7 @@ struct QuotaTabs: View {
 
     private func title(_ quota: Quota) -> String {
         let name = quota.title(among: lane.quotas)
-        return quota.label == selected.label ? name : "\(name): \(Int(quota.course.left.rounded()))%"
+        return quota.label == selected.label ? name : "\(name): \(quota.course.left.wholeLeft)%"
     }
 }
 
@@ -439,7 +439,7 @@ struct MenuColumn: View {
     private var number: String {
         if case .signedOut = lane.state { return "?" }
         guard let quota = lane.main else { return lane.balance == nil ? "…" : "$" }
-        return "\(Int(quota.course.at(time).left.rounded()))"
+        return "\(quota.course.at(time).left.wholeLeft)"
     }
 
     private var reading: GaugeReading {

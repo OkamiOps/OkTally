@@ -3,10 +3,11 @@ import SwiftUI
 /// Os logos dos provedores, num quadro de 24×24.
 ///
 /// Vêm do pacote `@lobehub/icons-static-svg` 1.107.0 (MIT, github.com/lobehub/lobe-icons); do
-/// MiMo, só o "MI" do letreiro. O do Higgsfield não está no pacote: é um "H" desenhado aqui. As marcas são de seus donos e aparecem aqui para dizer de quem é
+/// MiMo, só o "MI" do letreiro. O do Higgsfield não está no pacote: é um "H" desenhado aqui. O da
+/// Alibaba Cloud é do Simple Icons (CC0), e a API compatível, que não tem marca, é um par de colchetes. As marcas são de seus donos e aparecem aqui para dizer de quem é
 /// cada conta.
 enum ProviderMark: String, CaseIterable {
-    case claude, codex, cursor, grokbot, supergrok, kiro, antigravity, devin, copilot, minimax, mimo, opencode, openrouter, deepseek, moonshot, kimi, qwen, mistral, zai, meta, elevenlabs, higgsfield
+    case claude, codex, cursor, grokbot, supergrok, kiro, antigravity, devin, copilot, minimax, mimo, opencode, openrouter, deepseek, moonshot, kimi, qwen, mistral, zai, meta, elevenlabs, higgsfield, alibaba, compatible
     /// Quem estiver pior, seja qual for.
     case attention
 
@@ -34,6 +35,8 @@ enum ProviderMark: String, CaseIterable {
         case .metaAPI: self = .meta
         case .elevenlabs: self = .elevenlabs
         case .higgsfield: self = .higgsfield
+        case .alibaba: self = .alibaba
+        case .compatible: self = .compatible
         }
     }
 
@@ -68,6 +71,8 @@ enum ProviderMark: String, CaseIterable {
         case .meta: return "M6.897 4c1.915 0 3.516.932 5.43 3.376l.282-.373c.19-.246.383-.484.58-.71l.313-.35C14.588 4.788 15.792 4 17.225 4c1.273 0 2.469.557 3.491 1.516l.218.213c1.73 1.765 2.917 4.71 3.053 8.026l.011.392.002.25c0 1.501-.28 2.759-.818 3.7l-.14.23-.108.153c-.301.42-.664.758-1.086 1.009l-.265.142-.087.04a3.493 3.493 0 01-.302.118 4.117 4.117 0 01-1.33.208c-.524 0-.996-.067-1.438-.215-.614-.204-1.163-.56-1.726-1.116l-.227-.235c-.753-.812-1.534-1.976-2.493-3.586l-1.43-2.41-.544-.895-1.766 3.13-.343.592C7.597 19.156 6.227 20 4.356 20c-1.21 0-2.205-.42-2.936-1.182l-.168-.184c-.484-.573-.837-1.311-1.043-2.189l-.067-.32a8.69 8.69 0 01-.136-1.288L0 14.468c.002-.745.06-1.49.174-2.23l.1-.573c.298-1.53.828-2.958 1.536-4.157l.209-.34c1.177-1.83 2.789-3.053 4.615-3.16L6.897 4zm-.033 2.615l-.201.01c-.83.083-1.606.673-2.252 1.577l-.138.199-.01.018c-.67 1.017-1.185 2.378-1.456 3.845l-.004.022a12.591 12.591 0 00-.207 2.254l.002.188c.004.18.017.36.04.54l.043.291c.092.503.257.908.486 1.208l.117.137c.303.323.698.492 1.17.492 1.1 0 1.796-.676 3.696-3.641l2.175-3.4.454-.701-.139-.198C9.11 7.3 8.084 6.616 6.864 6.616zm10.196-.552l-.176.007c-.635.048-1.223.359-1.82.933l-.196.198c-.439.462-.887 1.064-1.367 1.807l.266.398c.18.274.362.56.55.858l.293.475 1.396 2.335.695 1.114c.583.926 1.03 1.6 1.408 2.082l.213.262c.282.326.529.54.777.673l.102.05c.227.1.457.138.718.138.176.002.35-.023.518-.073.338-.104.61-.32.813-.637l.095-.163.077-.162c.194-.459.29-1.06.29-1.785l-.006-.449c-.08-2.871-.938-5.372-2.2-6.798l-.176-.189c-.67-.683-1.444-1.074-2.27-1.074z"
         case .elevenlabs: return "M5 0h5v24H5V0zM14 0h5v24h-5V0z"
         case .higgsfield: return "M3 2h5v7.5h8V2h5v20h-5v-7.5H8V22H3V2z"
+        case .alibaba: return "M3.996 4.517h5.291L8.01 6.324 4.153 7.506a1.668 1.668 0 0 0-1.165 1.601v5.786a1.668 1.668 0 0 0 1.165 1.6l3.857 1.183 1.277 1.807H3.996A3.996 3.996 0 0 1 0 15.487V8.513a3.996 3.996 0 0 1 3.996-3.996m16.008 0h-5.291l1.277 1.807 3.857 1.182c.715.227 1.17.889 1.165 1.601v5.786a1.668 1.668 0 0 1-1.165 1.6l-3.857 1.183-1.277 1.807h5.291A3.996 3.996 0 0 0 24 15.487V8.513a3.996 3.996 0 0 0-3.996-3.996m-4.007 8.345H8.002v-1.804h7.995Z"
+        case .compatible: return "M3 3h6v2.6H5.6v12.8H9V21H3V3zM15 3h6v18h-6v-2.6h3.4V5.6H15V3zM9.2 10.2h5.6v3.6H9.2v-3.6z"
         case .attention: return "M12 1.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zM10.7 6.2h2.6l-.4 8h-1.8zM12 15.6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"
         }
     }

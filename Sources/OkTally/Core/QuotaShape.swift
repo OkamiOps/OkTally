@@ -11,6 +11,9 @@ enum QuotaShape: Equatable {
     case periodicCounter(used: Double, limit: Double, resetAt: Date)
     case creditBalance(remaining: Decimal, currency: String)
     case meteredOnly(costAccrued: Decimal)
+    /// Um tanto dado uma vez só (cupom, bônus): gasta-se até acabar, e não renova. O vencimento não
+    /// entra em `resetAt`, que promete a volta aos 100%.
+    case allotment(used: Double, limit: Double, expiresAt: Date?)
     case estimated(used: Double, limit: Double?, basis: EstimationBasis, resetAt: Date?)
 
     var usedPercent: Double? {
@@ -19,6 +22,9 @@ enum QuotaShape: Equatable {
             guard limit > 0 else { return nil }
             return min(used / limit, 1.0) * 100
         case .periodicCounter(let used, let limit, _):
+            guard limit > 0 else { return nil }
+            return min(used / limit, 1.0) * 100
+        case .allotment(let used, let limit, _):
             guard limit > 0 else { return nil }
             return min(used / limit, 1.0) * 100
         case .estimated(let used, let limit, _, _):
@@ -34,7 +40,7 @@ enum QuotaShape: Equatable {
         case .rollingWindow(_, _, _, let resetAt): return resetAt
         case .periodicCounter(_, _, let resetAt): return resetAt
         case .estimated(_, _, _, let resetAt): return resetAt
-        case .creditBalance, .meteredOnly: return nil
+        case .creditBalance, .meteredOnly, .allotment: return nil
         }
     }
 
@@ -46,11 +52,11 @@ enum QuotaShape: Equatable {
 
 extension QuotaShape: Codable {
     private enum Kind: String, Codable {
-        case rollingWindow, periodicCounter, creditBalance, meteredOnly, estimated
+        case rollingWindow, periodicCounter, creditBalance, meteredOnly, allotment, estimated
     }
 
     private enum CodingKeys: String, CodingKey {
-        case kind, used, limit, windowStart, resetAt, remaining, currency, costAccrued, basis
+        case kind, used, limit, windowStart, resetAt, remaining, currency, costAccrued, basis, expiresAt
     }
 
     init(from decoder: Decoder) throws {
@@ -77,6 +83,12 @@ extension QuotaShape: Codable {
             )
         case .meteredOnly:
             self = .meteredOnly(costAccrued: try container.decode(Decimal.self, forKey: .costAccrued))
+        case .allotment:
+            self = .allotment(
+                used: try container.decode(Double.self, forKey: .used),
+                limit: try container.decode(Double.self, forKey: .limit),
+                expiresAt: try container.decodeIfPresent(Date.self, forKey: .expiresAt)
+            )
         case .estimated:
             self = .estimated(
                 used: try container.decode(Double.self, forKey: .used),
@@ -108,6 +120,11 @@ extension QuotaShape: Codable {
         case .meteredOnly(let costAccrued):
             try container.encode(Kind.meteredOnly, forKey: .kind)
             try container.encode(costAccrued, forKey: .costAccrued)
+        case .allotment(let used, let limit, let expiresAt):
+            try container.encode(Kind.allotment, forKey: .kind)
+            try container.encode(used, forKey: .used)
+            try container.encode(limit, forKey: .limit)
+            try container.encodeIfPresent(expiresAt, forKey: .expiresAt)
         case .estimated(let used, let limit, let basis, let resetAt):
             try container.encode(Kind.estimated, forKey: .kind)
             try container.encode(used, forKey: .used)

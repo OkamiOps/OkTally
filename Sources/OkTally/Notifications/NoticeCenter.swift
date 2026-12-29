@@ -26,6 +26,6 @@ extension AppModel {
         guard let lane = lanes(now: now).first(where: { $0.id == notice.accountId }) else { return nil }
         let quota = notice.kind == .signedOut || notice.kind == .balance ? nil : lane.quota(notice.window) ?? lane.main
         return IslandNews(accountId: lane.id, mark: lane.mark, text: notice.short, isAlarm: notice.isAlarm,
-                          reading: quota.map { GaugeReading($0.course.at(0)) }, left: quota.map { Int($0.course.left.rounded()) })
+                          reading: quota.map { GaugeReading($0.course.at(0)) }, left: quota.map { $0.course.left.wholeLeft })
     }
 }

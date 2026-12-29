@@ -86,7 +86,7 @@ struct HorizonScreen: View {
                     Text(status.text).font(OkFont.text(12.5)).foregroundStyle(status.isAlarm ? ok.bad : ok.ink2).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Text(verbatim: lane.isReliable || quota?.isAssumed == true ? "\(Int((course?.at(time).left ?? 0).rounded()))" : "?")
+                Text(verbatim: lane.isReliable || quota?.isAssumed == true ? "\((course?.at(time).left ?? 0).wholeLeft)" : "?")
                     .okNumber(23).foregroundStyle(empty ? ok.bad : ok.ink)
             }
             .padding(.leading, zoom(4))
@@ -301,7 +301,7 @@ struct HorizonPanel: View {
             }
         }
         for other in lane.quotas where other.label != quota?.label {
-            let left = "\(Int(other.course.left.rounded()))%"
+            let left = "\(other.course.left.wholeLeft)%"
             let renews = other.course.reset.map { LF("renova %@", moment.brief(moment.date($0))) }
             add(other.span == .session && lane.quotas.filter { $0.span == .session }.count == 1 ? L("Sessão de 5 h") : other.title(among: lane.quotas),
                 [left, renews].compactMap { $0 }.joined(separator: ", "), lane.isReliable && (other.course.left < 20 || other.course.endsAt != nil))

@@ -99,6 +99,8 @@ final class DesignShots: XCTestCase {
     func testAccounts() async throws {
         try await shootWindow("contas", .accounts, CGSize(width: 1440, height: 900)) { $1.account = "codex#aaaaaa" }
         try await shootWindow("contas-adicionar", .accounts, CGSize(width: 1440, height: 950)) { $1.isAdding = true }
+        try await shootWindow("contas-alibaba", .accounts, CGSize(width: 1240, height: 840)) { $1.add(.alibaba) }
+        try await shootWindow("contas-api", .accounts, CGSize(width: 1240, height: 840)) { $1.add(.compatible) }
         try await shootWindow("contas-claro", .accounts, CGSize(width: 980, height: 620), dark: false, broken: ["devin"]) { $1.account = "claude" }
         try await shootWindow("contas-caiu", .accounts, CGSize(width: 1240, height: 840), broken: ["kiro"])
     }

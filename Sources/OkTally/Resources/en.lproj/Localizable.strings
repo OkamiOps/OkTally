@@ -564,8 +564,9 @@
 "sem previsão ainda" = "no forecast yet";
 
 /* Core/Updates/WhatsNew.swift */
-"Higgsfield: créditos do mês e quando renovam. Entre em Contas → Adicionar conta." = "Higgsfield: monthly credits and when they renew. Sign in from Accounts → Add account.";
-"ElevenLabs: créditos do plano e quando renovam, com uma chave de API." = "ElevenLabs: plan credits and when they renew, with an API key.";
+"Alibaba Cloud: quanto resta dos cupons de crédito. Entre em Contas → Adicionar conta." = "Alibaba Cloud: what is left of your credit coupons. See Accounts → Add account.";
+"API compatível: ligue um serviço no padrão da OpenAI ou da Anthropic." = "Compatible API: connect any OpenAI- or Anthropic-compatible service.";
+"100% agora é só quando nada foi gasto. No Kiro, um uso pequeno sumia no arredondamento." = "100% now means nothing was used. Small usage on Kiro used to vanish in the rounding.";
 
 /* Core/UsageWords.swift */
 "na semana de %@" = "in the week of %@";
@@ -757,3 +758,16 @@
 "O login usa o servidor MCP oficial do Higgsfield e só lê o saldo e o extrato — nenhum crédito é gasto. O total do ciclo e a renovação vêm da última recarga do plano." = "Sign-in uses Higgsfield's official MCP server and only reads the balance and the transaction history — no credits are spent. The cycle total and renewal come from the latest plan refill.";
 "A chave de %@ não tem a permissão %@ — libere no portal do provedor." = "The %@ key lacks the %@ permission — allow it in the provider portal.";
 "Créditos" = "Credits";
+
+/* Alibaba Cloud, API compatível */
+"API compatível" = "Compatible API";
+"Conexão validada. Não há cupom de crédito válido nesta conta." = "Connection verified. This account has no valid credit coupon.";
+"O cupom vence em %@." = "The coupon expires on %@.";
+"O primeiro cupom vence em %@." = "The first coupon expires on %@.";
+"Conexão validada em %@, no protocolo da %@. O serviço não informa gasto nem limite por esta chave." = "Connection to %@ verified, using the %@ protocol. The service does not report spending or a limit for this key.";
+"Endereço inválido. Use a base da API com https://, como https://api.exemplo.com/v1." = "Invalid address. Use the API base URL with https://, like https://api.example.com/v1.";
+"Acompanha os cupons de crédito da conta Alibaba Cloud internacional. Crie um usuário RAM só com a permissão bss:DescribeCoupons e use o AccessKey dele; a chave do Model Studio (sk-) não lê cupons." = "Tracks the credit coupons of an international Alibaba Cloud account. Create a RAM user with only the bss:DescribeCoupons permission and use its AccessKey; a Model Studio key (sk-) cannot read coupons.";
+"Aceita qualquer endereço compatível com a OpenAI ou a Anthropic; o OkTally descobre qual é. Gasto e limite aparecem quando o serviço os informa, como o LiteLLM e o New API; nos outros, só a conexão é validada." = "Accepts any OpenAI- or Anthropic-compatible address; OkTally finds out which one it is. Spending and limit appear when the service reports them, as LiteLLM and New API do; for the others, only the connection is verified.";
+"Isso é o endereço de uma API." = "This is an API address.";
+"Falta a outra parte da credencial. Vou testar antes de guardar." = "The other half of the credential is missing. I will test it before saving.";
+"Continuar" = "Continue";

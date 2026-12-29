@@ -127,14 +127,30 @@ struct KeyEntry: View {
     let kind: AccountKind
     var focuses = false
 
+    private func part(_ key: Binding<String>, _ side: WritableKeyPath<TwoPartKey, String>) -> Binding<String> {
+        Binding(get: { TwoPartKey(stored: key.wrappedValue)[keyPath: side] }, set: { text in
+            var whole = TwoPartKey(stored: key.wrappedValue)
+            whole[keyPath: side] = text.replacingOccurrences(of: "\n", with: "")
+            key.wrappedValue = whole == TwoPartKey(first: "", second: "") ? "" : whole.stored
+        })
+    }
+
     @Environment(\.ok) private var ok
     @Environment(\.zoom) private var zoom
 
     var body: some View {
         let key = Binding(get: { center.keys[id] ?? "" }, set: { center.keys[id] = $0 }), isBusy = center.isBusy(id), isSaved = center.hasSavedKey(id)
         VStack(alignment: .leading, spacing: zoom(10)) {
-            OkField(placeholder: ProviderConnectionInfo.placeholder(for: kind), text: key, isSecure: true, focusesOnAppear: focuses)
-                .onSubmit { center.saveKey(id) }
+            if kind.usesTwoPartKey {
+                let hints = ProviderConnectionInfo.placeholders(for: kind)
+                OkField(placeholder: hints.first, text: part(key, \.first), focusesOnAppear: focuses)
+                    .onSubmit { center.saveKey(id) }
+                OkField(placeholder: hints.second, text: part(key, \.second), isSecure: true)
+                    .onSubmit { center.saveKey(id) }
+            } else {
+                OkField(placeholder: ProviderConnectionInfo.placeholder(for: kind), text: key, isSecure: true, focusesOnAppear: focuses)
+                    .onSubmit { center.saveKey(id) }
+            }
             if kind == .minimax {
                 HStack {
                     Text(L("Conta da China (minimaxi.com)")).font(OkFont.text(13)).foregroundStyle(ok.ink2)

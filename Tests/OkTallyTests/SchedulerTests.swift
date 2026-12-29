@@ -24,31 +24,35 @@ final class FakeUsageProvider: UsageProvider {
     }
 }
 
+/// Os loops de contas diferentes gravam ao mesmo tempo, como no app; o SQLite tem a fila dele, e
+/// aqui quem protege é a trava.
 final class FakeStorage: StorageManaging {
+    private let lock = NSLock()
     private var byProvider: [String: [ProviderSnapshot]] = [:]
-    private(set) var saveCount = 0
+    private var saves = 0
+    var saveCount: Int { lock.withLock { saves } }
 
     func save(_ snapshot: ProviderSnapshot) throws {
-        saveCount += 1
-        byProvider[snapshot.providerId, default: []].append(snapshot)
+        lock.withLock {
+            saves += 1
+            byProvider[snapshot.providerId, default: []].append(snapshot)
+        }
     }
 
     func latestSnapshot(providerId: String) throws -> ProviderSnapshot? {
-        byProvider[providerId]?.last
+        lock.withLock { byProvider[providerId]?.last }
     }
 
     func snapshots(providerId: String, since: Date) throws -> [ProviderSnapshot] {
-        (byProvider[providerId] ?? []).filter { $0.fetchedAt >= since }
+        lock.withLock { byProvider[providerId] ?? [] }.filter { $0.fetchedAt >= since }
     }
 
     func deleteSnapshots(providerId: String) throws {
-        byProvider[providerId] = nil
+        lock.withLock { byProvider[providerId] = nil }
     }
 
     func prune(olderThan cutoff: Date) throws {
-        for (key, value) in byProvider {
-            byProvider[key] = value.filter { $0.fetchedAt >= cutoff }
-        }
+        lock.withLock { byProvider = byProvider.mapValues { $0.filter { $0.fetchedAt >= cutoff } } }
     }
 }
 

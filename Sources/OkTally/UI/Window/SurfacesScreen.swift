@@ -197,7 +197,7 @@ private struct SurfaceTile: View {
             if let quota, lane.isReliable || quota.isAssumed {
                 HStack(spacing: zoom(9)) {
                     GaugeBar(reading: GaugeReading(quota.course.at(0)), tone: tone, height: 5)
-                    Text((short == nil ? "" : quota.title(among: lane.quotas) + ": ") + "\(Int(quota.course.left.rounded()))%").font(OkFont.text(12.5, 560)).fixedSize()
+                    Text((short == nil ? "" : quota.title(among: lane.quotas) + ": ") + "\(quota.course.left.wholeLeft)%").font(OkFont.text(12.5, 560)).fixedSize()
                 }
                 .foregroundStyle(ok.ink2)
             } else {

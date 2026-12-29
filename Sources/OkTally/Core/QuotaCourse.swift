@@ -82,3 +82,14 @@ struct QuotaCourse: Equatable {
         return (reset + cycle * (floor((hours - reset) / cycle) + 1), false)
     }
 }
+
+extension Double {
+    /// O que resta, em por cento inteiros. 100 e 0 só quando é verdade: com 10 de 10.000 créditos
+    /// gastos ainda restam 99,9%, e "100%" pareceria uma leitura que não andou.
+    var wholeLeft: Int {
+        let whole = Int(rounded())
+        if whole == 100, self < 100 { return 99 }
+        if whole == 0, self > 0 { return 1 }
+        return whole
+    }
+}

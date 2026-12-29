@@ -125,10 +125,10 @@ struct AddAccountPanel: View {
 
     private func recognized(_ kind: AccountKind) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(LF("Essa chave é do %@.", kind.shortName)).okTitle(16)
-            Text(L("Vou testar antes de guardar. Ela fica só no Keychain deste Mac.")).font(OkFont.text(13)).foregroundStyle(ok.ink2)
+            Text(kind == .compatible ? L("Isso é o endereço de uma API.") : LF("Essa chave é do %@.", kind.shortName)).okTitle(16)
+            Text(kind.usesTwoPartKey ? L("Falta a outra parte da credencial. Vou testar antes de guardar.") : L("Vou testar antes de guardar. Ela fica só no Keychain deste Mac.")).font(OkFont.text(13)).foregroundStyle(ok.ink2)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, zoom(5))
-            OkButton(title: L("Testar e ligar"), solid: true) { connectKey(kind) }.padding(.top, zoom(13))
+            OkButton(title: kind.usesTwoPartKey ? L("Continuar") : L("Testar e ligar"), solid: true) { connectKey(kind) }.padding(.top, zoom(13))
         }
         .padding(.horizontal, zoom(16))
         .padding(.vertical, zoom(15))
@@ -146,7 +146,7 @@ struct AddAccountPanel: View {
 
     private func connectKey(_ kind: AccountKind) {
         let id = center.add(kind)
-        center.keys[id] = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        center.keys[id] = AccountsCenter.credential(pasted: query.trimmingCharacters(in: .whitespacesAndNewlines), for: kind)
         // A chave já está no campo dela, que é escondido.
         query = ""
         chosen = id

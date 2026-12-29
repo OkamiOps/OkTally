@@ -60,6 +60,10 @@ struct ProviderFactory {
             raw = [DeepSeekUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
         case .elevenlabs:
             raw = [ElevenLabsUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
+        case .alibaba:
+            raw = [AlibabaCloudUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
+        case .compatible:
+            raw = [CompatibleAPIUsageProvider(instanceId: id, apiKeyProvider: { preferences.apiKey(instanceId: id) })]
         case .higgsfield:
             raw = [HiggsfieldUsageProvider(instanceId: id, oauthManager: deps.oauthManager, tokenStore: deps.tokenStore)]
         case .metaAPI:

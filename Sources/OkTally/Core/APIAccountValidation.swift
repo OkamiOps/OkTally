@@ -14,6 +14,8 @@ enum APIAccountValidation {
         case .mistralAPI: return CatalogConnectionProvider(instanceId: instanceId, service: .mistral, apiKeyProvider: { key }, session: session)
         case .qwen: return QwenUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
         case .elevenlabs: return ElevenLabsUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
+        case .alibaba: return AlibabaCloudUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
+        case .compatible: return CompatibleAPIUsageProvider(instanceId: instanceId, apiKeyProvider: { key }, session: session)
         default: return nil
         }
     }

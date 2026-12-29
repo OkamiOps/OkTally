@@ -96,7 +96,7 @@ struct QuotaChart: View {
         Canvas { context, size in draw(&context, size) }
             .accessibilityElement()
             .accessibilityLabel(quota.title)
-            .accessibilityValue(LF("Restam %d%%", Int(quota.course.at(time).left.rounded())))
+            .accessibilityValue(LF("Restam %d%%", quota.course.at(time).left.wholeLeft))
     }
 
     private var course: QuotaCourse { quota.course }
@@ -219,7 +219,7 @@ struct QuotaChart: View {
             if height >= zoom(18), left + box.width + zoom(8) < right {
                 context.draw(stay, at: CGPoint(x: left, y: plot.maxY - height / 2), anchor: .leading)
             }
-            let spent = Int(course.left.rounded()) - Int(keep.rounded())
+            let spent = course.left.wholeLeft - Int(keep.rounded())
             let use = context.resolve(text(LF("vai usar %d%%", spent), 12, 400, ok.ink2)), useBox = use.measure(in: plot.size)
             // Só entra se couber entre a linha do que sobra e o tracejado.
             let farther = domain.hours(at: (left + useBox.width + zoom(4)) / plot.width)

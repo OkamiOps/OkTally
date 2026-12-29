@@ -217,6 +217,8 @@ extension AccountKind {
         case .mimo: return "MiMo"
         case .elevenlabs: return "ElevenLabs"
         case .higgsfield: return "Higgsfield"
+        case .alibaba: return "Alibaba Cloud"
+        case .compatible: return L("API compatível")
         }
     }
 }

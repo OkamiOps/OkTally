@@ -32,10 +32,16 @@ struct AccountEmailResolver {
         case .kimi:
             guard let token = tokenStore.load(providerId: account.id) else { return AccountIdentity() }
             return AccountIdentity(email: token.extra["email"], identityKey: token.extra["userId"], autoLabel: token.extra["nickname"])
-        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
+        case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs, .alibaba, .compatible:
             // Contas de chave não têm e-mail: a identidade é a impressão digital da chave.
             guard let key = apiKey(account.id), !key.isEmpty else { return AccountIdentity() }
-            let label = account.kind == .openrouter ? await openRouterKeyLabel(key) : nil
+            let label: String?
+            switch account.kind {
+            case .openrouter: label = await openRouterKeyLabel(key)
+            // O endereço é o que distingue uma API compatível da outra.
+            case .compatible: label = URL(string: TwoPartKey(stored: key).first)?.host()
+            default: label = nil
+            }
             return AccountIdentity(identityKey: AccountDedup.fingerprint(apiKey: key), autoLabel: label)
         default:
             let email = await resolveEmail(account)
@@ -80,7 +86,7 @@ struct AccountEmailResolver {
             } else {
                 email = nil
             }
-        case .grokbot, .copilot, .devin, .mimo, .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
+        case .grokbot, .copilot, .devin, .mimo, .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs, .alibaba, .compatible:
             email = nil
         }
         return email

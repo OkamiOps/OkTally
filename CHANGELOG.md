@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.16.0-beta] — 2026-12-29
+
+### Added
+
+- **Alibaba Cloud**: what is left of the account's credit coupons and when they expire, read
+  from the billing API with a RAM AccessKey that only needs `bss:DescribeCoupons`.
+  International accounts only.
+- **Compatible API**: any OpenAI- or Anthropic-compatible service, by base URL and key. The
+  protocol is detected without generating text. Spending and limit appear when the gateway
+  reports them to the key (LiteLLM, One API / New API); otherwise only access is verified.
+
+### Fixed
+
+- "100% left" now means nothing was used, and "0%" that nothing is left. Kiro at 10.59 of
+  10,000 credits used to round up to 100%, as if the reading had not moved.
+
 ## [0.15.0-beta] — 2026-12-28
 
 ### Added

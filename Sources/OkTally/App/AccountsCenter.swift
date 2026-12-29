@@ -111,7 +111,7 @@ final class AccountsCenter: ObservableObject {
             case .claude, .codex, .supergrok, .cursor, .antigravity, .kiro, .kimi, .higgsfield: if services.tokens.load(providerId: id) != nil { found.insert(id) }
             case .mimo: if services.mimo.isLoggedIn { found.insert(id) }
             case .grokbot: break
-            case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs:
+            case .openrouter, .minimax, .opencode, .deepseek, .metaAPI, .kimiAPI, .zai, .zaiAPI, .mistral, .mistralAPI, .qwen, .elevenlabs, .alibaba, .compatible:
                 let key = services.preferences.apiKey(instanceId: id) ?? ""
                 if keys[id] == nil { keys[id] = key }
                 if !key.isEmpty { found.insert(id) }
@@ -153,6 +153,7 @@ final class AccountsCenter: ObservableObject {
     /// O que está no campo é diferente do que está guardado?
     func hasNewKey(_ id: String) -> Bool {
         let typed = (keys[id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if AccountID.kind(of: id)?.usesTwoPartKey == true, TwoPartKey(stored: keys[id] ?? "").complete == nil { return false }
         return !typed.isEmpty && typed != (services.preferences.apiKey(instanceId: id) ?? "")
     }
     /// Uma leitura prova que a chave vale; nem todo provedor deixa.
@@ -178,7 +179,7 @@ final class AccountsCenter: ObservableObject {
     static let importKinds: [AccountKind] = [.kiro]
     /// Aparecem quando o app ou o CLI deles está logado.
     static let automaticKinds: [AccountKind] = [.devin, .copilot]
-    static let keyKinds: [AccountKind] = [.openrouter, .minimax, .deepseek, .kimiAPI, .zai, .zaiAPI, .qwen, .mistralAPI, .mistral, .metaAPI, .elevenlabs, .opencode]
+    static let keyKinds: [AccountKind] = [.openrouter, .minimax, .deepseek, .kimiAPI, .zai, .zaiAPI, .qwen, .mistralAPI, .mistral, .metaAPI, .elevenlabs, .alibaba, .opencode, .compatible]
 
     /// Começa a ligar uma conta deste tipo e devolve o id dela. Se já existe uma vazia, é ela. A que
     /// lê o Cursor ou o Antigravity deste Mac não serve: um login feito aqui não chegaria nela.
@@ -207,13 +208,24 @@ final class AccountsCenter: ObservableObject {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         if key.hasPrefix("sk-or-") { return .openrouter }
         if key.hasPrefix("sk-sp-") || key.hasPrefix("sk-ws-") { return .qwen }
+        if key.hasPrefix("LTAI") { return .alibaba }
+        if isAddress(key) { return .compatible }
         return nil
+    }
+
+    private static func isAddress(_ text: String) -> Bool { text.hasPrefix("https://") || text.hasPrefix("http://") }
+
+    /// O que foi colado vira a parte da credencial que ele parece ser.
+    static func credential(pasted text: String, for kind: AccountKind) -> String {
+        guard kind.usesTwoPartKey else { return text }
+        let isFirst = kind == .compatible ? isAddress(text) : text.hasPrefix("LTAI")
+        return TwoPartKey(first: isFirst ? text : "", second: isFirst ? "" : text).stored
     }
 
     /// Parece uma chave, e não o nome de um provedor.
     static func looksLikeKey(_ text: String) -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !text.contains(" ") && (text.hasPrefix("sk-") || (text.count >= 24 && text.contains(where: \.isNumber)))
+        return !text.contains(" ") && (text.hasPrefix("sk-") || isAddress(text) || (text.count >= 24 && text.contains(where: \.isNumber)))
     }
 
     /// Só existe uma: as contas novas deste tipo não fazem sentido.
@@ -447,6 +459,11 @@ final class AccountsCenter: ObservableObject {
     /// Testa a chave antes de guardar, quando o provedor deixa; senão, só guarda.
     func saveKey(_ id: String) {
         guard !busy.contains(id), enrollment.acceptsCredential(for: id), let kind = AccountID.kind(of: id) else { return }
+        // Com uma parte só não há o que testar: o campo que falta continua à vista.
+        if kind.usesTwoPartKey, !(keys[id] ?? "").isEmpty {
+            guard let whole = TwoPartKey(stored: keys[id] ?? "").complete else { return }
+            keys[id] = whole.stored
+        }
         let saved = services.preferences.apiKey(instanceId: id) ?? ""
         guard case .commit(let key, _) = PreferencesFieldCommit.secret(raw: keys[id] ?? "", saved: saved) else {
             keys[id] = saved
