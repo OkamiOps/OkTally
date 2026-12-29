@@ -32,6 +32,10 @@ final class UpdateController: ObservableObject {
     /// gesto só, e o app não pode reiniciar no meio dele.
     private static let quietBeatsNeeded = 2
 
+    /// De quanto em quanto tempo o app procura versão nova. O relógio do `Task.sleep` conta o
+    /// Mac dormindo: ao acordar, a busca atrasada sai na hora.
+    static let checkInterval: Duration = .seconds(600)
+
     @Published private(set) var phase: Phase = .idle
     /// A versão recém-instalada, até alguém ler o aviso.
     @Published private(set) var justUpdatedTo: String?
@@ -58,6 +62,7 @@ final class UpdateController: ObservableObject {
     private let now: () -> Date
     private var quietBeats = 0
     private var watch: Task<Void, Never>?
+    private var search: Task<Void, Never>?
     /// Alguém clicou em "Verificar agora" e está olhando para a resposta.
     private var isAnswering = false
     /// Alguém clicou em atualizar antes do download: instala assim que ficar pronta.
@@ -82,6 +87,21 @@ final class UpdateController: ObservableObject {
 
         engine.installsAutomatically = automatic
         engine.start()
+        search?.cancel()
+        search = Task { [weak self] in
+            while !Task.isCancelled {
+                self?.checkInBackground()
+                try? await Task.sleep(for: Self.checkInterval)
+            }
+        }
+    }
+
+    /// A busca que ninguém pediu: não mexe na tela e não atropela o que já está em andamento.
+    func checkInBackground() {
+        switch phase {
+        case .idle, .failed, .available: engine.checkInBackground()
+        case .checking, .downloading, .ready, .installing: break
+        }
     }
 
     func checkNow() {

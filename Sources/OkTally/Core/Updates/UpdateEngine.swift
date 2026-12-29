@@ -47,6 +47,8 @@ protocol UpdateEngine: AnyObject {
     var installsAutomatically: Bool { get set }
     func start()
     func check()
+    /// A mesma busca, sem ninguém esperando a resposta.
+    func checkInBackground()
     /// Baixa a versão anunciada em `.found`.
     func download()
     /// Troca o app pela versão anunciada em `.ready` e o reabre.

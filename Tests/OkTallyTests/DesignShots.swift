@@ -139,6 +139,7 @@ final class DesignShots: XCTestCase {
             var installsAutomatically = true
             func start() { onEvent?(.upToDate) }
             func check() {}
+            func checkInBackground() {}
             func download() {}
             func install() {}
         }

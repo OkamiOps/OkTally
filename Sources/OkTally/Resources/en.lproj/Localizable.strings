@@ -771,3 +771,7 @@
 "Isso é o endereço de uma API." = "This is an API address.";
 "Falta a outra parte da credencial. Vou testar antes de guardar." = "The other half of the credential is missing. I will test it before saving.";
 "Continuar" = "Continue";
+"%@ bloqueou esta rede: a Network ACL da chave não libera o seu IP. Desative-a ou libere o IP no portal." = "%@ blocked this network: the key's Network ACL does not allow your IP. Disable it or allow the IP in the portal.";
+"%@ recusou a leitura: %@." = "%@ refused the reading: %@.";
+"O OkTally procura versão nova ao abrir e a cada 10 minutos, sem você clicar." = "OkTally looks for a new version when it opens and every 10 minutes, no click needed.";
+"Alibaba Cloud: o erro agora diz o motivo, como a chave presa a outra rede." = "Alibaba Cloud: errors now give the reason, such as a key tied to another network.";

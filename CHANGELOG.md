@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.16.1-beta] — 2026-12-29
+
+### Changed
+
+- OkTally looks for updates when it opens and every 10 minutes, instead of once an hour. It
+  still downloads in the background and restarts when none of its windows are open.
+
+### Fixed
+
+- **Alibaba Cloud**: an AccessKey blocked by its Network ACL now says so, and any other
+  refusal shows Alibaba's own error code instead of just "code 400".
+- A failed API key test showed its error twice.
+
 ## [0.16.0-beta] — 2026-12-29
 
 ### Added

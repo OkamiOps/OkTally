@@ -23,7 +23,8 @@ struct SignInSteps: View {
             } else if let kind {
                 if kind.usesAPIKey { KeyEntry(center: center, id: id, kind: kind) } else if center.isBusy(id) { waiting } else { start(kind) }
             }
-            if let message, message.isProblem || (!center.isBusy(id) && kind?.usesAPIKey != true) { text(message.text, isProblem: message.isProblem) }
+            // Na chave de API, quem mostra a mensagem é o próprio campo.
+            if kind?.usesAPIKey != true, let message, message.isProblem || !center.isBusy(id) { text(message.text, isProblem: message.isProblem) }
         }
     }
 

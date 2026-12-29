@@ -65,6 +65,20 @@ final class AlibabaCloudUsageProviderTests: XCTestCase {
         XCTAssertThrowsError(try snapshot("oi", status: 502))
     }
 
+    func test_networkPolicyAndUnknownRefusals_sayTheReason() {
+        for body in [#"{"Code":"InvalidAccessKeyId.AccessPolicyDenied"}"#,
+                     #"{"Code":"InvalidParameter","Message":"The specified parameter \"AccessKeyId.AccessPolicyDenied\" is not valid."}"#,
+                     #"{"Code":"X","Message":"code: 400, Specified access key denied due to access policy."}"#] {
+            XCTAssertThrowsError(try snapshot(body, status: 400)) {
+                guard case ProviderAPIError.blockedNetwork = $0 else { return XCTFail("\($0)") }
+            }
+        }
+        // Num erro, `Data` pode vir em qualquer forma.
+        XCTAssertThrowsError(try snapshot(#"{"Code":"NotApplicable","Data":""}"#, status: 400)) {
+            guard case ProviderAPIError.refused(_, "NotApplicable") = $0 else { return XCTFail("\($0)") }
+        }
+    }
+
     func test_allotment_survivesBeingStored() throws {
         for expiry in [now, nil] {
             let shape = QuotaShape.allotment(used: 1, limit: 4, expiresAt: expiry)

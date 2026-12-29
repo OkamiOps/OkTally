@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-990%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-993%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -206,7 +206,7 @@ Para empacotar como um DMG de arrastar-e-soltar: `bash Scripts/make_dmg.sh`.
 
 ## Atualizações
 
-O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e reinicia quando nenhuma janela dele está aberta. Depois, o menu conta o que mudou, e suas contas continuam conectadas. O arquivo e o feed precisam ter a assinatura do OkTally, ou nada é instalado.
+O OkTally procura uma versão nova ao abrir e a cada 10 minutos, baixa em segundo plano e reinicia quando nenhuma janela dele está aberta. Depois, o menu conta o que mudou, e suas contas continuam conectadas. O arquivo e o feed precisam ter a assinatura do OkTally, ou nada é instalado.
 
 **Ajustes → Atualizar sozinho** desliga isso, e **Verificar agora** fica logo abaixo. Desligado, um botão no menu espera o seu clique.
 
@@ -221,7 +221,7 @@ O OkTally procura uma versão nova de hora em hora, baixa em segundo plano e rei
 ## Desenvolvimento
 
 ```bash
-swift test                        # 990 testes unitários
+swift test                        # 993 testes unitários
 bash Scripts/readme_images.sh     # desenha as imagens acima de novo
 ```
 

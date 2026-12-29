@@ -38,6 +38,12 @@ final class AlibabaCloudUsageProvider: UsageProvider {
 
     // MARK: - Resposta
 
+    /// Lida à parte: num erro, o resto do corpo não precisa ter a forma de uma resposta.
+    private struct Refusal: Decodable {
+        let Code: String
+        let Message: String?
+    }
+
     private struct Response: Decodable {
         struct Body: Decodable { let CashCoupon: [Coupon]? }
         struct Coupon: Decodable {
@@ -47,25 +53,29 @@ final class AlibabaCloudUsageProvider: UsageProvider {
             let ExpiryTime: String?
             let Status: String?
         }
-        let Code: String?
         let Success: Bool?
         let Data: Body?
     }
 
     static func snapshot(data: Data, status: Int?, instanceId: String, now: Date = Date()) throws -> ProviderSnapshot {
         let name = "Alibaba Cloud"
-        let response = try? JSONDecoder().decode(Response.self, from: data)
-        if let code = response?.Code, code != "Success" {
+        if let refusal = try? JSONDecoder().decode(Refusal.self, from: data), refusal.Code != "Success" {
+            let code = refusal.Code
+            // A política de rede do AccessKey. O motivo vem no código ou só na mensagem:
+            // https://www.alibabacloud.com/help/en/ram/user-guide/accesskey-network-access-restriction-policy
+            if ["AccessPolicyDenied", "denied due to access policy"].contains(where: "\(code) \(refusal.Message ?? "")".contains) {
+                throw ProviderAPIError.blockedNetwork(name)
+            }
             if code.hasPrefix("InvalidAccessKeyId") || code.hasPrefix("SignatureDoesNotMatch") || code.hasPrefix("IncompleteSignature") {
                 throw ProviderAPIError.rejectedCredential(name)
             }
             if code.hasPrefix("NotAuthorized") || code.hasPrefix("NoPermission") || code.hasPrefix("Forbidden") {
                 throw ProviderAPIError.missingPermission(name, permission)
             }
-            throw ProviderAPIError.response(name, status)
+            throw ProviderAPIError.refused(name, code)
         }
         guard status == 200 else { throw ProviderAPIError.response(name, status) }
-        guard let response, response.Success != false, let body = response.Data else { throw ProviderAPIError.malformedResponse(name) }
+        guard let response = try? JSONDecoder().decode(Response.self, from: data), response.Success != false, let body = response.Data else { throw ProviderAPIError.malformedResponse(name) }
 
         let iso = ISO8601DateFormatter()
         let coupons = (body.CashCoupon ?? []).compactMap { coupon -> (nominal: Decimal, balance: Decimal, expiry: Date?)? in

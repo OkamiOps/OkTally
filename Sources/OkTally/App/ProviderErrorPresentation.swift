@@ -32,7 +32,7 @@ enum ProviderErrorPresentation: Equatable {
             switch error {
             case .missingCredential: return .notConfigured
             case .rejectedCredential, .missingPermission: return .needsReauth
-            case .response, .malformedResponse: return .error
+            case .blockedNetwork, .response, .refused, .malformedResponse: return .error
             }
         }
         if let error = error as? KimiOAuthError {

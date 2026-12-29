@@ -65,6 +65,12 @@ final class SparkleUpdateEngine: NSObject, UpdateEngine {
         updater.checkForUpdates()
     }
 
+    /// O agendador do Sparkle não desce de uma hora; quem marca o passo é o `UpdateController`.
+    func checkInBackground() {
+        guard isRunning else { return start() }
+        updater.checkForUpdatesInBackground()
+    }
+
     func download() {
         wantsDownload = true
         check()

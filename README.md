@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-990%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-993%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -208,7 +208,7 @@ To package it as a drag-to-install DMG: `bash Scripts/make_dmg.sh`.
 
 ## Updates
 
-OkTally looks for a new version once an hour, downloads it in the background and restarts when none of its windows are open. Afterwards the menu tells you what changed, and your accounts stay connected. Both the download and the update feed must carry OkTally's signature, or nothing is installed.
+OkTally looks for a new version when it opens and every 10 minutes, downloads it in the background and restarts when none of its windows are open. Afterwards the menu tells you what changed, and your accounts stay connected. Both the download and the update feed must carry OkTally's signature, or nothing is installed.
 
 **Settings → Update automatically** turns this off, and **Check now** is right below it. With it off, a button in the menu waits for your click.
 
@@ -223,7 +223,7 @@ OkTally looks for a new version once an hour, downloads it in the background and
 ## Development
 
 ```bash
-swift test                        # 990 unit tests
+swift test                        # 993 unit tests
 bash Scripts/readme_images.sh     # draws the images above again
 ```
 
@@ -236,7 +236,7 @@ bash Scripts/release.sh 0.16.0-beta --publish   # the same, then publishes
 
 On a Mac with nobody at the screen, `~/.config/oktally-release/env` can point the scripts at a separate keychain and key file, so nothing waits on a dialog. `Scripts/release.sh` lists the variables.
 
-Publishing is updating: every installed OkTally reads `appcast.xml` from the latest GitHub release and moves to it within the hour. A release made any other way has no feed, and nobody updates until the next one.
+Publishing is updating: every installed OkTally reads `appcast.xml` from the latest GitHub release and moves to it within minutes. A release made any other way has no feed, and nobody updates until the next one.
 
 | Directory | What lives there |
 | --- | --- |

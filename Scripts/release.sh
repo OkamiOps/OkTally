@@ -5,7 +5,7 @@
 #   bash Scripts/release.sh 0.14.0-beta --publish   o mesmo, e publica no GitHub
 #
 # Publicar é atualizar: todo OkTally instalado lê o appcast.xml da release "latest" e se troca
-# por ela em até uma hora. Por isso ela só sai de um Mac com o Developer ID do time, o perfil
+# por ela em minutos. Por isso ela só sai de um Mac com o Developer ID do time, o perfil
 # do notarytool (ver notarize.sh) e a chave do Sparkle no Keychain. Uma release feita por outro
 # caminho fica sem appcast.xml, e ninguém se atualiza até a próxima.
 set -euo pipefail

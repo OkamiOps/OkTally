@@ -12,6 +12,7 @@ final class FakeUpdateEngine: UpdateEngine {
 
     func start() { calls.append("start(auto: \(installsAutomatically))") }
     func check() { calls.append("check") }
+    func checkInBackground() { calls.append("background") }
     func download() { calls.append("download") }
     func install() { calls.append("install") }
 }
@@ -194,6 +195,29 @@ final class UpdateControllerTests: XCTestCase {
         engine.onEvent?(.ready(v15))
         engine.onEvent?(.downloading(v15, progress: 1))
         XCTAssertEqual(updates.phase, .ready(v15))
+    }
+
+    // MARK: - A busca de fundo
+
+    func test_start_looksForAnUpdateRightAway() async {
+        let updates = makeController()
+        updates.start()
+        for _ in 0..<100 where !engine.calls.contains("background") { await Task.yield() }
+        XCTAssertEqual(engine.calls, ["start(auto: true)", "background"])
+    }
+
+    func test_backgroundCheck_neverInterruptsWhatIsUnderWay() {
+        let updates = makeController()
+        updates.checkInBackground()
+        XCTAssertEqual(engine.calls, ["background"])
+        XCTAssertEqual(updates.phase, .idle, "ninguém pediu, a tela não muda")
+        updates.checkNow()
+        updates.checkInBackground()
+        engine.onEvent?(.downloading(v15, progress: 0.4))
+        updates.checkInBackground()
+        engine.onEvent?(.ready(v15))
+        updates.checkInBackground()
+        XCTAssertEqual(engine.calls, ["background", "check"])
     }
 
     // MARK: - Falhas

@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-990%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
+[![Tests](https://img.shields.io/badge/tests-993%20r%C3%A9ussis-brightgreen?style=flat)](#d%C3%A9veloppement)
 [![No telemetry](https://img.shields.io/badge/t%C3%A9l%C3%A9m%C3%A9trie-aucune-success?style=flat)](#confidentialit%C3%A9)
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Português (BR)](README.pt-BR.md)
@@ -143,7 +143,7 @@ Nécessite un Mac avec puce Apple (M1 ou plus récente) et macOS 26 (Tahoe) ou u
 2. Ouvrez-le et glissez **OkTally** dans Applications.
 3. Ouvrez-la. L'app est notariée par Apple, macOS demande seulement de confirmer qu'elle vient d'Internet. (Jusqu'à la 0.13, il bloque le premier lancement : **Réglages Système → Confidentialité et sécurité → Ouvrir quand même**.)
 
-À partir de la 0.14, c'est la dernière installation à la main : OkTally cherche une nouvelle version toutes les heures, la télécharge en arrière-plan, vérifie la signature et redémarre dès qu'aucune de ses fenêtres n'est ouverte. Pour désactiver : **Settings → Update automatically**.
+À partir de la 0.14, c'est la dernière installation à la main : OkTally cherche une nouvelle version à l'ouverture et toutes les 10 minutes, la télécharge en arrière-plan, vérifie la signature et redémarre dès qu'aucune de ses fenêtres n'est ouverte. Pour désactiver : **Settings → Update automatically**.
 
 ### Compiler depuis les sources
 
@@ -168,7 +168,7 @@ bash Scripts/build_app.sh    # construit .build/OkTally.app
 ## Développement
 
 ```bash
-swift test    # 990 tests unitaires
+swift test    # 993 tests unitaires
 ```
 
 Chaque fournisseur est un plugin derrière un unique protocole `UsageProvider` et normalise ses données dans un modèle `QuotaShape`, si bien que l'UI n'a jamais à traiter un vendeur comme un cas particulier. Les documents de conception vivent dans `docs/superpowers/`.
