@@ -775,3 +775,9 @@
 "%@ recusou a leitura: %@." = "%@ refused the reading: %@.";
 "Alibaba Cloud: os cupons voltam a ser lidos, com o saldo e o vencimento." = "Alibaba Cloud: coupons are read again, with the balance and the expiry date.";
 "Versão nova: o OkTally é avisado na hora em que ela sai, sem ficar procurando." = "New versions: OkTally is told the moment one is out, instead of looking for it.";
+"Kiro: se você entrar nele com outra conta, o menu avisa e oferece acompanhá-la." = "Kiro: if you sign in to it with another account, the menu tells you and offers to add it.";
+"O Kiro trocou de conta" = "Kiro switched accounts";
+"%@ ainda não está no OkTally. O número daqui é da conta anterior." = "%@ is not in OkTally yet. The number here is from the previous account.";
+"Ela ainda não está no OkTally. O número daqui é da conta anterior." = "It is not in OkTally yet. The number here is from the previous account.";
+"Adicionar" = "Add";
+"O Kiro deste Mac está em outra conta. Adicione a nova em Contas, ou entre no Kiro com esta." = "Kiro on this Mac is on another account. Add the new one in Accounts, or sign in to Kiro with this one.";

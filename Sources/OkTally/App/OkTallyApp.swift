@@ -181,6 +181,7 @@ struct OkTallyApp: App {
         let releaseSignal = signal
         self.releaseSignal = releaseSignal
 
+        model.kiroSwitch = KiroSwitch(appModel: model, defaults: .standard) { await KiroSessionImporter().signedInUser() }
         model.quotaReportFile = QuotaReport.fileURL
         model.agentSkill = AgentSkill(app: Bundle.main.bundleURL, defaults: .standard)
         notices.appModel = model

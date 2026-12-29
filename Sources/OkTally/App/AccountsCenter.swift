@@ -250,6 +250,11 @@ final class AccountsCenter: ObservableObject {
                 default: return true
                 }
             }
+            // O perfil é da organização: outra pessoa nele é outra conta, e só o Kiro sabe dizer.
+            guard let kiro = found.first(where: { $0.kind == .kiro }), let kiroSwitch = self?.appModel.kiroSwitch else { return }
+            await kiroSwitch.check()
+            guard let self, kiroSwitch.other != nil, !localLogins.contains(kiro) else { return }
+            localLogins.append(kiro)
         }
     }
 

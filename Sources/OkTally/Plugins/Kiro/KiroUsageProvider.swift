@@ -5,9 +5,15 @@ import Foundation
 /// próximo ciclo adota a sessão nova sozinho.
 enum KiroUsageError: Error, Equatable, LocalizedError {
     case localSessionExpired
+    /// O Kiro deste Mac está válido, mas com outra pessoa do mesmo perfil. Entrar nele de novo
+    /// com ela não traria esta conta de volta.
+    case otherAccountSignedIn
 
     var errorDescription: String? {
-        L("A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho.")
+        switch self {
+        case .localSessionExpired: return L("A sessão do Kiro venceu — entre no Kiro (IDE ou CLI) e o OkTally retoma sozinho.")
+        case .otherAccountSignedIn: return L("O Kiro deste Mac está em outra conta. Adicione a nova em Contas, ou entre no Kiro com esta.")
+        }
     }
 }
 
@@ -65,6 +71,20 @@ final class KiroSessionImporter: KiroSessionImporting {
         token = OAuthToken(accessToken: token.accessToken, refreshToken: token.refreshToken, expiresAt: token.expiresAt, extra: extra)
         try KiroAccountImport.validate(token, replacing: nil)
         return token
+    }
+
+    /// De quem é a sessão do Kiro CLI agora. Só pergunta: não renova o token (ele é do Kiro) nem
+    /// guarda nada. `nil` = não dá para saber.
+    func signedInUser() async -> OAuthToken? {
+        guard let copied = try? reader.readCLISession() else { return nil }
+        let token = Self.token(from: copied)
+        guard !token.isExpired,
+              let usage = try? await KiroAPI.fetchUsage(accessToken: token.accessToken, profileArn: copied.profileArn, session: session),
+              let user = usage.response?.userInfo else { return nil }
+        var extra = token.extra
+        extra["email"] = user.email?.nonEmpty
+        extra["userId"] = user.userId?.nonEmpty
+        return OAuthToken(accessToken: token.accessToken, refreshToken: nil, expiresAt: token.expiresAt, extra: extra)
     }
 
     static func token(from session: KiroCLISession) -> OAuthToken {
@@ -190,6 +210,7 @@ final class KiroUsageProvider: UsageProvider {
             .filter { ($0.clientSecretExpiresAt ?? .distantFuture) > now() }
             .sorted { ($0.clientSecretExpiresAt ?? .distantPast) > ($1.clientSecretExpiresAt ?? .distantPast) }
 
+        var foundAnother = false
         for candidate in candidates {
             do {
                 var token = KiroSessionImporter.token(from: candidate)
@@ -200,7 +221,10 @@ final class KiroUsageProvider: UsageProvider {
                 guard !result.credentialRejected, (200...299).contains(result.statusCode),
                       let response = result.response else { continue }
                 let userId = response.userInfo?.userId?.nonEmpty
-                if let expected = stored.extra["userId"]?.nonEmpty, let userId, userId != expected { continue }
+                if let expected = stored.extra["userId"]?.nonEmpty, let userId, userId != expected {
+                    foundAnother = true
+                    continue
+                }
 
                 var extra = token.extra
                 extra["userId"] = userId ?? stored.extra["userId"]
@@ -218,7 +242,7 @@ final class KiroUsageProvider: UsageProvider {
                 continue
             }
         }
-        throw KiroUsageError.localSessionExpired
+        throw foundAnother ? KiroUsageError.otherAccountSignedIn : KiroUsageError.localSessionExpired
     }
 
     private static func registrationExpired(_ token: OAuthToken, now: Date) -> Bool {

@@ -31,6 +31,7 @@ final class AppModel: ObservableObject {
     /// Abrir junto com o Mac. `nil` quando o app roda de um lugar que não vai existir no
     /// próximo login (ver `SystemLoginItem.canStay`).
     var loginItem: LoginItemController?
+    var kiroSwitch: KiroSwitch?
     /// As cotas para os agentes deste Mac. `nil` quando o comando não vem com o app.
     var agentSkill: AgentSkill?
     /// Avisa que uma cota vai acabar antes de renovar (injetado pelo app).

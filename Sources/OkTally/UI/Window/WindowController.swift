@@ -51,6 +51,9 @@ final class WindowController: NSObject, NSWindowDelegate {
                    addAccount: { [weak self] in
                        self?.router.add()
                        self?.show(.accounts)
+                   }, addKiro: { [weak self] in
+                       self?.router.add(.kiro)
+                       self?.show(.accounts)
                    })
     }
 

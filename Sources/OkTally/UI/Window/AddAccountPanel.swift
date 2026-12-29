@@ -160,6 +160,8 @@ struct AddAccountPanel: View {
         let id = center.add(kind)
         chosen = id
         // Sem nada para ler antes, o clique no nome já abre o navegador. O MiMo já tem janela própria.
+        // Já se sabe que o Kiro está em outra conta: não há nada a perguntar.
+        if kind == .kiro, appModel.kiroSwitch?.other != nil { center.signIn(id) }
         if isFirst, AccountsCenter.browserKinds.contains(kind), kind != .antigravity { center.signIn(id) }
     }
 

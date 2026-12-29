@@ -47,6 +47,15 @@ final class DesignShots: XCTestCase {
         let fallen = try await demo(broken: ["kiro"])
         fallen.menuSelection = "kiro"
         try shoot("menu-login", MenuView(appModel: fallen, fixedNow: DemoData.now), MenuView.size)
+        let kiro = try await demo()
+        kiro.menuSelection = "kiro"
+        for account in kiro.accounts where account.kind == .kiro { kiro.setIdentity(id: account.id, email: nil, identityKey: "perfil|user:ana") }
+        kiro.kiroSwitch = KiroSwitch(appModel: kiro, defaults: .forTest()) {
+            OAuthToken(accessToken: "", refreshToken: nil, expiresAt: nil, extra: ["profileArn": "perfil", "userId": "bia", "email": "bia@empresa.com"])
+        }
+        await kiro.kiroSwitch?.check()
+        XCTAssertNotNil(kiro.kiroSwitch?.other)
+        try shoot("menu-kiro-outra-conta", MenuView(appModel: kiro, fixedNow: DemoData.now), CGSize(width: MenuView.size.width, height: MenuView.size.height + 90))
         let first = try await demo(DemoData.accounts.filter { [.cursor, .grokbot, .antigravity, .devin].contains($0.kind) })
         first.isWelcoming = true
         try shoot("menu-primeira-vez", MenuView(appModel: first, fixedNow: DemoData.now), MenuView.size)

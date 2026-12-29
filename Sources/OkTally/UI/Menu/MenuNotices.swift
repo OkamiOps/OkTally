@@ -4,8 +4,10 @@ import SwiftUI
 /// pergunta de abrir com o Mac.
 struct MenuNotices: View {
     @ObservedObject var appModel: AppModel
+    var addKiro: () -> Void = {}
 
     var body: some View {
+        if let kiro = appModel.kiroSwitch { KiroSwitchCard(kiro: kiro, add: addKiro) }
         if let updates = appModel.updates { UpdatedCard(updates: updates) }
         if let loginItem = appModel.loginItem { LoginItemCard(loginItem: loginItem) }
     }
@@ -43,6 +45,31 @@ private struct UpdatedCard: View {
                     ForEach(WhatsNew.lines, id: \.self) { line in
                         Text(line).font(OkFont.text(13)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
                     }
+                }
+            }
+        }
+    }
+}
+
+private struct KiroSwitchCard: View {
+    @ObservedObject var kiro: KiroSwitch
+    let add: () -> Void
+    @Environment(\.ok) private var ok
+    @Environment(\.zoom) private var zoom
+
+    var body: some View {
+        if kiro.isAsking, let other = kiro.other {
+            NoticeCard {
+                HStack(spacing: zoom(14)) {
+                    VStack(alignment: .leading, spacing: zoom(2)) {
+                        Text(L("O Kiro trocou de conta")).font(OkFont.text(13.5, 570))
+                        Text(other.email.map { LF("%@ ainda não está no OkTally. O número daqui é da conta anterior.", $0) }
+                             ?? L("Ela ainda não está no OkTally. O número daqui é da conta anterior."))
+                            .font(OkFont.text(12.5)).foregroundStyle(ok.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    OkButton(title: L("Agora não"), height: 28, size: 12.5) { kiro.dismiss() }
+                    OkButton(title: L("Adicionar"), solid: true, height: 28, size: 12.5, action: add)
                 }
             }
         }

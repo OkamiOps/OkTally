@@ -24,10 +24,12 @@ struct AppActions {
     /// Abrir a janela nesta conta, já entrando de novo.
     var signIn: (String) -> Void = { _ in }
     var addAccount: () -> Void = {}
+    /// O Kiro deste Mac está em outra conta: trazê-la.
+    var addKiro: () -> Void = {}
 
     /// As mesmas, para um menu: ele fecha antes, ou ficaria por cima da janela.
     func closing(_ close: @escaping () -> Void) -> AppActions {
-        AppActions(openWindow: { close(); openWindow($0) }, signIn: { close(); signIn($0) }, addAccount: { close(); addAccount() })
+        AppActions(openWindow: { close(); openWindow($0) }, signIn: { close(); signIn($0) }, addAccount: { close(); addAccount() }, addKiro: { close(); addKiro() })
     }
 }
 
@@ -68,7 +70,7 @@ struct MenuView: View {
         TimelineView(.periodic(from: .now, by: 30)) { timeline in
             let now = fixedNow ?? timeline.date, lanes = appModel.shownLanes(now: now)
             VStack(spacing: 0) {
-                if !appModel.isWelcoming { MenuNotices(appModel: appModel) }
+                if !appModel.isWelcoming { MenuNotices(appModel: appModel, addKiro: actions.addKiro) }
                 content(lanes, Moment(now: now))
                     .frame(width: zoom(Self.size.width), height: zoom(Self.size.height))
             }
@@ -79,6 +81,7 @@ struct MenuView: View {
         .zoomed(appModel, on: screen ?? clicked)
         .inAppLanguage(appModel)
         .onAppear { clicked = .underMouse }
+        .task { await appModel.kiroSwitch?.check() }
         .onAppear { withAnimation(.timingCurve(0.2, 0.85, 0.25, 1, duration: 0.6)) { grown = true } }
         .onDisappear {
             grown = false

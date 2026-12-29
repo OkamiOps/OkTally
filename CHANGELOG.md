@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.16.3-beta] — 2026-12-29
+
+### Fixed
+
+- **Kiro**: signing in to Kiro with another user of the same organization went unnoticed.
+  OkTally kept reading its copy of the previous user's session, which still worked, and
+  "Add account" hid the new sign-in because both share the organization's profile. The menu
+  now says so and offers to add the new account; each one keeps its own history.
+- When the stored Kiro session expires and Kiro is on another account, the message says that
+  instead of asking to sign in to Kiro again.
+
 ## [0.16.2-beta] — 2026-12-29
 
 ### Changed

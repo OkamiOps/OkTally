@@ -309,8 +309,26 @@ final class KiroAutoAdoptionTests: XCTestCase {
         do {
             _ = try await provider.fetchSnapshot(); XCTFail("não pode adotar sessão de outra pessoa")
         } catch {
-            XCTAssertEqual(error as? KiroUsageError, .localSessionExpired)
+            XCTAssertEqual(error as? KiroUsageError, .otherAccountSignedIn)
         }
         XCTAssertEqual(store.load(providerId: "kiro")?.extra["clientId"], "old-client")
+    }
+
+    // MARK: - De quem é a sessão do Kiro CLI
+
+    func test_signedInUser_onlyAsks() async throws {
+        URLProtocolStub.stubResponses[usageURL] = (Data(usage.utf8), 200)
+        let live = KiroSessionImporter(reader: FakeKiroLocalSessions(cli: local(access: "cli-access", client: "c")), session: makeSession())
+        let user = await live.signedInUser()
+        XCTAssertEqual(user.map { KiroAccountImport.identity(from: $0) }?.identityKey, "\(profileArn)|user:user-1")
+        XCTAssertNil(user?.refreshToken)
+
+        let base = local(access: "old", client: "c")
+        let expired = KiroCLISession(accessToken: base.accessToken, refreshToken: base.refreshToken, expiresAt: Date(timeIntervalSince1970: 1),
+                                     oidcRegion: base.oidcRegion, startURL: nil, clientId: base.clientId, clientSecret: base.clientSecret,
+                                     clientSecretExpiresAt: base.clientSecretExpiresAt, profileArn: base.profileArn, profileName: nil)
+        let unknown = await KiroSessionImporter(reader: FakeKiroLocalSessions(cli: expired), session: makeSession()).signedInUser()
+        XCTAssertNil(unknown)
+        XCTAssertEqual(URLProtocolStub.requestCount(for: oidcURL), 0, "o refresh token é do Kiro")
     }
 }
