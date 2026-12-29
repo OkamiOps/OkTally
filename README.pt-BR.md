@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/testes-993%20passando-brightgreen?style=flat)](#desenvolvimento)
+[![Tests](https://img.shields.io/badge/testes-995%20passando-brightgreen?style=flat)](#desenvolvimento)
 [![No telemetry](https://img.shields.io/badge/telemetria-nenhuma-success?style=flat)](#privacidade)
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português (BR)**
@@ -143,7 +143,7 @@ Qualquer outro agente ou script pode rodar o comando direto, e `--json` imprime 
 | **Meta Muse / Spark API** | Chave da Meta Model API | Validação de acesso; uso total/saldo no portal do provedor | — | — |
 | **ElevenLabs** | Chave de API (chaves restritas precisam de User → Read) | Créditos do plano + renovação | — | — |
 | **Higgsfield** | OAuth no navegador, no servidor MCP oficial | Créditos mensais do plano + renovação, pelo saldo e pela última recarga | — | — |
-| **Alibaba Cloud** | AccessKey de um usuário RAM (`bss:DescribeCoupons`), site internacional | Cupons de crédito: quanto resta, saldo e vencimento | — | — |
+| **Alibaba Cloud** | AccessKey de um usuário RAM (`bss:DescribeCoupon`), site internacional | Cupons de crédito: quanto resta, saldo e vencimento | — | — |
 | **API compatível** | Endereço + chave de qualquer serviço compatível com OpenAI ou Anthropic | Gasto e limite quando o gateway informa (LiteLLM, One API / New API); nos outros, validação do acesso | — | — |
 
 Adicione em **Contas → Adicionar conta**: cole uma chave e o OkTally diz de quem ela é, ou escolha um nome. A chave é testada antes de ser guardada. Chaves e sessões OAuth ficam isoladas por ID de conta no Keychain; chaves/contas duplicadas não são cadastradas de novo. A validação de catálogo nunca produz uma cota sintética. Toda conta pode ser removida, e remover uma que é lida de outro programa não mexe no seu login lá.
@@ -206,7 +206,7 @@ Para empacotar como um DMG de arrastar-e-soltar: `bash Scripts/make_dmg.sh`.
 
 ## Atualizações
 
-O OkTally procura uma versão nova ao abrir e a cada 10 minutos, baixa em segundo plano e reinicia quando nenhuma janela dele está aberta. Depois, o menu conta o que mudou, e suas contas continuam conectadas. O arquivo e o feed precisam ter a assinatura do OkTally, ou nada é instalado.
+O OkTally é avisado na hora em que sai uma versão nova (o GitHub avisa um servidor pequeno, `Server/updates`, que avisa cada OkTally aberto; nada sobre o seu Mac é enviado), baixa em segundo plano e reinicia quando nenhuma janela dele está aberta. Depois, o menu conta o que mudou, e suas contas continuam conectadas. O arquivo e o feed precisam ter a assinatura do OkTally, ou nada é instalado.
 
 **Ajustes → Atualizar sozinho** desliga isso, e **Verificar agora** fica logo abaixo. Desligado, um botão no menu espera o seu clique.
 
@@ -221,7 +221,7 @@ O OkTally procura uma versão nova ao abrir e a cada 10 minutos, baixa em segund
 ## Desenvolvimento
 
 ```bash
-swift test                        # 993 testes unitários
+swift test                        # 995 testes unitários
 bash Scripts/readme_images.sh     # desenha as imagens acima de novo
 ```
 

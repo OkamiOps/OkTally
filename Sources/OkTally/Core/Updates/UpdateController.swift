@@ -32,10 +32,6 @@ final class UpdateController: ObservableObject {
     /// gesto só, e o app não pode reiniciar no meio dele.
     private static let quietBeatsNeeded = 2
 
-    /// De quanto em quanto tempo o app procura versão nova. O relógio do `Task.sleep` conta o
-    /// Mac dormindo: ao acordar, a busca atrasada sai na hora.
-    static let checkInterval: Duration = .seconds(600)
-
     @Published private(set) var phase: Phase = .idle
     /// A versão recém-instalada, até alguém ler o aviso.
     @Published private(set) var justUpdatedTo: String?
@@ -56,23 +52,24 @@ final class UpdateController: ObservableObject {
     }
 
     let currentVersion: String
+    private let currentBuild: Int
     private let engine: UpdateEngine
     private let defaults: UserDefaults
     private let isQuiet: () -> Bool
     private let now: () -> Date
     private var quietBeats = 0
     private var watch: Task<Void, Never>?
-    private var search: Task<Void, Never>?
     /// Alguém clicou em "Verificar agora" e está olhando para a resposta.
     private var isAnswering = false
     /// Alguém clicou em atualizar antes do download: instala assim que ficar pronta.
     private var installWhenReady = false
 
-    init(engine: UpdateEngine, defaults: UserDefaults, currentVersion: String, isQuiet: @escaping () -> Bool,
+    init(engine: UpdateEngine, defaults: UserDefaults, currentVersion: String, currentBuild: Int = 0, isQuiet: @escaping () -> Bool,
          now: @escaping () -> Date = Date.init) {
         self.engine = engine
         self.defaults = defaults
         self.currentVersion = currentVersion
+        self.currentBuild = currentBuild
         self.isQuiet = isQuiet
         self.now = now
         automatic = defaults.object(forKey: Keys.automatic) as? Bool ?? true
@@ -87,13 +84,12 @@ final class UpdateController: ObservableObject {
 
         engine.installsAutomatically = automatic
         engine.start()
-        search?.cancel()
-        search = Task { [weak self] in
-            while !Task.isCancelled {
-                self?.checkInBackground()
-                try? await Task.sleep(for: Self.checkInterval)
-            }
-        }
+        checkInBackground()
+    }
+
+    /// O servidor avisou que este build está no ar (ver `ReleaseSignal`).
+    func released(build: Int) {
+        if build > currentBuild { checkInBackground() }
     }
 
     /// A busca que ninguém pediu: não mexe na tela e não atropela o que já está em andamento.

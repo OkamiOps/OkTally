@@ -33,7 +33,7 @@ final class UpdateControllerTests: XCTestCase {
     }
 
     private func makeController(version: String = "0.14.0") -> UpdateController {
-        UpdateController(engine: engine, defaults: defaults, currentVersion: version,
+        UpdateController(engine: engine, defaults: defaults, currentVersion: version, currentBuild: 10,
                          isQuiet: { [unowned self] in quiet }, now: { [unowned self] in clock })
     }
 
@@ -43,7 +43,7 @@ final class UpdateControllerTests: XCTestCase {
 
     func test_firstRun_updatesOnItsOwn() {
         makeController().start()
-        XCTAssertEqual(engine.calls, ["start(auto: true)"], "a preferência chega ao motor antes da primeira busca")
+        XCTAssertEqual(engine.calls.first, "start(auto: true)", "a preferência chega ao motor antes da primeira busca")
     }
 
     func test_readyUpdate_installsOnlyAfterTwoQuietBeats() {
@@ -100,7 +100,7 @@ final class UpdateControllerTests: XCTestCase {
 
         engine = FakeUpdateEngine()
         makeController().start()
-        XCTAssertEqual(engine.calls, ["start(auto: false)"])
+        XCTAssertEqual(engine.calls.first, "start(auto: false)")
     }
 
     func test_withAutomaticOff_aReadyUpdateWaitsForTheClick() {
@@ -199,11 +199,20 @@ final class UpdateControllerTests: XCTestCase {
 
     // MARK: - A busca de fundo
 
-    func test_start_looksForAnUpdateRightAway() async {
+    func test_start_looksOnce_andThenOnlyWhenTheServerSaysThereIsANewerBuild() {
         let updates = makeController()
         updates.start()
-        for _ in 0..<100 where !engine.calls.contains("background") { await Task.yield() }
         XCTAssertEqual(engine.calls, ["start(auto: true)", "background"])
+        updates.released(build: 9)
+        updates.released(build: 10)
+        XCTAssertEqual(engine.calls.count, 2, "ao conectar, o servidor repete a versão que já está aqui")
+        updates.released(build: 11)
+        XCTAssertEqual(engine.calls.last, "background")
+        XCTAssertEqual(engine.calls.count, 3)
+    }
+
+    func test_lostConnection_isRetriedLessAndLessOften() {
+        XCTAssertEqual([1, 2, 3, 7, 8, 500].map(ReleaseSignal.wait), [30, 60, 120, 1920, 3600, 3600].map { .seconds($0) })
     }
 
     func test_backgroundCheck_neverInterruptsWhatIsUnderWay() {

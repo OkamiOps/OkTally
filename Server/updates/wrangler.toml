@@ -1,0 +1,14 @@
+# npx wrangler deploy   (com CLOUDFLARE_API_TOKEN)
+# O segredo GITHUB_WEBHOOK_SECRET é o mesmo do webhook de release do repositório.
+name = "oktally-updates"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

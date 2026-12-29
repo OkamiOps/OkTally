@@ -8,6 +8,7 @@ struct OkTallyApp: App {
     /// A janela e a ilha não pertencem a cena nenhuma: precisam de um dono com o tempo de vida do app.
     private let windowController: WindowController
     private let notchController: NotchHUDController
+    private let releaseSignal: ReleaseSignal?
 
     init() {
         OkFont.useThinStrokes()
@@ -168,12 +169,17 @@ struct OkTallyApp: App {
         let notchController = NotchHUDController(appModel: model, preferences: preferencesStore, actions: windowController.actions)
         self.notchController = notchController
 
+        var signal: ReleaseSignal?
         if SparkleUpdateEngine.canUpdate(bundleAt: Bundle.main.bundleURL) {
             model.updates = UpdateController(
                 engine: SparkleUpdateEngine(), defaults: .standard, currentVersion: model.currentVersion,
+                currentBuild: Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0,
                 isQuiet: { !notchController.isExpanded && QuietMoment.isQuiet(windows: NSApp.windows) }
             )
+            signal = ReleaseSignal { [weak model] in model?.updates?.released(build: $0) }
         }
+        let releaseSignal = signal
+        self.releaseSignal = releaseSignal
 
         model.quotaReportFile = QuotaReport.fileURL
         model.agentSkill = AgentSkill(app: Bundle.main.bundleURL, defaults: .standard)
@@ -200,6 +206,7 @@ struct OkTallyApp: App {
             model.display.applyTheme()
             notchController.start()
             model.updates?.start()
+            releaseSignal?.start()
             model.agentSkill?.refresh()
         }
         if NSApp?.isRunning == true {

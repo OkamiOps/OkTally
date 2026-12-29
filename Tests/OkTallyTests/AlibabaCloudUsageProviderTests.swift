@@ -8,12 +8,12 @@ final class AlibabaCloudUsageProviderTests: XCTestCase {
         try AlibabaCloudUsageProvider.snapshot(data: Data(json.utf8), status: status, instanceId: "alibaba", now: now)
     }
 
-    private func coupon(_ nominal: String, _ balance: String, expiry: String = "2027-06-01T00:00:00Z", status: String = "Available") -> String {
-        "{\"NominalValue\":\"\(nominal)\",\"Balance\":\"\(balance)\",\"EffectiveTime\":\"2026-12-01T00:00:00Z\",\"ExpiryTime\":\"\(expiry)\",\"Status\":\"\(status)\",\"CashCouponId\":1}"
+    private func coupon(_ nominal: String, _ balance: String, expiry: String = "2027-06-01T00:00Z", status: String = "AVAILABLE", currency: String = "USD") -> String {
+        "{\"Amount\":\"\(nominal)\",\"RemainAmount\":\"\(balance)\",\"Currency\":\"\(currency)\",\"StartTime\":\"2026-12-01T00:00Z\",\"EndTime\":\"\(expiry)\",\"Status\":\"\(status)\",\"CouponId\":1}"
     }
 
     private func reply(_ coupons: String...) -> String {
-        "{\"Code\":\"Success\",\"Success\":true,\"Message\":\"Successful!\",\"Data\":{\"CashCoupon\":[\(coupons.joined(separator: ","))]}}"
+        "{\"TotalCount\":\(coupons.count),\"PageSize\":100,\"CurrentPage\":1,\"Data\":[\(coupons.joined(separator: ","))]}"
     }
 
     /// O exemplo de assinatura da própria documentação da Alibaba.
@@ -42,10 +42,16 @@ final class AlibabaCloudUsageProviderTests: XCTestCase {
     }
 
     func test_expiredCancelledAndSpentCouponsDoNotCount() throws {
-        let result = try snapshot(reply(coupon("500", "500", expiry: "2026-12-01T00:00:00Z"), coupon("500", "500", status: "Cancelled"),
+        let result = try snapshot(reply(coupon("500", "500", expiry: "2026-12-01T00:00Z"), coupon("500", "500", status: "CANCELLED"),
                                         coupon("50", "0"), coupon("1,000.00", "750.00")))
         XCTAssertEqual(result.quotas.first?.shape.usedPercent, 25)
         XCTAssertEqual(try snapshot(reply(coupon("50", "0"))).quotas.first?.shape.usedPercent, 100)
+    }
+
+    func test_expiryWithoutSeconds_isRead_andCurrenciesAreNotAdded() throws {
+        let result = try snapshot(reply(coupon("200", "159.5", expiry: "2027-01-06T08:00Z"), coupon("700", "700", currency: "CNY")))
+        XCTAssertEqual(result.quotas.first?.shape, .allotment(used: 40.5, limit: 200, expiresAt: ISO8601DateFormatter().date(from: "2027-01-06T08:00:00Z")))
+        XCTAssertEqual(result.quotas.last?.shape, .creditBalance(remaining: Decimal(string: "159.5")!, currency: "USD"))
     }
 
     func test_noCoupon_isConnectedWithoutAQuota() throws {
@@ -59,7 +65,7 @@ final class AlibabaCloudUsageProviderTests: XCTestCase {
             guard case ProviderAPIError.rejectedCredential = $0 else { return XCTFail("\($0)") }
         }
         XCTAssertThrowsError(try snapshot(#"{"Code":"NotAuthorized","Success":false}"#, status: 200)) {
-            guard case ProviderAPIError.missingPermission(_, "bss:DescribeCoupons") = $0 else { return XCTFail("\($0)") }
+            guard case ProviderAPIError.missingPermission(_, "bss:DescribeCoupon") = $0 else { return XCTFail("\($0)") }
         }
         XCTAssertThrowsError(try snapshot("{}"))
         XCTAssertThrowsError(try snapshot("oi", status: 502))

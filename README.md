@@ -9,7 +9,7 @@
 [![SwiftUI](https://img.shields.io/badge/UI-SwiftUI-0A84FF?style=flat)](https://developer.apple.com/xcode/swiftui/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=flat)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/OkamiOps/OkTally?include_prereleases&style=flat&color=orange)](https://github.com/OkamiOps/OkTally/releases)
-[![Tests](https://img.shields.io/badge/tests-993%20passing-brightgreen?style=flat)](#development)
+[![Tests](https://img.shields.io/badge/tests-995%20passing-brightgreen?style=flat)](#development)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success?style=flat)](#privacy)
 
 **English** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português (BR)](README.pt-BR.md)
@@ -143,7 +143,7 @@ Any other agent or script can run the command itself, and `--json` prints the sa
 | **Meta Muse / Spark API** | Meta Model API key | Access validation; total usage/balance in provider portal | — | — |
 | **ElevenLabs** | API key (restricted keys need User → Read) | Plan credits + renewal | — | — |
 | **Higgsfield** | Browser OAuth on the official MCP server | Monthly plan credits + renewal, from the balance and the latest plan refill | — | — |
-| **Alibaba Cloud** | RAM AccessKey (`bss:DescribeCoupons`), international site | Credit coupons: share left, balance and expiry | — | — |
+| **Alibaba Cloud** | RAM AccessKey (`bss:DescribeCoupon`), international site | Credit coupons: share left, balance and expiry | — | — |
 | **Compatible API** | Base URL + key of any OpenAI- or Anthropic-compatible service | Spending and limit when the gateway reports them (LiteLLM, One API / New API); otherwise access validation | — | — |
 
 Add them in **Accounts → Add account**: paste a key and OkTally tells whose it is, or pick a name. A key is tested before it is saved. Keys and OAuth sessions are isolated by account ID in Keychain; duplicate keys/accounts are not enrolled again. Catalog validation never produces a synthetic quota. Any account can be removed, and removing one that is read from another app leaves your sign-in there alone.
@@ -208,7 +208,7 @@ To package it as a drag-to-install DMG: `bash Scripts/make_dmg.sh`.
 
 ## Updates
 
-OkTally looks for a new version when it opens and every 10 minutes, downloads it in the background and restarts when none of its windows are open. Afterwards the menu tells you what changed, and your accounts stay connected. Both the download and the update feed must carry OkTally's signature, or nothing is installed.
+OkTally is told the moment a new version is out (GitHub notifies a small server, `Server/updates`, and it notifies every open OkTally; nothing about your Mac is sent), downloads it in the background and restarts when none of its windows are open. Afterwards the menu tells you what changed, and your accounts stay connected. Both the download and the update feed must carry OkTally's signature, or nothing is installed.
 
 **Settings → Update automatically** turns this off, and **Check now** is right below it. With it off, a button in the menu waits for your click.
 
@@ -223,7 +223,7 @@ OkTally looks for a new version when it opens and every 10 minutes, downloads it
 ## Development
 
 ```bash
-swift test                        # 993 unit tests
+swift test                        # 995 unit tests
 bash Scripts/readme_images.sh     # draws the images above again
 ```
 

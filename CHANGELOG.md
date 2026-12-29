@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.16.2-beta] — 2026-12-29
+
+### Changed
+
+- OkTally no longer polls for updates. It keeps one idle connection to a small server
+  (`Server/updates`), which GitHub notifies when a release is out. Only a build number is
+  received. A check at launch and one a day remain as a fallback.
+
+### Fixed
+
+- **Alibaba Cloud**: coupons are read with `DescribeCoupon`. The older `QueryCashCoupons`
+  answers `InternalError` on accounts that do have a valid coupon. The permission is now
+  `bss:DescribeCoupon`.
+
 ## [0.16.1-beta] — 2026-12-29
 
 ### Changed

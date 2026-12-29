@@ -766,12 +766,12 @@
 "O primeiro cupom vence em %@." = "The first coupon expires on %@.";
 "Conexão validada em %@, no protocolo da %@. O serviço não informa gasto nem limite por esta chave." = "Connection to %@ verified, using the %@ protocol. The service does not report spending or a limit for this key.";
 "Endereço inválido. Use a base da API com https://, como https://api.exemplo.com/v1." = "Invalid address. Use the API base URL with https://, like https://api.example.com/v1.";
-"Acompanha os cupons de crédito da conta Alibaba Cloud internacional. Crie um usuário RAM só com a permissão bss:DescribeCoupons e use o AccessKey dele; a chave do Model Studio (sk-) não lê cupons." = "Tracks the credit coupons of an international Alibaba Cloud account. Create a RAM user with only the bss:DescribeCoupons permission and use its AccessKey; a Model Studio key (sk-) cannot read coupons.";
+"Acompanha os cupons de crédito da conta Alibaba Cloud internacional. Crie um usuário RAM só com a permissão bss:DescribeCoupon e use o AccessKey dele; a chave do Model Studio (sk-) não lê cupons." = "Tracks the credit coupons of an international Alibaba Cloud account. Create a RAM user with only the bss:DescribeCoupon permission and use its AccessKey; a Model Studio key (sk-) cannot read coupons.";
 "Aceita qualquer endereço compatível com a OpenAI ou a Anthropic; o OkTally descobre qual é. Gasto e limite aparecem quando o serviço os informa, como o LiteLLM e o New API; nos outros, só a conexão é validada." = "Accepts any OpenAI- or Anthropic-compatible address; OkTally finds out which one it is. Spending and limit appear when the service reports them, as LiteLLM and New API do; for the others, only the connection is verified.";
 "Isso é o endereço de uma API." = "This is an API address.";
 "Falta a outra parte da credencial. Vou testar antes de guardar." = "The other half of the credential is missing. I will test it before saving.";
 "Continuar" = "Continue";
 "%@ bloqueou esta rede: a Network ACL da chave não libera o seu IP. Desative-a ou libere o IP no portal." = "%@ blocked this network: the key's Network ACL does not allow your IP. Disable it or allow the IP in the portal.";
 "%@ recusou a leitura: %@." = "%@ refused the reading: %@.";
-"O OkTally procura versão nova ao abrir e a cada 10 minutos, sem você clicar." = "OkTally looks for a new version when it opens and every 10 minutes, no click needed.";
-"Alibaba Cloud: o erro agora diz o motivo, como a chave presa a outra rede." = "Alibaba Cloud: errors now give the reason, such as a key tied to another network.";
+"Alibaba Cloud: os cupons voltam a ser lidos, com o saldo e o vencimento." = "Alibaba Cloud: coupons are read again, with the balance and the expiry date.";
+"Versão nova: o OkTally é avisado na hora em que ela sai, sem ficar procurando." = "New versions: OkTally is told the moment one is out, instead of looking for it.";

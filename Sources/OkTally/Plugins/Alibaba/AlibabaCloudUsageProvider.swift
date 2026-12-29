@@ -1,9 +1,11 @@
 import CryptoKit
 import Foundation
 
-/// Cupons de crédito (Cash Coupons) da conta Alibaba Cloud internacional.
-/// https://www.alibabacloud.com/help/en/user-center/developer-reference/api-bssopenapi-2017-12-14-querycashcoupons
+/// Cupons de crédito da conta Alibaba Cloud internacional, por `DescribeCoupon` (2023-09-30).
+/// https://api.alibabacloud.com/document/BssOpenApi/2023-09-30/DescribeCoupon
 ///
+/// A `QueryCashCoupons` (2017-12-14), a mais documentada, devolve `InternalError` em conta com
+/// cupom válido (visto em 2026-12-29).
 /// A API de faturamento só aceita AccessKey assinado; a chave de modelos (`sk-`) não a alcança.
 final class AlibabaCloudUsageProvider: UsageProvider {
     let id: String
@@ -11,7 +13,7 @@ final class AlibabaCloudUsageProvider: UsageProvider {
     let authMethod: AuthMethod = .apiKey
     let refreshInterval: TimeInterval = 1800
     static let endpoint = URL(string: "https://business.ap-southeast-1.aliyuncs.com/")!
-    static let permission = "bss:DescribeCoupons"
+    static let permission = "bss:DescribeCoupon"
 
     private let apiKeyProvider: () -> String?
     private let session: URLSession
@@ -28,7 +30,7 @@ final class AlibabaCloudUsageProvider: UsageProvider {
         guard let stored = apiKeyProvider(), let key = TwoPartKey(stored: stored).complete else {
             throw ProviderAPIError.missingCredential(displayName)
         }
-        let url = Self.signedURL(action: "QueryCashCoupons", version: "2017-12-14", parameters: ["EffectiveOrNot": "true"],
+        let url = Self.signedURL(action: "DescribeCoupon", version: "2023-09-30", parameters: ["CurrentPage": "1", "PageSize": "100"],
                                  key: key, nonce: UUID().uuidString, now: Date())
         let (data, response) = try await session.data(for: URLRequest(url: url, timeoutInterval: 30))
         try Task.checkCancellation()
@@ -45,16 +47,15 @@ final class AlibabaCloudUsageProvider: UsageProvider {
     }
 
     private struct Response: Decodable {
-        struct Body: Decodable { let CashCoupon: [Coupon]? }
         struct Coupon: Decodable {
-            let NominalValue: String?
-            let Balance: String?
-            let EffectiveTime: String?
-            let ExpiryTime: String?
+            let Amount: String?
+            let RemainAmount: String?
+            let Currency: String?
+            let StartTime: String?
+            let EndTime: String?
             let Status: String?
         }
-        let Success: Bool?
-        let Data: Body?
+        let Data: [Coupon]
     }
 
     static func snapshot(data: Data, status: Int?, instanceId: String, now: Date = Date()) throws -> ProviderSnapshot {
@@ -75,18 +76,20 @@ final class AlibabaCloudUsageProvider: UsageProvider {
             throw ProviderAPIError.refused(name, code)
         }
         guard status == 200 else { throw ProviderAPIError.response(name, status) }
-        guard let response = try? JSONDecoder().decode(Response.self, from: data), response.Success != false, let body = response.Data else { throw ProviderAPIError.malformedResponse(name) }
+        guard let response = try? JSONDecoder().decode(Response.self, from: data) else { throw ProviderAPIError.malformedResponse(name) }
 
-        let iso = ISO8601DateFormatter()
-        let coupons = (body.CashCoupon ?? []).compactMap { coupon -> (nominal: Decimal, balance: Decimal, expiry: Date?)? in
-            guard coupon.Status == "Available",
-                  let nominal = decimal(coupon.NominalValue), nominal > 0,
-                  let balance = decimal(coupon.Balance), balance >= 0 else { return nil }
-            let expiry = coupon.ExpiryTime.flatMap(iso.date(from:))
+        let valid = response.Data.compactMap { coupon -> (nominal: Decimal, balance: Decimal, currency: String, expiry: Date?)? in
+            guard coupon.Status?.uppercased() == "AVAILABLE",
+                  let nominal = decimal(coupon.Amount), nominal > 0,
+                  let balance = decimal(coupon.RemainAmount), balance >= 0 else { return nil }
+            let expiry = date(coupon.EndTime)
             if let expiry, expiry <= now { return nil }
-            if let start = coupon.EffectiveTime.flatMap(iso.date(from:)), start > now { return nil }
-            return (nominal, balance, expiry)
+            if let start = date(coupon.StartTime), start > now { return nil }
+            return (nominal, balance, coupon.Currency ?? "USD", expiry)
         }
+        // Moedas diferentes não se somam: vale a do primeiro cupom com saldo.
+        let currency = (valid.first { $0.balance > 0 } ?? valid.first)?.currency ?? "USD"
+        let coupons = valid.filter { $0.currency == currency }
         // Um cupom já gasto só fala pela conta quando não sobrou nenhum outro.
         let open = coupons.filter { $0.balance > 0 }, counted = open.isEmpty ? coupons : open
         guard !counted.isEmpty else {
@@ -103,8 +106,7 @@ final class AlibabaCloudUsageProvider: UsageProvider {
             providerId: instanceId, fetchedAt: now,
             quotas: [
                 QuotaWindow(label: "credits", shape: .allotment(used: double(max(nominal - balance, 0)), limit: double(nominal), expiresAt: expiry)),
-                // O site internacional fatura e emite cupons em dólar.
-                QuotaWindow(label: "balance", shape: .creditBalance(remaining: balance, currency: "USD"))
+                QuotaWindow(label: "balance", shape: .creditBalance(remaining: balance, currency: currency))
             ],
             usageDetail: nil,
             connectionNote: note
@@ -113,6 +115,13 @@ final class AlibabaCloudUsageProvider: UsageProvider {
 
     private static func decimal(_ text: String?) -> Decimal? {
         text.flatMap { Decimal(string: $0.replacingOccurrences(of: ",", with: ""), locale: Locale(identifier: "en_US_POSIX")) }
+    }
+
+    /// A Alibaba manda sem os segundos ("2027-01-06T08:00Z"), que o ISO8601DateFormatter exige.
+    private static func date(_ text: String?) -> Date? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines) else { return nil }
+        let iso = ISO8601DateFormatter()
+        return iso.date(from: text) ?? iso.date(from: text.replacingOccurrences(of: "Z", with: ":00Z"))
     }
 
     private static func double(_ value: Decimal) -> Double { (value as NSDecimalNumber).doubleValue }
