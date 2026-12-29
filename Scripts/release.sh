@@ -18,6 +18,13 @@ RELEASE_ENV="${OKTALLY_RELEASE_ENV:-$HOME/.config/oktally-release/env}"
 if [ -f "$RELEASE_ENV" ]; then set -a; . "$RELEASE_ENV"; set +a; fi
 if [ -n "${SIGNING_KEYCHAIN:-}" ]; then
   security unlock-keychain -p "$(cat "$SIGNING_KEYCHAIN_PASSWORD_FILE")" "$SIGNING_KEYCHAIN"
+  # Fora da lista de busca, o macOS não acha o certificado intermediário e recusa o do time.
+  # Outros programas reescrevem essa lista; aqui ela só ganha o que falta.
+  if ! security list-keychains -d user | grep -qF "\"$SIGNING_KEYCHAIN\""; then
+    LISTED=()
+    while IFS= read -r keychain; do LISTED+=("$keychain"); done < <(security list-keychains -d user | sed -E 's/^ *"(.*)"$/\1/')
+    security list-keychains -d user -s ${LISTED[@]+"${LISTED[@]}"} "$SIGNING_KEYCHAIN"
+  fi
 fi
 
 VERSION="${1:?uso: bash Scripts/release.sh <versão, ex.: 0.14.0-beta> [--publish]}"
